@@ -25,12 +25,16 @@ function create() {
   win.once('ready-to-show', () => win.show());
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // Windows: keyboard focus can stay lost after native dialogs or when the window is re-activated. Always hand it back to the page.
+  win.on('focus', () => { try { win.webContents.focus(); } catch (e) {} });
+  win.webContents.on('did-finish-load', () => { try { win.webContents.focus(); } catch (e) {} });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
 }
 ipcMain.on('lp-load', e => { try { e.returnValue = store.load(); } catch (err) { e.returnValue = { data: null, recovered: null, dir: DIR, err: String(err) }; } });
 ipcMain.handle('lp-save', (e, s) => store.save(s));
 ipcMain.on('lp-save-sync', (e, s) => { e.returnValue = store.save(s); });
 ipcMain.handle('lp-info', () => store.info());
+ipcMain.on('lp-refocus', () => { if (!win) return; try { win.blur(); win.focus(); win.webContents.focus(); } catch (e) {} });
 ipcMain.handle('lp-open', () => shell.openPath(DIR));
 ipcMain.handle('lp-backup-now', () => { try { store.dailyBackup(true); return { ok: true }; } catch (e) { return { ok: false, err: String(e) }; } });
 ipcMain.handle('lp-read-backup', (e, n) => store.readBackup(n));
@@ -49,6 +53,23 @@ ipcMain.handle('lp-choose-dir', async () => {
     DIR = nd; store = createStore(nd);
     return { ok: true, dir: nd };
   } catch (e) { return { ok: false, err: String(e) }; }
+});
+ipcMain.handle('lp-save-pdf', async (e, html, job) => {
+  let w = null, tmp = null;
+  try {
+    const name = String((job && job.name) || 'Report.pdf').replace(/[^A-Za-z0-9._-]/g, '_');
+    const r = process.env.LABPRO_PDF_TEST ? { filePath: process.env.LABPRO_PDF_TEST } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    if (r.canceled || !r.filePath) return { ok: false };
+    tmp = path.join(app.getPath('temp'), 'labpro-' + Date.now() + '.html');
+    fs.writeFileSync(tmp, String(html));
+    w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+    await w.loadFile(tmp);
+    await new Promise(r2 => setTimeout(r2, 400));
+    const pdf = await w.webContents.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true });
+    fs.writeFileSync(r.filePath, pdf);
+    return { ok: true, path: r.filePath };
+  } catch (err) { return { ok: false, err: String(err) }; }
+  finally { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} try { win && win.webContents.focus(); } catch (e) {} }
 });
 app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(false)); create(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

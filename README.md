@@ -23,3 +23,40 @@
 - Red badge in the visits list and a dashboard counter for critical results not yet notified.
 - Pediatric: approximate age-banded Hb/HCT/MCV/WBC ranges (CDS.pedRange, used in getRange for patients under 18) and a pediatric critical table. A footnote is printed on pediatric reports. ALL pediatric values are approximate and MUST be verified by the lab.
 - Everything is a suggestion: editable, optional print, internal by default.
+
+## Reception screen v3
+- Patient: name, age + unit, DOB (auto age), sex, phone, national ID (optional), address, fasting, pregnancy + LMP (gestational week shown), current medications, conditions.
+- Patient alerts box (medications/conditions/fasting/pregnancy vs chosen tests) and the same context feeds decision support on the results screen (suggestions only).
+- Referring doctor: title + name. New names are saved automatically and offered as you type.
+- Tests: full catalog loads automatically on first run if the test list is empty. Two panes: all tests with search (left), chosen tests (right). Panels included.
+- Billing: subtotal, discount as fixed amount or percent, total, paid now, remaining.
+
+## Update: reception v3, compact results, CBC auto, calculated parameters, typing fix
+- Each patient has one permanent 6-digit code (same barcode on every visit, on labels and the report). History modal from patients, reception and results.
+- Reception is one screen (3 columns). Alert checkboxes plus a notes box. Test list shows names only.
+- Results are compact (3 columns). CBC differential with immature cells, auto indices, % <-> absolute via WBC, 100% sum check, HCT estimate (Hb x 3, off-switch in settings, printed "est.").
+- src/calc.js: calculated parameters (eGFR CKD-EPI 2021, LDL Friedewald/Sampson, VLDL, non-HDL, ratios, TSAT/UIBC/TIBC, HOMA-IR/B, QUICKI, eAG, anion gap, osmolality/gap, BUN, corrected Ca, globulin, A/G, indirect bilirubin, FIB-4, APRI, FAI, ACR/PCR/Ca-Cr, FeNa, FeUrea, 24h urine, creatinine clearance). Calculated only when inputs exist, blue and editable, typed values never overwritten, printed with a dagger and footnote. Demo until checked by the lab.
+- Native alert/confirm removed (in-app dialogs) and focus restored after dialogs/window focus. Tested in Electron 35 under Linux/xvfb, not on Windows.
+
+## Update: editable ranges and PDF export
+- Click any numeric/text range in the results screen to edit it: "this result only" or "change in catalog for all future results". Approved visits are locked.
+- Catalog: standalone tests have range fields; panels have editable lines (name;unit;range).
+- "تصدير PDF" button in the results screen (enabled after approval). In the Windows app it saves an A4 PDF with a save dialog; in the browser version it opens print, choose Save as PDF.
+
+## Update: launch home screen
+- The program opens on a home screen: logo, lab name and 13 big buttons (Reception, Results, Visits, Patients, Tests, Prices, Doctors, Currencies, Accounts, Inventory, Settings, Backup, Dashboard). No sidebar. Each section has a top bar with a "Home" button.
+- Prices opens the Tests page (prices are there). Backup opens Settings at the backup card. Currencies stores a currency name and symbol only (no conversion yet).
+
+## Update: home icons and reception layout
+- Home buttons: inline SVG icons (no emoji or fonts), names only, 13 buttons from the original menu.
+- Reception: doctor box under the patient box; billing card (الحسابات) in its own column with the save button.
+- Currencies button and screen removed (12 buttons).
+
+## الاستيراد من ملف المعمل القديم
+صفحة الفحوصات > "استيراد من ملف المعمل القديم": تقرير مطابقة، لا يستبدل مدى موجود إلا بتحديد صريح. الفحوصات المستوردة عليها علامة "راجع". الأداة: tools/build_import.py (مراجع فقط، لا بيانات مرضى).
+
+## تحليل السائل المنوي
+لوحة Semen Analysis (حدود WHO ديمو) مع حساب العدد الكلي والحركة الكلية.
+
+## المستخدمين والصلاحيات
+بلاط "المستخدمين". أول مستخدم لازم يكون مدير. نسيان PIN المدير لا يُسترجع إلا من نسخة احتياطية.

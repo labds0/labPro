@@ -35,6 +35,30 @@
     [/^sodium/i, 8, null, 14], [/^calcium total/i, 1.5, null, 30]
   ];
 
+  const CLIN_KW = {
+    warf: /warfarin|coumadin|marevan|sintrom|وارفارين|ورفارين|سيولة|مسيل/, hep: /heparin|clexane|enoxaparin|هيبارين|كليكسان/, metf: /metformin|glucophage|ميتفورمين|جلوكوفاج/,
+    ckd: /ckd|renal fail|kidney|dialysis|فشل كلو|كلى|الكلى|غسيل/, acei: /lisinopril|enalapril|ramipril|captopril|losartan|valsartan|candesartan|irbesartan|spironolactone|aldactone|ايناليبريل|لوسارتان|كابتوبريل|الدكتون|ارب|arb|ace inh/,
+    diur: /furosemide|lasix|hydrochlorothiazide|hctz|thiazide|indapamide|لازكس|فيوروسيمايد|مدر/, statin: /statin|ستاتين|ليبيتور|كريستور|lipitor|crestor/, levo: /levothyrox|eltroxin|thyrox|الترواكسين|ايلتروكسين|ثيروكسين/,
+    steroid: /prednis|cortison|dexameth|steroid|كورتيز|بريدنيزولون|ديكساميثازون/, biotin: /biotin|بيوتين|هير/, chemo: /chemo|radiother|كيماوي|اشعاع|إشعاع/, iron: /ferrous|iron|حديد|فيروجلوبين|ferrogradumet/,
+    dm: /diabet|insulin|سكر|انسولين|إنسولين/
+  };
+  // alerts shown on the reception screen from the patient's context and the chosen tests
+  function clinAlerts(C, p, names) {
+    const out = []; if (!C) return out; const txt = ((C.meds || '') + ' ' + (C.cond || '')).toLowerCase(), FG = C.flags || [], has = k => CLIN_KW[k].test(txt) || FG.includes(k) || (k == 'dm' && FG.includes('ins')), T = re => names.some(n => re.test(n));
+    if (p.sex == 'F' && C.preg == 'yes') out.push('حامل: المديات المرجعية للحامل بتختلف (هيموجلوبين، كرياتينين، TSH، ALP). المديات المطبوعة للبالغين غير الحوامل.');
+    if (C.fast == 'no' && T(/glucose fasting|fbs|triglycer|lipid|insulin/i)) out.push('المريض مش صائم وفي تحاليل محتاجة صيام (سكر صائم / دهون / إنسولين). يفضل إعادة التحليل بعد صيام 8-12 ساعة.');
+    if (has('biotin') && T(/tsh|t3|t4|troponin|psa|ferritin|vitamin|hcg|cortisol|prolactin|insulin|b12|folate|fsh|^lh|estradiol|testosterone|pth/i)) out.push('بيتناول بيوتين: بيعمل تداخل في تحاليل المناعة (هرمونات، تروبونين، فيتامينات). الأفضل إيقافه 48-72 ساعة قبل السحب.');
+    if (has('iron') && T(/iron|ferritin|tibc/i)) out.push('بيتناول حديد: الحديد في الدم بيرتفع بعد الأقراص. الأفضل إيقافه 48 ساعة قبل تحليل الحديد.');
+    if (has('levo') && T(/tsh|t4/i)) out.push('بياخد ثيروكسين: السحب قبل جرعة الصبح أفضل لتحاليل الغدة.');
+    if (has('warf') && !T(/^pt|inr|prothrombin/i)) out.push('على وارفارين / مسيّل: مفيش INR في التحاليل المختارة.');
+    if (has('hep') && !T(/aptt|ptt/i)) out.push('على هيبارين: مفيش aPTT في التحاليل المختارة.');
+    if ((has('metf') || has('ckd')) && !T(/creatinine|kidney|kft|urea/i)) out.push('ميتفورمين / مرض كلوي: ممكن يحتاج كرياتينين أو وظائف كلى.');
+    if (has('dm') && !T(/hba1c|a1c/i)) out.push('مريض سكر: HbA1c مش مختار (لو مش عامله حديثا).');
+    if (has('statin') && !T(/alt|sgpt|liver|lft/i)) out.push('بياخد ستاتين: ممكن يحتاج وظائف كبد.');
+    if (has('diur') && !T(/electrolyte|potassium|sodium/i)) out.push('بياخد مدر بول: ممكن يحتاج صوديوم وبوتاسيوم.');
+    if (has('chemo') && !T(/^cbc/i)) out.push('علاج كيماوي/إشعاعي: مفيش صورة دم في التحاليل المختارة.');
+    return out;
+  }
   function leaves(v) { const o = []; v.items.forEach(i => (i.sub || [i]).forEach(l => o.push(l))); return o; }
 
   function analyze(v, p, ctx) {
@@ -45,7 +69,7 @@
     if (!L.length) return out;
     if (age != null && age < 18) out.note = 'Pediatric patient: age-banded reference ranges and critical limits are APPROXIMATE general references and must be verified against the lab policy and kit insert. Chemistry patterns for adults (diabetes, eGFR, lipids) are not applied.';
     const adult = !(age != null && age < 18);
-    const get = (re, unitRe) => { for (const l of L) { if (re.test(l.name) && (!unitRe || unitRe.test(l.unit || ''))) { const n = N(l.res); if (n != null) return { l, v: n }; } } return null; };
+    const get = (re, unitRe) => { for (const l of L) { if (l.est) continue; if (re.test(l.name) && (!unitRe || unitRe.test(l.unit || ''))) { const n = N(l.res); if (n != null) return { l, v: n }; } } return null; };
     const f = x => x ? flag(l0(x), p) : '';
     const l0 = x => x.l;
     const sex = p.sex == 'F' ? 'F' : 'M';
@@ -75,6 +99,9 @@
       if (fl == 'A' && /malaria|blood culture|csf culture|troponin i rapid/i.test(l.name)) out.crit.push({ id: l.name, leaf: l, dir: 'A', txt: l.name + ': ' + l.res + ' (critical categorical result)' });
     });
 
+    const imm = re => { const q = L.find(l => re.test(l.name) && /%/.test(l.unit || '') && N(l.res) != null && N(l.res) > 0); return q ? { l: q, v: N(q.res) } : null; };
+    const bl = imm(/^blasts?/i);
+    if (bl) out.crit.push({ id: 'Blasts', leaf: bl.l, dir: 'A', txt: 'Blasts ' + bl.v + '% in the differential (critical categorical result. Lab policy decides)' });
     // values
     const hb = get(/^hemoglobin$/i, /g\/dl/i), rbc = get(/^rbc$|^rbc count$/i, /10\^(6|12)/i), hct = get(/^hct$|^hematocrit$/i, /%/),
       mcv = get(/^mcv$/i), mch = get(/^mch$/i), mchc = get(/^mchc$/i), rdw = get(/^rdw/i),
@@ -87,16 +114,18 @@
     // ---------- 2. consistency, plausibility, delta
     const A = (lvl, txt, rep) => out.alerts.push({ lvl, txt, rep: rep || '' });
     if (hb && hct && Math.abs(hct.v - 3 * hb.v) > 3) A('warn', 'Hb x 3 = ' + r1(3 * hb.v) + ' but HCT is ' + hct.v + '. The rule of three is not met. Possible sample/analyzer problem, lipemia, hemolysis, or mixed sample.', 'Repeat CBC on a fresh sample.');
-    if (hb && hct && hct.v > 0) { const c = hb.v * 100 / hct.v; if (mchc && Math.abs(c - mchc.v) > 1.5) A('warn', 'Reported MCHC ' + mchc.v + ' differs from calculated ' + r1(c) + ' (Hb/HCT).', 'Check entry or repeat.'); }
+    if (hb && hct && hct.v > 0 && !L.some(x => /^mchc$/i.test(x.name) && x.auto)) { const c = hb.v * 100 / hct.v; if (mchc && Math.abs(c - mchc.v) > 1.5) A('warn', 'Reported MCHC ' + mchc.v + ' differs from calculated ' + r1(c) + ' (Hb/HCT).', 'Check entry or repeat.'); }
     if (mchc && mchc.v > 36.5) A('warn', 'MCHC ' + mchc.v + ' g/dL is above 36.5. Consider hemolysis, lipemia, cold agglutinins, spherocytes, or a measurement error.', 'Repeat; review smear; warm the sample if cold agglutinins are suspected.');
     if (hct && rbc && mcv && rbc.v > 0) { const c = hct.v * 10 / rbc.v; if (Math.abs(c - mcv.v) > 5) A('warn', 'Reported MCV ' + mcv.v + ' differs from calculated ' + r1(c) + ' (HCT x10 / RBC).', 'Check entry or repeat.'); }
     if (hb && rbc && mch && rbc.v > 0) { const c = hb.v * 10 / rbc.v; if (Math.abs(c - mch.v) > 2) A('warn', 'Reported MCH ' + mch.v + ' differs from calculated ' + r1(c) + ' (Hb x10 / RBC).', 'Check entry or repeat.'); }
     if (mcv && (mcv.v < 50 || mcv.v > 130)) A('warn', 'MCV ' + mcv.v + ' fL is outside the usual physiological limits.', 'Verify the result; repeat.');
     if (hb && (hb.v > 22 || hb.v < 2.5)) A('warn', 'Hemoglobin ' + hb.v + ' g/dL is almost incompatible with life or implausibly high. Verify patient and sample.', 'Repeat on a fresh sample.');
-    const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?'].map(n => pct(new RegExp('^' + n))).filter(Boolean);
+    const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?', 'metamyelocytes?', 'myelocytes?', 'promyelocytes?', 'blasts?', 'atypical lymphocytes?'].map(n => pct(new RegExp('^' + n))).filter(Boolean);
     if (pc.length >= 4) { const s = pc.reduce((a, x) => a + x.v, 0); if (Math.abs(s - 100) > 3) A('warn', 'Differential percentages add up to ' + r1(s) + ' instead of 100.', 'Check differential entry.'); }
     if (plt && plt.v < 100 && adult) A('warn', 'Platelets ' + plt.v + ' x10^3/uL. Exclude EDTA platelet clumping or satellitism and giant platelets before reporting.', 'Review the smear or re-run in a citrate tube.');
     if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' x10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');
+    const nr = g1(/^nrbc$/i);
+    if (nr && nr.v >= 1 && wbc) A('warn', 'NRBC ' + nr.v + ' per 100 WBC. Automated WBC counts include NRBC. Corrected WBC = WBC x 100 / (100 + NRBC) = ' + r2(wbc.v * 100 / (100 + nr.v)) + ' x10^3/uL.', 'Report the corrected WBC per lab policy.');
     L.forEach(l => {   // delta checks
       const n = N(l.res); if (n == null) return;
       DELTA.forEach(d => {
@@ -216,7 +245,43 @@
       return;
     }
     function g1(re) { for (const x of L) { if (re.test(x.name)) { const n = N(x.res); if (n != null) return { l: x, v: n }; } } return null; }
+    // ---------- patient context (medications, conditions, fasting, pregnancy) from the reception screen
+    function clin() {
+      const C = ctx.clin; if (!C) return;
+      const K = CLIN_KW, txt = ((C.meds || '') + ' ' + (C.cond || '')).toLowerCase(), FG = C.flags || [];
+      const has = k => K[k].test(txt) || FG.includes(k) || (k == 'dm' && FG.includes('ins')) || (k == 'ckd' && FG.includes('ckd'));
+      const g = (re, u) => get(re, u);
+      const preg = p.sex == 'F' && C.preg == 'yes';
+      let wk = null; if (preg && C.lmp) { const d = (Date.now() - new Date(C.lmp).getTime()) / 864e5; if (d > 0 && d < 330) wk = Math.floor(d / 7); }
+      const tri = wk == null ? null : wk < 14 ? 1 : wk < 28 ? 2 : 3;
+      const fl2 = k => (k ? flag(k.l, p) : '');
+      const inr = g(/^inr$/i), cr = g(/^creatinine$/i, /mg\/dl/i), kk = g(/^potassium/i), na = g(/^sodium/i), tsh = g(/^tsh$/i), glu = g(/^glucose/i, /mg\/dl/i), hbq = g(/^hemoglobin$/i, /g\/dl/i), ferq = g(/^ferritin/i), wbcq = g(/^wbc( count)?$/i, /10\^3|10\^9/i);
+      const alt = g(/^alt/i, /u\/l/i), ast = g(/^ast/i, /u\/l/i), ck = g(/^ck(-total| total)?$|^cpk/i);
+      const P = (id, title, text, suggest, rep) => I('clin-' + id, 'Patient context: ' + title, text, suggest || [], rep || '');
+      if (has('warf') && inr) P('warf', 'on warfarin / oral anticoagulant', 'INR ' + inr.v + ' should be judged against the therapeutic target set by the physician (commonly 2.0 to 3.0, higher for some mechanical valves), not against the normal range.', inr.v > 3.5 ? ['Inform the physician: INR above the usual target range', 'Check for bleeding signs, drug and diet interactions'] : [], 'No repeat needed unless sample problem.');
+      if (has('hep') && g(/^aptt$/i)) P('hep', 'on heparin', 'aPTT should be judged against the therapeutic target of the heparin protocol, not the normal range. Sample timing relative to the dose matters.', [], '');
+      if ((has('metf') || has('ckd')) && cr && fl2(cr) == 'H') P('renal', 'metformin or kidney disease with raised creatinine', 'Reduced kidney function with metformin raises the risk of lactic acidosis. Physician review of the dose is suggested.', ['eGFR', 'Lactate if the patient is unwell'], 'Repeat if the sample was not fresh.');
+      if (has('acei') && kk && fl2(kk) == 'H') P('acei', 'on ACE inhibitor / ARB / potassium-sparing drug with raised potassium', 'These drugs can raise potassium. Still exclude hemolysis and delayed separation first.', ['Repeat on a fresh sample', 'Creatinine and eGFR'], 'Repeat recommended.');
+      if (has('diur') && ((kk && fl2(kk) == 'L') || (na && fl2(na) == 'L'))) P('diur', 'on a diuretic with low potassium or sodium', 'Diuretics commonly lower potassium and sodium.', ['Magnesium', 'Repeat after physician review'], '');
+      if (has('statin') && ((alt && fl2(alt) == 'H') || (ast && fl2(ast) == 'H') || (ck && fl2(ck) == 'H'))) P('statin', 'on a statin with raised ALT/AST/CK', 'Statins can raise liver enzymes and, rarely, CK (myopathy). Physician review is suggested.', ['CK if muscle symptoms'], '');
+      if (has('levo') && tsh && fl2(tsh) != '') P('levo', 'on levothyroxine with abnormal TSH', 'May reflect dose adjustment needs, poor adherence, or timing and interacting drugs (iron, calcium taken close to the dose).', ['Free T4', 'Repeat 6 to 8 weeks after any dose change'], '');
+      if (has('steroid') && ((glu && fl2(glu) == 'H') || (wbcq && fl2(wbcq) == 'H'))) P('steroid', 'on corticosteroids with raised glucose or WBC', 'Steroids raise glucose and cause a neutrophilic leukocytosis without infection.', [], '');
+      if (has('chemo') && (hbq && fl2(hbq) == 'L' || wbcq && fl2(wbcq) == 'L')) P('chemo', 'chemotherapy / radiotherapy with low counts', 'Cytopenia is expected after treatment. Check the neutrophil count and report urgently if critical.', ['Absolute neutrophil count', 'Platelets'], '');
+      if (has('iron') && ferq) P('iron', 'taking iron supplements', 'Serum iron rises for hours after iron tablets. Ferritin is less affected but recent intake can still interfere.', ['Repeat serum iron after stopping iron for 48 hours if needed'], '');
+      if (has('biotin') && L.some(l => /^tsh$|free t3|free t4|troponin|^psa|^ferritin|vitamin d|vitamin b12|folate|cortisol|prolactin|beta-hcg|^fsh|^lh$|estradiol|testosterone|insulin|pth/i.test(l.name))) A('warn', 'Patient reports biotin / hair supplements. High-dose biotin interferes with streptavidin-biotin immunoassays (TSH, free T4, troponin, hormones, vitamin D, B12 and others), causing falsely high or low results.', 'Repeat after stopping biotin for 48 to 72 hours if the result does not fit the clinical picture.');
+      if (C.fast == 'no' && L.some(l => /glucose fasting|^fbs|triglycerides|^insulin/i.test(l.name))) A('warn', 'Patient is marked NOT fasting but fasting-dependent tests are reported (fasting glucose, triglycerides, insulin).', 'Interpret with caution or repeat after 8 to 12 hours of fasting.');
+      if (preg) {
+        const tt = tri ? ' (about week ' + wk + ', trimester ' + tri + ')' : '';
+        P('preg', 'pregnant' + tt, 'Reference ranges change in pregnancy (hemoglobin and creatinine fall, ALP, WBC, fibrinogen and D-dimer rise, TSH upper limit is lower in the first trimester). Non-pregnant ranges printed on the report may not apply.', [], '');
+        if (hbq && ((tri == 2 && hbq.v < 10.5) || (tri != 2 && hbq.v < 11))) P('preg-anemia', 'anemia in pregnancy', 'Hemoglobin below ' + (tri == 2 ? '10.5' : '11') + ' g/dL meets the WHO/CDC definition of anemia in pregnancy.', ['Ferritin and iron studies', 'Vitamin B12 and folate'], '');
+        if (tsh && ((tri == 1 && tsh.v > 4) || (tri != 1 && tsh.v > 4))) P('preg-tsh', 'raised TSH in pregnancy', 'Trimester-specific TSH limits apply (ATA suggests about 4.0 mIU/L upper limit when the lab has no local range).', ['Free T4', 'Anti-TPO'], 'Repeat recommended.');
+        const fg = g(/^glucose fasting/i, /mg\/dl/i);
+        if (fg && fg.v >= 92) P('preg-gdm', 'fasting glucose 92 mg/dL or above in pregnancy', 'Meets the IADPSG threshold for gestational diabetes at fasting.', ['75 g OGTT if not yet done'], 'Confirmation per protocol.');
+        if (cr && cr.v >= 0.8) P('preg-cr', 'creatinine 0.8 mg/dL or above in pregnancy', 'Creatinine is normally lower in pregnancy (about 0.4 to 0.8 mg/dL). Values above 0.8 deserve attention.', ['eGFR / urine protein'], '');
+      }
+    }
     ext();
+    clin();
     if (!adult) return out;
     // chemistry and others
     const g = (re, u) => get(re, u);
@@ -296,5 +361,5 @@
     if (/^wbc( count)?$/i.test(n) && /10\^3|10\^9/i.test(u)) return b[4];
     return null;
   }
-  window.CDS = { analyze, ageY, N, pedRange };
+  window.CDS = { analyze, ageY, N, pedRange, clinAlerts };
 })();

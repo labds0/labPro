@@ -19,9 +19,9 @@ GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^
 };
 window.CATALOG_RAW=`
 #هيماتولوجي (Hematology)|EDTA
-CBC>>Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|WBC;x10^3/uL;4-11|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5
-CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|WBC;x10^3/uL;4-11|Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5
-Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Blasts;%;o:Absent/Present
+CBC>>Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|WBC;x10^3/uL;4-11|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43
+CBC with Differential>>WBC;x10^3/uL;4-11|Neutrophils (Segmented);%;40-75|Bands;%;0-5|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Metamyelocytes;%;0-0|Myelocytes;%;0-0|Promyelocytes;%;0-0|Blasts;%;0-0|Atypical Lymphocytes;%;0-0|NRBC;/100 WBC;0-0|Neutrophils Absolute;x10^3/uL;1.8-7.7|Bands Absolute;x10^3/uL;0-0.7|Lymphocytes Absolute;x10^3/uL;1-4.8|Monocytes Absolute;x10^3/uL;0.2-1|Eosinophils Absolute;x10^3/uL;0-0.5|Basophils Absolute;x10^3/uL;0-0.2|Hemoglobin;g/dL;13-17/12-15.5|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43
+Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Immature Granulocytes;%;0-0.6|Neutrophils Absolute;x10^3/uL;1.8-7.7|Lymphocytes Absolute;x10^3/uL;1-4.8|Monocytes Absolute;x10^3/uL;0.2-1|Eosinophils Absolute;x10^3/uL;0-0.5|Basophils Absolute;x10^3/uL;0-0.2|Blasts;%;o:Absent/Present
 Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.;h=Polycythemia: correlate clinically.
 RBC Count;x10^6/uL;4.5-5.9/4.1-5.1
 Hematocrit (HCT);%;40-52/36-46
@@ -142,9 +142,9 @@ Ceruloplasmin;mg/dL;20-60
 Alpha-1 Antitrypsin;mg/dL;90-200
 Acid Phosphatase Total;U/L;0-6.5
 Prostatic Acid Phosphatase;U/L;0-3.5
-Liver Function Tests (LFT)>>ALT;U/L;0-41/0-33|AST;U/L;0-40/0-32|ALP;U/L;40-129/35-104|GGT;U/L;8-61/5-36|Bilirubin Total;mg/dL;0.1-1.2|Bilirubin Direct;mg/dL;0-0.3|Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2
-Kidney Function Tests (KFT)>>Urea;mg/dL;15-45|Creatinine;mg/dL;0.7-1.3/0.6-1.1|Uric Acid;mg/dL;3.5-7.2/2.6-6|Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1
-Lipid Profile>>Cholesterol Total;mg/dL;<200|Triglycerides;mg/dL;<150|HDL;mg/dL;>40|LDL (calculated);mg/dL;<130|VLDL;mg/dL;<30
+Liver Function Tests (LFT)>>ALT;U/L;0-41/0-33|AST;U/L;0-40/0-32|ALP;U/L;40-129/35-104|GGT;U/L;8-61/5-36|Bilirubin Total;mg/dL;0.1-1.2|Bilirubin Direct;mg/dL;0-0.3|Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2|Globulin;g/dL;2-3.5|A/G Ratio;;1.1-2.2|Bilirubin Indirect;mg/dL;0.1-0.9
+Kidney Function Tests (KFT)>>Urea;mg/dL;15-45|Creatinine;mg/dL;0.7-1.3/0.6-1.1|Uric Acid;mg/dL;3.5-7.2/2.6-6|Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1|BUN;mg/dL;7-21|BUN/Creatinine Ratio;;10-20|eGFR (CKD-EPI);mL/min/1.73m2;>90
+Lipid Profile>>Cholesterol Total;mg/dL;<200|Triglycerides;mg/dL;<150|HDL;mg/dL;>40|LDL (calculated);mg/dL;<130|VLDL;mg/dL;<30|Non-HDL Cholesterol;mg/dL;<160|Cholesterol/HDL Ratio;;<5|LDL/HDL Ratio;;<3.5|TG/HDL Ratio;;<2
 Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.
 Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis.
 HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.
@@ -185,7 +185,7 @@ UIBC;ug/dL;110-370
 Ferritin;ng/mL;30-400/13-150;l=Low ferritin: iron deficiency.;h=Raised ferritin: iron overload or inflammation.
 Transferrin;mg/dL;200-360
 Soluble Transferrin Receptor;mg/L;1.9-4.4
-Iron Profile>>Serum Iron;ug/dL;65-175/50-170|TIBC;ug/dL;250-450|Transferrin Saturation;%;20-50|Ferritin;ng/mL;30-400/13-150
+Iron Profile>>Serum Iron;ug/dL;65-175/50-170|TIBC;ug/dL;250-450|UIBC;ug/dL;110-370|Transferrin Saturation;%;20-50|Ferritin;ng/mL;30-400/13-150
 Vitamin B12;pg/mL;197-771;l=Low B12: consider MMA/homocysteine.
 Folate (Serum);ng/mL;3.9-26.8
 Folate (RBC);ng/mL;>280
@@ -521,7 +521,7 @@ Stool Modified Ziehl-Neelsen (Cryptosporidium);;o:Negative/Positive
 Stool for Pinworm (Scotch Tape);;o:Negative/Positive
 Stool Cholera PCR;;o:Not detected/Detected
 #السائل المنوي (Semen)|Semen
-Semen Analysis>>Abstinence Period;days;2-7|Color;;o:Grayish white/Opalescent/Yellowish/Brownish/Reddish@2|Volume;mL;1.4-6|Liquefaction;;o:Complete/Incomplete/Not liquefied|Viscosity;;o:Normal/Increased|Odor;;o:Normal/Foul|pH;;7.2-8|Count;million/mL;>16|Total Sperm Count;million;>39|Total Motility;%;>42|Progressive Motility;%;>30|Normal Forms;%;>4|Vitality;%;>54|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Round Cells;/HPF;c:0-5|Agglutination;;m:Absent/Present~+1/+2/+3/+4@1;c=Reference values: WHO 5th percentile.
+Semen Analysis>>Time of Collection;;t:Report|Time Received in Lab;;t:Report|Method of Collection;;o:Masturbation/Condom/Other|Abstinence Period;days;2-7|Color;;o:Grayish white/Opalescent/Yellowish/Brownish/Reddish@2|Semen Volume;mL;1.4-6|Appearance;;o:Normal/Turbid/Bloody|Reaction (pH);;7.2-8|Viscosity;;o:Normal/Increased|Liquefaction;;o:Complete/Incomplete/Not liquefied|Sperm Concentration;million/mL;>16|Total Sperm Count;million;>39|Progressive Motility (PR);%;>30|Non-Progressive Motility (NP);%;t:Report|Immotile (IM);%;t:Report|Total Motility (PR+NP);%;>42|Vitality (live);%;>54|Normal Forms (morphology);%;>4|Head Defects;%;t:Report|Midpiece Defects;%;t:Report|Tail Defects;%;t:Report|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Epithelial Cells;/HPF;t:Report|Round Cells;/HPF;c:0-5|Agglutination;;m:Absent/Present~+1/+2/+3/+4@1|Other Findings;;t:Report;c=Reference values: WHO 5th edition lower reference limits (volume 1.5 mL, concentration 15 M/mL in the 2010 edition). The limits shown follow the catalog and must be confirmed by the laboratory. Total count = concentration x volume. Total motility = PR + NP.
 Sperm Count;million/mL;>16
 Sperm Motility;%;>42
 Sperm Morphology;%;>4
@@ -720,4 +720,20 @@ Urine Sodium (Spot);mmol/L;t:Report
 Urine Potassium (Spot);mmol/L;t:Report
 Urine Calcium/Creatinine Ratio;mg/mg;<0.2
 Urine Catecholamines (24h);ug/24h;t:Report
+#الحسابات التلقائية (Calculated Parameters - demo)|Serum
+HOMA-B;%;t:Report
+QUICKI;;t:Report
+FIB-4 Index;;<1.3
+APRI;;<0.5
+Free Androgen Index;%;t:Report
+Calcium Corrected (for Albumin);mg/dL;8.6-10.2
+TG/HDL Ratio;;<2
+BUN/Creatinine Ratio;;10-20
+Osmolality (Calculated);mOsm/kg;275-295
+FeUrea;%;t:Report
+Urine Albumin (Spot);mg/L;t:Report
+Urine Protein (Spot);mg/dL;t:Report
+Urine Calcium (Spot);mg/dL;t:Report
+Urine Urea (Spot);mg/dL;t:Report
+24-Hour Urine Collection (Calculated)>>Urine Volume 24h;mL;800-2000|Urine Creatinine (conc.);mg/dL;t:Report|Urine Protein (conc.);mg/dL;t:Report|Urine Urea (conc.);mg/dL;t:Report|Urine Uric Acid (conc.);mg/dL;t:Report|Urine Sodium (conc.);mmol/L;t:Report|Urine Potassium (conc.);mmol/L;t:Report|Urine Calcium (conc.);mg/dL;t:Report|Urine Phosphorus (conc.);mg/dL;t:Report|Serum Creatinine (for clearance);mg/dL;t:Report|Urine Protein 24h;mg/24h;<150|Urine Creatinine 24h;g/24h;0.8-2.0|Urine Urea 24h;g/24h;12-20|Urine Uric Acid 24h;mg/24h;250-750|Urine Sodium 24h;mmol/24h;40-220|Urine Potassium 24h;mmol/24h;25-125|Urine Calcium 24h;mg/24h;100-300|Urine Phosphorus 24h;g/24h;0.4-1.3|Creatinine Clearance;mL/min;85-125
 `;
