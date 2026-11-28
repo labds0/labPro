@@ -361,5 +361,35 @@
     if (/^wbc( count)?$/i.test(n) && /10\^3|10\^9/i.test(u)) return b[4];
     return null;
   }
-  window.CDS = { analyze, ageY, N, pedRange, clinAlerts };
+
+  // Rule-based suggested actions for a critical result (technician-facing, bilingual). Not AI, not a diagnosis.
+  // t: repeat | verify | add | recall | notify. Rules are general practice and must be checked against the lab's own SOP.
+  const A_ = (t, ar, en) => ({ t, ar, en });
+  const CRA = [
+    [/^potassium/i, 'H', [A_('verify','افحص تحلل العينة (hemolysis) والتأخير في الفصل','Check for hemolysis and delayed separation'), A_('repeat','أعد القياس على عينة جديدة','Re-run on a fresh sample'), A_('recall','اطلب سحب عينة جديدة لو العينة متحللة','Recall the patient for a new sample if hemolyzed')]],
+    [/^potassium/i, 'L', [A_('repeat','أعد القياس للتأكد','Re-run to confirm'), A_('add','اقترح قياس Magnesium','Consider adding Magnesium')]],
+    [/^sodium/i, '*', [A_('verify','راجع الجلوكوز والدهون في العينة (lipemia) وطريقة القياس','Check glucose and lipemia (method interference)'), A_('repeat','أعد القياس','Re-run')]],
+    [/^glucose/i, 'L', [A_('verify','راجع زمن فصل العينة وأنبوب الفلوريد (القيمة الكاذبة المنخفضة)','Check separation delay and fluoride tube (false low)'), A_('repeat','أعد القياس على عينة جديدة','Re-run on a fresh sample')]],
+    [/^glucose/i, 'H', [A_('repeat','أعد القياس','Re-run'), A_('add','اقترح Urine ketones و HbA1c','Consider urine ketones and HbA1c')]],
+    [/^hemoglobin$|^hct$|^hematocrit$/i, '*', [A_('verify','قارن Hb مع HCT وMCV وراجع الفرق عن النتيجة السابقة','Compare Hb with HCT and MCV, and check the delta vs the previous result'), A_('repeat','أعد CBC على عينة جديدة (تأكد من عدم وجود جلطات)','Repeat CBC on a fresh sample (check for clots)'), A_('add','اقترح Blood film','Consider a peripheral blood film')]],
+    [/^wbc/i, '*', [A_('verify','راجع الـ blood film والـ flags في الجهاز','Review the blood film and analyzer flags'), A_('repeat','أعد العد','Repeat the count'), A_('add','اقترح Manual differential','Consider a manual differential')]],
+    [/^platelet/i, 'L', [A_('verify','افحص التجمع (clumping) على الـ film','Check for platelet clumping on the film'), A_('repeat','أعد العد، ولو فيه تجمع استخدم أنبوب Citrate','Repeat; use a citrate tube if clumping is seen'), A_('recall','اطلب عينة جديدة لو لزم','Recall for a new sample if needed')]],
+    [/^platelet/i, 'H', [A_('verify','راجع الـ film','Review the film'), A_('repeat','أعد العد','Repeat the count')]],
+    [/^calcium|^magnesium|^phosph/i, '*', [A_('verify','راجع Albumin ونوع الأنبوب (EDTA يعطي قيمة منخفضة كاذبة)','Check albumin and tube type (EDTA gives a false low)'), A_('repeat','أعد القياس','Re-run')]],
+    [/^creatinine$|^bun$/i, '*', [A_('verify','قارن مع النتيجة السابقة (Delta check)','Compare with the previous result (delta check)'), A_('repeat','أعد القياس','Re-run'), A_('add','اقترح Urea/BUN وeGFR وتحليل بول','Consider urea/BUN, eGFR and urinalysis')]],
+    [/^bicarbonate|^lactate/i, '*', [A_('verify','راجع طريقة سحب ونقل العينة (التأخير يغيّر القيمة)','Check collection and transport (delay changes the value)'), A_('repeat','أعد على عينة جديدة','Repeat on a fresh sample')]],
+    [/^inr$|^aptt$|^fibrinogen$/i, '*', [A_('verify','راجع تعبئة أنبوب Citrate وتلوث العينة بالهيبارين','Check citrate tube fill volume and heparin contamination'), A_('repeat','أعد القياس','Re-run'), A_('recall','اطلب عينة جديدة لو الأنبوب غير مناسب','Recall for a new sample if the tube is unsuitable')]],
+    [/^troponin|ammonia/i, '*', [A_('verify','راجع طريقة نقل العينة والتوقيت','Check sample handling and timing'), A_('repeat','أعد القياس','Re-run')]],
+    [/^blasts$|^anc$/i, '*', [A_('verify','مراجعة الـ blood film بواسطة الأخصائي المسؤول','Film review by the senior specialist'), A_('repeat','أعد CBC','Repeat CBC')]],
+    [/malaria|culture|troponin i rapid/i, '*', [A_('verify','تأكيد بقارئ تاني أو طريقة تانية','Confirm with a second reader or method'), A_('repeat','أعد الفحص','Repeat the test')]]
+  ];
+  function critActions(c) {
+    const nm = String(c.id || ''), d = c.dir || '*';
+    const hit = CRA.find(r => r[0].test(nm) && (r[1] == '*' || r[1] == d));
+    const acts = hit ? hit[2].slice() : [A_('verify','راجع تعريف العينة وحالتها','Check sample identity and condition'), A_('repeat','أعد القياس للتأكد','Re-run to confirm')];
+    acts.push(A_('notify','أبلغ الطبيب/الجهة وسجّل الوقت','Notify the physician/unit and record the time'));
+    return acts;
+  }
+
+  window.CDS = { critActions, analyze, ageY, N, pedRange, clinAlerts };
 })();

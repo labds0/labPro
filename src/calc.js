@@ -6,11 +6,12 @@
     glu: [/^glucose (fasting|random)/i, /mg\/dl/i], gluF: [/^glucose fasting/i, /mg\/dl/i], ins: [/^insulin fasting/i], a1c: [/^hba1c$/i, /%/],
     tc: [/^cholesterol total$/i, /mg\/dl/i], hdl: [/^hdl/i, /mg\/dl/i], tg: [/^triglycerides$/i, /mg\/dl/i], ldl: [/^ldl( \(calculated\)| cholesterol \((direct|calculated)\))$/i, /mg\/dl/i],
     alb: [/^albumin$/i, /g\/dl/i], tp: [/^total protein$/i, /g\/dl/i], ca: [/^calcium total$/i, /mg\/dl/i], bt: [/^bilirubin total$/i], bd: [/^bilirubin direct$/i],
-    ast: [/^ast/i, /u\/l/i], alt: [/^alt/i, /u\/l/i], plt: [/^platelets?( count)?$/i, /10\^3|10\^9/i], fe: [/^serum iron$/i], tibc: [/^tibc$/i], uibc: [/^uibc$/i],
+    ast: [/^ast(?!\/)/i, /u\/l/i], alt: [/^alt(?!\/)/i, /u\/l/i], plt: [/^platelets?( count)?$/i, /10\^3|10\^9/i], fe: [/^serum iron$/i], tibc: [/^tibc$/i], uibc: [/^uibc$/i],
     tt: [/^testosterone total/i, /ng\/dl/i], shbg: [/^shbg$/i], osm: [/^serum osmolality$/i],
     ucr: [/^urine creatinine \((spot|conc\.)\)$/i, /mg\/dl/i], ualb: [/^urine albumin \(spot\)$|^microalbumin \(urine\)$/i], uprot: [/^urine protein \((spot|conc\.)\)$/i, /mg\/dl/i], uca: [/^urine calcium \((spot|conc\.)\)$/i, /mg\/dl/i],
     una: [/^urine sodium \((spot|conc\.)\)$/i], uk: [/^urine potassium \((spot|conc\.)\)$/i], uurea: [/^urine urea \((spot|conc\.)\)$/i, /mg\/dl/i], uua: [/^urine uric acid \(conc\.\)$/i], uph: [/^urine phosphorus \(conc\.\)$/i], vol: [/^urine volume 24h$/i]
   };
+  U.psaf=[/^psa free$/i];U.psat=[/^psa total$/i];U.cd4=[/^cd4 count$/i];U.cd8=[/^cd8 count$/i];U.ret=[/^reticulocyte count$/i];U.hct=[/^hct$|^hematocrit/i];
   U.sconc=[/^sperm concentration$/i];U.svol=[/^semen volume$/i,/ml/i];U.spr=[/^progressive motility \(pr\)$/i];U.snp=[/^non-progressive motility \(np\)$/i];
   const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.4667 : null;
   const R = (re, inp, dp, f, note) => ({ re, inp, dp, f, note });
@@ -46,6 +47,10 @@
     R(/^urine calcium\/creatinine ratio$/i, ['uca', 'ucr'], 2, g => g.uca / g.ucr, 'Ca/Cr (mg/mg) = urine calcium (mg/dL) / urine creatinine (mg/dL)'),
     R(/^fena$/i, ['una', 'cr', 'na', 'ucr'], 2, g => g.una * g.cr / (g.na * g.ucr) * 100, 'FeNa % = (urine Na x serum Cr) / (serum Na x urine Cr) x 100. Unreliable on diuretics'),
     R(/^feurea$/i, ['uurea', 'cr', 'urea', 'ucr'], 1, g => g.uurea * g.cr / (g.urea * g.ucr) * 100, 'FeUrea % = (urine urea x serum Cr) / (serum urea x urine Cr) x 100'),
+    R(/^ast\/alt ratio$/i, ['ast', 'alt'], 2, g => g.ast / g.alt, 'AST / ALT (De Ritis ratio)'),
+    R(/^free\/total psa ratio$|^psa ratio$/i, ['psaf', 'psat'], 1, g => g.psaf / g.psat * 100, 'Free PSA / total PSA x 100'),
+    R(/^cd4\/cd8 ratio$/i, ['cd4', 'cd8'], 2, g => g.cd4 / g.cd8, 'CD4 count / CD8 count'),
+    R(/^corrected reticulocyte count$/i, ['ret', 'hct'], 2, g => g.ret * g.hct / 45, 'Corrected retic % = retic % x HCT / 45'),
     R(/^total sperm count$/i, ['sconc', 'svol'], 1, g => g.sconc * g.svol, 'Total sperm count (million) = concentration (million/mL) x semen volume (mL)'),
     R(/^total motility \(pr\+np\)$/i, ['spr', 'snp'], 0, g => g.spr + g.snp, 'Total motility = progressive (PR) + non-progressive (NP)'),
     R(/^immotile \(im\)$/i, ['spr', 'snp'], 0, g => g.spr + g.snp <= 100 ? 100 - g.spr - g.snp : null, 'Immotile = 100 - PR - NP'),
