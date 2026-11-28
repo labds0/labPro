@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>LabPro - إدارة المعمل</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Cairo';src:url('src/fonts/Cairo.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}*{box-sizing:border-box}input,select,textarea,button{font-family:inherit}body{margin:0;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:#eef2f6;color:#1d2733;font-size:14px}
+#app{display:flex;height:100vh}#side{width:200px;background:#0f3d5e;color:#fff;padding:10px;overflow:auto}
+#side h2{margin:6px 0 14px;font-size:20px}#side a{display:block;padding:9px 10px;border-radius:6px;color:#dbe8f2;cursor:pointer;margin-bottom:2px}
+#side a.on,#side a:hover{background:#1c6aa0;color:#fff}#main{flex:1;overflow:auto;padding:16px}
+h3{margin:0 0 12px}.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;border-radius:8px;padding:12px;text-align:center;box-shadow:0 1px 3px #0002}.stat b{display:block;font-size:22px;color:#1c6aa0}
+input,select,textarea{padding:7px;border:1px solid #b9c5d1;border-radius:5px;font:inherit;width:100%}
+label{display:block;font-size:12px;color:#556;margin:6px 0 2px}
+button{background:#1c6aa0;color:#fff;border:0;padding:7px 13px;border-radius:5px;cursor:pointer;font:inherit;margin:2px}
+button.g{background:#2e8b57}button.r{background:#c0392b}button.s{background:#6b7b8c}button.sm{padding:3px 8px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border-bottom:1px solid #e1e7ee;padding:6px 8px;text-align:right}th{background:#f3f6f9;font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+.critb{background:#c62828;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;background:#6b7b8c}
+.st1{background:#6b7b8c}.st2{background:#d68910}.st3{background:#2874a6}.st4{background:#2e8b57}.st5{background:#7d3c98}
+.H,.L,.A{color:#c0392b;font-weight:bold}.ph td{background:#eaf1f7}.abx{margin-top:6px;padding:6px;border:1px solid #c9d6e3;border-radius:4px;background:#f7fafd;text-align:left;direction:ltr}.abg{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:5px}.abg label{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px}.abg select{width:56px!important;min-width:0!important}.cds{margin:8px 0;border:1px solid #c9d6e3;border-radius:6px;padding:8px;background:#fbfcfe}.cds-h{font-size:12px;color:#555;margin-bottom:6px}.cds-c{background:#ffeaea;border:1px solid #c00000;border-radius:5px;padding:6px 8px;margin:5px 0;color:#7a0000}.cds-log{margin-top:4px;font-size:12px}.cds-log input{width:150px;display:inline-block;padding:3px}.cds-w{background:#fff6e0;border:1px solid #e0a800;border-radius:5px;padding:6px 8px;margin:5px 0;font-size:12px}.cds-i{background:#eef5fc;border:1px solid #9bb4cf;border-radius:5px;padding:6px 8px;margin:5px 0;font-size:12px}.cds-i textarea{width:100%;margin-top:4px;font-size:12px}.cds-ch{float:left;font-size:12px}.cds-n{background:#eee;padding:5px;border-radius:4px;font-size:12px}.mfr{display:flex;gap:4px;margin-bottom:3px;align-items:center}.mfr select{width:auto;min-width:120px}.mfg{min-width:90px!important}textarea.cm{height:34px;font-size:12px}.cmr td{font-size:12px;color:#444;font-style:italic}.warn{color:#c0392b}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
+#modal>div{background:#fff;border-radius:8px;padding:16px;max-width:900px;width:94%;max-height:92vh;overflow:auto}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.bar input,.bar select{width:auto;flex:1;min-width:120px}
+</style></head><body>
+<div id="app"><div id="side"></div><div id="main"></div></div>
+<div id="modal"><div id="mbox"></div></div>
+<script>// LabPro catalog. Line format:  Name;unit;range;key=value...   Panel: Name>>sub|sub|sub
+// range: a-b | a-b/c-d (male/female) | <a | >a | o:Normal/Abn1/Abn2 (first option is normal) | t:free text reference
+// keys: c=default comment, h=comment if high, l=comment if low, a=comment if abnormal option, s=sample
+window.CATALOG_LISTS={
+UCOL:'Pale yellow/Yellow/Straw/Dark yellow/Amber/Orange/Red/Brown/Green/Colorless/Milky',
+APP:'Clear/Slightly turbid/Turbid/Hazy/Cloudy/Bloody/Milky',
+FAPP:'Pale yellow/Straw yellow/Clear/Slightly turbid/Turbid/Bloody/Purulent/Milky/Xanthochromic',
+SCOL:'Brown/Dark brown/Yellow/Greenish/Green/Black/Red/Clay colored/Pale yellow/Orange',
+DIP:'Negative/Trace/+1/+2/+3/+4',
+PH:'pH 5.0/pH 5.5/pH 6.0/pH 6.5/pH 7.0/pH 7.5/pH 8.0/pH 8.5/pH 9.0/Slightly/Moderately/Markedly',
+QTY:'Few/Moderate/Many/Loaded/+1/+2/+3/+4',
+CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many',
+CRYS:'Nil/Calcium oxalate monohydrate/Calcium oxalate dihydrate/Uric acid/Amorphous urates/Amorphous phosphates/Triple phosphate/Calcium phosphate/Calcium carbonate/Ammonium biurate/Cystine/Leucine/Tyrosine/Cholesterol/Sulfonamide/Bilirubin',
+CASTS:'Nil/Hyaline/Fine granular/Coarse granular/Cellular/RBC casts/WBC casts/Epithelial casts/Waxy/Fatty',
+PARA:'Not seen/Entamoeba histolytica cyst/Entamoeba histolytica trophozoite/Entamoeba coli cyst/Giardia lamblia cyst/Giardia lamblia trophozoite/Blastocystis hominis/Endolimax nana cyst/Iodamoeba butschlii cyst/Cryptosporidium oocysts/Cyclospora oocysts/Isospora belli/Ascaris lumbricoides ova/Trichuris trichiura ova/Enterobius vermicularis ova/Hymenolepis nana ova/Taenia species ova/Ancylostoma duodenale ova/Strongyloides stercoralis larvae/Schistosoma mansoni ova/Schistosoma haematobium ova/Fasciola ova',
+ORG:'Escherichia coli/Klebsiella pneumoniae/Proteus mirabilis/Pseudomonas aeruginosa/Staphylococcus aureus/Staphylococcus epidermidis/Staphylococcus saprophyticus/Streptococcus pyogenes/Streptococcus pneumoniae/Enterococcus faecalis/Acinetobacter baumannii/Enterobacter species/Citrobacter species/Candida albicans/Candida species/Salmonella species/Mixed growth',
+SORG:'Salmonella species/Shigella species/Escherichia coli O157/Campylobacter species/Vibrio cholerae/Yersinia enterocolitica/Aeromonas species/Candida species',
+GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^4 CFU/10^4-10^5 CFU/>=10^5 CFU'
+};
+window.CATALOG_RAW=`
+#هيماتولوجي (Hematology)|EDTA
+CBC>>Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|WBC;x10^3/uL;4-11|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5
+CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|WBC;x10^3/uL;4-11|Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5
+Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Blasts;%;o:Absent/Present
+Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.;h=Polycythemia: correlate clinically.
+RBC Count;x10^6/uL;4.5-5.9/4.1-5.1
+Hematocrit (HCT);%;40-52/36-46
+MCV;fL;80-100;l=Microcytosis.;h=Macrocytosis: consider B12/folate deficiency.
+MCH;pg;27-33
+MCHC;g/dL;32-36
+RDW-CV;%;11.5-14.5
+RDW-SD;fL;39-46
+WBC Count;x10^3/uL;4-11;h=Leukocytosis.;l=Leukopenia.
+Platelet Count;x10^3/uL;150-450;l=Thrombocytopenia: confirm on smear.;h=Thrombocytosis.
+MPV;fL;7.5-11.5
+PDW;fL;9-17
+Neutrophils Absolute;x10^3/uL;1.8-7.7
+Lymphocytes Absolute;x10^3/uL;1-4.8
+Monocytes Absolute;x10^3/uL;0.2-1
+Eosinophils Absolute;x10^3/uL;0-0.5
+Basophils Absolute;x10^3/uL;0-0.2
+Absolute Neutrophil Count (ANC);/uL;1500-8000;l=Neutropenia: risk of infection.
+Reticulocyte Count;%;0.5-2.5
+Reticulocyte Absolute;x10^9/L;25-100
+Corrected Reticulocyte Count;%;0.5-2
+ESR (1st hour);mm/hr;0-15/0-20;h=Non-specific marker of inflammation.
+ESR (Westergren);mm/hr;0-15/0-20
+Blood Film Examination (CP);;t:Normocytic normochromic RBCs, normal WBC and platelet morphology
+Peripheral Blood Smear Comment;;t:Normal morphology
+Blood Group ABO;;o:A/B/AB/O
+Rh Factor;;o:Positive/Negative
+Blood Group ABO and Rh>>ABO Group;;o:A/B/AB/O|Rh Factor;;o:Positive/Negative
+Sickle Cell Test (Solubility);;o:Negative/Positive;a=Positive: confirm with Hb electrophoresis.
+Hemoglobin Electrophoresis>>HbA;%;95-98|HbA2;%;2-3.5|HbF;%;0-2|HbS;%;o:Absent/Present|HbC;%;o:Absent/Present
+HbA2 Quantitation;%;2-3.5;h=Raised HbA2 suggests beta-thalassemia trait.
+HbF;%;0-2
+G6PD Quantitative;U/g Hb;4.6-13.5;l=G6PD deficiency: avoid oxidant drugs.
+G6PD Screening;;o:Normal/Deficient
+Osmotic Fragility Test;;t:Normal
+Malaria Film (Thick/Thin);;o:No parasites seen/Plasmodium falciparum/Plasmodium vivax/Plasmodium malariae
+Malaria Rapid Antigen;;o:Negative/Positive
+LE Cell Preparation;;o:Negative/Positive
+Bone Marrow Aspirate Report;;t:Report
+Heinz Bodies;;o:Negative/Positive
+Packed Cell Volume (PCV);%;40-52/36-46
+Platelet Aggregation;;t:Normal
+Direct Coombs Test;;o:Negative/Positive
+Indirect Coombs Test;;o:Negative/Positive
+Cold Agglutinins;;o:Negative/Positive
+Eosinophil Count (Direct);/uL;50-400
+Total Leucocytic Count (Manual);x10^3/uL;4-11
+Sickling Test;;o:Negative/Positive
+Hemoglobin A1c Glycated;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% consistent with diabetes.
+#التجلط (Coagulation)|Citrate
+Prothrombin Time (PT);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.
+INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
+PT Concentration;%;70-120
+aPTT;sec;25-35;h=Prolonged aPTT: heparin, factor deficiency or inhibitor.
+Thrombin Time (TT);sec;14-19
+Fibrinogen;mg/dL;200-400
+D-Dimer;ng/mL FEU;0-500;h=Raised D-dimer is non-specific. Normal value helps exclude VTE.
+Bleeding Time;min;2-7
+Clotting Time;min;4-9
+Factor VIII Activity;%;50-150;l=Reduced: hemophilia A or von Willebrand disease.
+Factor IX Activity;%;50-150;l=Reduced: hemophilia B.
+Factor VII Activity;%;50-150
+Factor X Activity;%;70-120
+Factor XI Activity;%;50-150
+Factor XII Activity;%;50-150
+Von Willebrand Factor Antigen;%;50-160
+Von Willebrand Factor Activity (RCo);%;50-160
+Protein C Activity;%;70-140
+Protein S Activity;%;60-140
+Antithrombin III;%;80-120
+Lupus Anticoagulant;;o:Negative/Positive
+Anticardiolipin IgG;GPL;0-12
+Anticardiolipin IgM;MPL;0-12
+Beta-2 Glycoprotein IgG;U/mL;0-20
+Factor V Leiden Mutation;;o:Not detected/Heterozygous/Homozygous
+Prothrombin G20210A Mutation;;o:Not detected/Heterozygous/Homozygous
+Mixing Study PT/aPTT;;t:Corrects / Does not correct
+Heparin Anti-Xa;IU/mL;0.3-0.7
+Coagulation Profile>>PT;sec;11-13.5|INR;;0.8-1.2|aPTT;sec;25-35|Fibrinogen;mg/dL;200-400
+#الكيمياء الحيوية العامة (Chemistry)|Serum
+Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.
+Glucose Random (RBS);mg/dL;70-140;h=>=200 with symptoms suggests diabetes.
+Glucose 2h Postprandial (2hPP);mg/dL;70-140
+OGTT 75g>>Fasting;mg/dL;70-100|1 hour;mg/dL;<180|2 hour;mg/dL;<140
+GCT 50g (1 hour);mg/dL;<140
+GTT 100g Pregnancy>>Fasting;mg/dL;<95|1 hour;mg/dL;<180|2 hour;mg/dL;<155|3 hour;mg/dL;<140
+HbA1c;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% diabetes.
+Estimated Average Glucose (eAG);mg/dL;70-126
+Fructosamine;umol/L;205-285
+Urea;mg/dL;15-45
+BUN;mg/dL;7-21
+Creatinine;mg/dL;0.7-1.3/0.6-1.1;h=Raised creatinine: correlate with eGFR.
+eGFR (CKD-EPI);mL/min/1.73m2;>90;l=Reduced eGFR: stage CKD per KDIGO if persistent >3 months.
+Uric Acid;mg/dL;3.5-7.2/2.6-6;h=Hyperuricemia: risk of gout.
+Cystatin C;mg/L;0.5-1.0
+Total Protein;g/dL;6.4-8.3
+Albumin;g/dL;3.5-5.2;l=Hypoalbuminemia.
+Globulin;g/dL;2-3.5
+A/G Ratio;;1.1-2.2
+Bilirubin Total;mg/dL;0.1-1.2;h=Hyperbilirubinemia: check direct fraction.
+Bilirubin Direct;mg/dL;0-0.3
+Bilirubin Indirect;mg/dL;0.1-0.9
+ALT (SGPT);U/L;0-41/0-33
+AST (SGOT);U/L;0-40/0-32
+AST/ALT Ratio;;0.7-1.4
+ALP;U/L;40-129/35-104
+GGT;U/L;8-61/5-36
+LDH;U/L;135-225
+Amylase;U/L;28-100
+Lipase;U/L;13-60
+CK Total;U/L;39-308/26-192
+CK-MB;U/L;0-25
+Cholinesterase;U/L;5300-12900
+5'-Nucleotidase;U/L;0-11
+Ammonia;umol/L;16-60
+Lactate;mmol/L;0.5-2.2
+Ceruloplasmin;mg/dL;20-60
+Alpha-1 Antitrypsin;mg/dL;90-200
+Acid Phosphatase Total;U/L;0-6.5
+Prostatic Acid Phosphatase;U/L;0-3.5
+Liver Function Tests (LFT)>>ALT;U/L;0-41/0-33|AST;U/L;0-40/0-32|ALP;U/L;40-129/35-104|GGT;U/L;8-61/5-36|Bilirubin Total;mg/dL;0.1-1.2|Bilirubin Direct;mg/dL;0-0.3|Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2
+Kidney Function Tests (KFT)>>Urea;mg/dL;15-45|Creatinine;mg/dL;0.7-1.3/0.6-1.1|Uric Acid;mg/dL;3.5-7.2/2.6-6|Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1
+Lipid Profile>>Cholesterol Total;mg/dL;<200|Triglycerides;mg/dL;<150|HDL;mg/dL;>40|LDL (calculated);mg/dL;<130|VLDL;mg/dL;<30
+Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.
+Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis.
+HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.
+LDL Cholesterol (Direct);mg/dL;<130
+LDL Cholesterol (Calculated);mg/dL;<130
+VLDL Cholesterol;mg/dL;<30
+Cholesterol/HDL Ratio;;<5
+LDL/HDL Ratio;;<3.5
+Non-HDL Cholesterol;mg/dL;<160
+Apolipoprotein A1;mg/dL;105-205
+Apolipoprotein B;mg/dL;55-140
+Lipoprotein (a);mg/dL;<30
+Homocysteine;umol/L;5-15
+#الأملاح والمعادن (Electrolytes and Minerals)|Serum
+Sodium (Na);mmol/L;135-145
+Potassium (K);mmol/L;3.5-5.1;h=Check for hemolysis before reporting hyperkalemia.
+Chloride (Cl);mmol/L;98-107
+Bicarbonate (HCO3);mmol/L;22-29
+Electrolytes Panel>>Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1|Chloride;mmol/L;98-107|Bicarbonate;mmol/L;22-29
+Calcium Total;mg/dL;8.6-10.2
+Calcium Ionized;mmol/L;1.12-1.32
+Phosphorus;mg/dL;2.5-4.5
+Magnesium;mg/dL;1.7-2.2
+Zinc;ug/dL;70-120
+Copper;ug/dL;70-140/80-155
+Anion Gap;mmol/L;8-16
+Serum Osmolality;mOsm/kg;275-295
+Lithium;mmol/L;0.6-1.2
+Selenium;ug/L;70-150
+Lead (Blood);ug/dL;<5
+Mercury (Blood);ug/L;<10
+Arterial Blood Gases>>pH;;7.35-7.45|pCO2;mmHg;35-45|pO2;mmHg;80-100|HCO3;mmol/L;22-26|O2 Saturation;%;95-100|Base Excess;mmol/L;-2-2
+#الحديد والفيتامينات (Iron and Vitamins)|Serum
+Serum Iron;ug/dL;65-175/50-170
+TIBC;ug/dL;250-450
+Transferrin Saturation;%;20-50
+UIBC;ug/dL;110-370
+Ferritin;ng/mL;30-400/13-150;l=Low ferritin: iron deficiency.;h=Raised ferritin: iron overload or inflammation.
+Transferrin;mg/dL;200-360
+Soluble Transferrin Receptor;mg/L;1.9-4.4
+Iron Profile>>Serum Iron;ug/dL;65-175/50-170|TIBC;ug/dL;250-450|Transferrin Saturation;%;20-50|Ferritin;ng/mL;30-400/13-150
+Vitamin B12;pg/mL;197-771;l=Low B12: consider MMA/homocysteine.
+Folate (Serum);ng/mL;3.9-26.8
+Folate (RBC);ng/mL;>280
+Vitamin D 25-OH;ng/mL;30-100;l=<20 deficiency; 20-29 insufficiency.
+Vitamin D 1,25-Dihydroxy;pg/mL;18-78
+Vitamin A;ug/dL;30-80
+Vitamin E;mg/L;5.5-17
+Vitamin K;ng/mL;0.1-2.2
+Vitamin C;mg/dL;0.4-2
+Vitamin B1 (Thiamine);nmol/L;70-180
+Vitamin B6;ng/mL;5-50
+Methylmalonic Acid;nmol/L;<370
+Biotin;ng/L;200-500
+Beta-Carotene;ug/dL;40-160
+#القلب (Cardiac Markers)|Serum
+Troponin I (hs);ng/L;0-34;h=Raised troponin: correlate with ECG and symptoms; repeat serial sample.
+Troponin T (hs);ng/L;0-14
+Troponin I Rapid;;o:Negative/Positive
+CK-MB Mass;ng/mL;0-5
+Myoglobin;ng/mL;28-72
+BNP;pg/mL;<100
+NT-proBNP;pg/mL;<125
+hs-CRP;mg/L;<3;h=1-3 average, >3 high cardiovascular risk.
+Digoxin Level;ng/mL;0.8-2
+#السكر والبنكرياس (Diabetes and Pancreas)|Serum
+Insulin Fasting;uIU/mL;2.6-24.9
+Insulin 2h PP;uIU/mL;<100
+C-Peptide;ng/mL;0.8-3.5
+HOMA-IR;;<2.5
+Anti-GAD Antibodies;U/mL;<5
+Islet Cell Antibodies;;o:Negative/Positive
+Microalbumin (Urine);mg/L;<20
+Albumin/Creatinine Ratio (Urine);mg/g;<30
+Ketones (Blood) Beta-Hydroxybutyrate;mmol/L;<0.6
+Glucagon;pg/mL;50-150
+#الغدة الدرقية (Thyroid)|Serum
+TSH;uIU/mL;0.27-4.2;h=Raised TSH: consider primary hypothyroidism.;l=Low TSH: consider hyperthyroidism.
+Free T4 (FT4);ng/dL;0.93-1.7
+Free T3 (FT3);pg/mL;2-4.4
+Total T4;ug/dL;5.1-14.1
+Total T3;ng/dL;80-200
+T3 Uptake;%;24-39
+Free Thyroxine Index;;1.2-4.5
+Anti-TPO;IU/mL;0-34;h=Raised: autoimmune thyroiditis (Hashimoto).
+Anti-Thyroglobulin;IU/mL;0-115
+TSH Receptor Antibodies (TRAb);IU/L;<1.75
+Thyroglobulin;ng/mL;1.4-78
+Calcitonin;pg/mL;<10
+Thyroid Profile>>TSH;uIU/mL;0.27-4.2|Free T3;pg/mL;2-4.4|Free T4;ng/dL;0.93-1.7
+#هرمونات (Hormones)|Serum
+Cortisol AM;ug/dL;6.2-19.4
+Cortisol PM;ug/dL;2.3-11.9
+Cortisol Free (Urine 24h);ug/24h;20-90
+ACTH;pg/mL;7.2-63.3
+DHEA-S;ug/dL;80-560/35-430
+Aldosterone;ng/dL;3-16
+Renin Activity;ng/mL/h;0.5-4
+Parathyroid Hormone (PTH);pg/mL;15-65
+Growth Hormone (GH);ng/mL;0-8
+IGF-1;ng/mL;100-300
+Prolactin;ng/mL;4-15.2/4.8-23.3;h=Raised prolactin: exclude pregnancy, drugs and macroprolactin.
+Macroprolactin;%;<60
+FSH;mIU/mL;1.5-12.4;c=Female ranges depend on cycle phase.
+LH;mIU/mL;1.7-8.6
+Estradiol (E2);pg/mL;<40;c=Female ranges depend on cycle phase.
+Progesterone;ng/mL;<1.4;c=Female ranges depend on cycle phase.
+Testosterone Total;ng/dL;249-836/8-60
+Testosterone Free;pg/mL;47-244/0.3-1.9
+SHBG;nmol/L;18-54/32-128
+17-OH Progesterone;ng/mL;<2
+Androstenedione;ng/mL;0.5-3.4
+AMH;ng/mL;1-10;l=Low AMH: reduced ovarian reserve.
+Inhibin B;pg/mL;25-325
+Beta-hCG Quantitative;mIU/mL;<5;h=Positive in pregnancy. Correlate with gestational age and scan.
+Pregnancy Test Urine (hCG);;o:Negative/Positive
+Pregnancy Test Serum (hCG);;o:Negative/Positive
+Estriol (Unconjugated);ng/mL;0-5
+Oxytocin;pg/mL;0-5
+Catecholamines Plasma Epinephrine;pg/mL;<50
+Metanephrines (Urine 24h);ug/24h;<400
+VMA (Urine 24h);mg/24h;<6.8
+5-HIAA (Urine 24h);mg/24h;<6
+Serotonin;ng/mL;50-220
+Gastrin;pg/mL;<100
+Leptin;ng/mL;2-20
+Melatonin;pg/mL;10-60
+Female Hormone Profile>>FSH;mIU/mL;1.5-12.4|LH;mIU/mL;1.7-8.6|Estradiol;pg/mL;<40|Prolactin;ng/mL;4.8-23.3|Progesterone;ng/mL;<1.4|Testosterone;ng/dL;8-60
+Infertility Profile Male>>FSH;mIU/mL;1.5-12.4|LH;mIU/mL;1.7-8.6|Testosterone;ng/dL;249-836|Prolactin;ng/mL;4-15.2
+#دلالات الأورام (Tumor Markers)|Serum
+PSA Total;ng/mL;0-4;h=Raised PSA: correlate with age, prostatitis and DRE.
+PSA Free;ng/mL;0-1
+Free/Total PSA Ratio;%;>25
+CEA;ng/mL;0-5;h=Raised CEA: smokers may have mild elevation.
+AFP;ng/mL;0-8
+CA 125;U/mL;0-35
+CA 15-3;U/mL;0-30
+CA 19-9;U/mL;0-37
+CA 72-4;U/mL;0-6.9
+CA 27.29;U/mL;0-38
+HE4;pmol/L;<70
+ROMA Index;%;<11
+NSE;ng/mL;<16.3
+Beta-2 Microglobulin;mg/L;0.8-2.2
+Cyfra 21-1;ng/mL;<3.3
+SCC Antigen;ng/mL;<1.5
+Chromogranin A;ng/mL;<100
+Thyroglobulin (Tumor Marker);ng/mL;1.4-78
+LDH (Tumor Marker);U/L;135-225
+Beta-hCG (Tumor Marker);mIU/mL;<5
+Bence Jones Protein (Urine);;o:Negative/Positive
+Serum Protein Electrophoresis>>Albumin;%;55-65|Alpha-1;%;2-4|Alpha-2;%;7-11|Beta;%;8-13|Gamma;%;11-21|M-Band;;o:Not detected/Detected
+Immunofixation Electrophoresis;;t:No monoclonal band detected
+Free Light Chains Kappa;mg/L;3.3-19.4
+Free Light Chains Lambda;mg/L;5.7-26.3
+Kappa/Lambda Ratio;;0.26-1.65
+Immunoglobulins>>IgG;mg/dL;700-1600|IgA;mg/dL;70-400|IgM;mg/dL;40-230
+IgG;mg/dL;700-1600
+IgA;mg/dL;70-400
+IgM;mg/dL;40-230
+IgE Total;IU/mL;0-100
+IgG Subclasses;mg/dL;t:By subclass
+#المناعة والروماتيزم (Immunology)|Serum
+ANA Titer;;o:Negative/Positive 1:80/Positive 1:160/Positive 1:320/Positive 1:640;a=Positive ANA: correlate with pattern and specific antibodies.
+ANA Pattern;;t:Homogeneous / Speckled / Nucleolar / Centromere
+Anti-dsDNA;IU/mL;0-30
+Anti-Sm;U/mL;<7
+Anti-RNP;U/mL;<7
+Anti-SSA (Ro);U/mL;<7
+Anti-SSB (La);U/mL;<7
+Anti-Scl-70;U/mL;<7
+Anti-Centromere;U/mL;<7
+Anti-Jo-1;U/mL;<7
+ENA Profile;;o:Negative/Positive
+Anti-Histone;U/mL;<7
+Rheumatoid Factor (Quantitative);IU/mL;0-14
+RF Latex;;o:Negative/Positive
+Anti-CCP;U/mL;0-17;h=Positive anti-CCP is specific for rheumatoid arthritis.
+ASO Titer;IU/mL;0-200
+ASO Latex;;o:Negative/Positive
+CRP Quantitative;mg/L;0-5
+CRP Latex;;o:Negative/Positive
+C3 Complement;mg/dL;90-180
+C4 Complement;mg/dL;10-40
+CH50;U/mL;31-66
+C1 Inhibitor;mg/dL;21-39
+HLA-B27;;o:Negative/Positive
+HLA-B51;;o:Negative/Positive
+HLA-DQ2/DQ8;;o:Negative/Positive
+ANCA c-ANCA (PR3);U/mL;<20
+ANCA p-ANCA (MPO);U/mL;<20
+Anti-GBM;U/mL;<20
+AMA (Anti-Mitochondrial);;o:Negative/Positive
+ASMA (Anti-Smooth Muscle);;o:Negative/Positive
+Anti-LKM1;;o:Negative/Positive
+Anti-Parietal Cell;;o:Negative/Positive
+Anti-Intrinsic Factor;;o:Negative/Positive
+Anti-Tissue Transglutaminase IgA (tTG);U/mL;<20;h=Positive: suggests celiac disease; confirm with biopsy.
+Anti-Tissue Transglutaminase IgG;U/mL;<20
+Anti-Endomysial IgA;;o:Negative/Positive
+Anti-Gliadin IgA (DGP);U/mL;<20
+Anti-Gliadin IgG (DGP);U/mL;<20
+Anti-Phospholipid IgG;GPL;<15
+Anti-Phospholipid IgM;MPL;<15
+Anti-Ovarian Antibodies;;o:Negative/Positive
+Anti-Sperm Antibodies;;o:Negative/Positive
+Anti-Acetylcholine Receptor;nmol/L;<0.4
+Anti-Thyroid Microsomal;IU/mL;<35
+Anti-Insulin Antibodies;U/mL;<10
+Anti-Adrenal Antibodies;;o:Negative/Positive
+Anti-Neuronal Antibodies;;o:Negative/Positive
+Cryoglobulins;;o:Negative/Positive
+Rose Bengal (Brucella Screen);;o:Negative/Positive
+Allergy Panel Food (Specific IgE);kU/L;<0.35
+Allergy Panel Inhalant (Specific IgE);kU/L;<0.35
+Specific IgE Egg White;kU/L;<0.35
+Specific IgE Milk;kU/L;<0.35
+Specific IgE Wheat;kU/L;<0.35
+Specific IgE Peanut;kU/L;<0.35
+Specific IgE House Dust Mite;kU/L;<0.35
+Specific IgE Pollen;kU/L;<0.35
+Tryptase;ug/L;<11.4
+Eosinophil Cationic Protein;ug/L;<15
+#الفيروسات والسيرولوجي (Serology and Infectious Diseases)|Serum
+HBsAg;;o:Non-reactive/Reactive;a=Reactive: confirm and evaluate HBV DNA and LFT.
+HBsAb (Anti-HBs);mIU/mL;>10;l=<10 not immune.
+HBeAg;;o:Non-reactive/Reactive
+HBeAb (Anti-HBe);;o:Non-reactive/Reactive
+HBcAb Total;;o:Non-reactive/Reactive
+HBcAb IgM;;o:Non-reactive/Reactive
+HBV DNA PCR Quantitative;IU/mL;t:Not detected
+HCV Ab;;o:Non-reactive/Reactive;a=Reactive: confirm with HCV RNA PCR.
+HCV RNA PCR Quantitative;IU/mL;t:Not detected
+HCV Genotype;;t:Not applicable
+HIV 1/2 Ag/Ab (4th gen);;o:Non-reactive/Reactive;a=Reactive screen requires confirmatory testing.
+HIV Rapid Test;;o:Negative/Positive
+HIV RNA PCR;copies/mL;t:Not detected
+HAV IgM;;o:Non-reactive/Reactive
+HAV IgG;;o:Non-reactive/Reactive
+HEV IgM;;o:Non-reactive/Reactive
+HEV IgG;;o:Non-reactive/Reactive
+HDV Ab;;o:Non-reactive/Reactive
+CMV IgM;;o:Negative/Positive/Equivocal
+CMV IgG;;o:Negative/Positive/Equivocal
+CMV DNA PCR;copies/mL;t:Not detected
+EBV VCA IgM;;o:Negative/Positive
+EBV VCA IgG;;o:Negative/Positive
+EBV EBNA IgG;;o:Negative/Positive
+EBV DNA PCR;copies/mL;t:Not detected
+HSV 1 IgM;;o:Negative/Positive
+HSV 1 IgG;;o:Negative/Positive
+HSV 2 IgM;;o:Negative/Positive
+HSV 2 IgG;;o:Negative/Positive
+VZV IgM;;o:Negative/Positive
+VZV IgG;;o:Negative/Positive
+Rubella IgM;;o:Negative/Positive
+Rubella IgG;IU/mL;>10
+Toxoplasma IgM;;o:Negative/Positive
+Toxoplasma IgG;IU/mL;<1
+Toxoplasma IgG Avidity;%;t:High avidity excludes recent infection
+TORCH Screen>>Toxoplasma IgM;;o:Negative/Positive|Rubella IgM;;o:Negative/Positive|CMV IgM;;o:Negative/Positive|HSV IgM;;o:Negative/Positive
+Measles IgG;;o:Negative/Positive
+Mumps IgG;;o:Negative/Positive
+Parvovirus B19 IgM;;o:Negative/Positive
+Parvovirus B19 IgG;;o:Negative/Positive
+Dengue NS1 Ag;;o:Negative/Positive
+Dengue IgM;;o:Negative/Positive
+Dengue IgG;;o:Negative/Positive
+Chikungunya IgM;;o:Negative/Positive
+COVID-19 PCR;;o:Not detected/Detected
+COVID-19 Rapid Antigen;;o:Negative/Positive
+COVID-19 IgG (Spike);AU/mL;<50
+COVID-19 IgM;;o:Negative/Positive
+Influenza A/B Rapid Antigen;;o:Negative/Influenza A/Influenza B
+RSV Rapid Antigen;;o:Negative/Positive
+Widal Test>>Salmonella typhi O;;o:Negative/1:20/1:40/1:80/1:160/1:320|Salmonella typhi H;;o:Negative/1:20/1:40/1:80/1:160/1:320|Paratyphi AH;;o:Negative/1:20/1:40/1:80/1:160|Paratyphi BH;;o:Negative/1:20/1:40/1:80/1:160;c=Interpret with clinical picture; titers >=1:160 are significant.
+Typhoid IgM Rapid;;o:Negative/Positive
+Brucella Agglutination (Standard Tube);;o:Negative/1:40/1:80/1:160/1:320/1:640;c=Titer >=1:160 is significant.
+Brucella IgM;;o:Negative/Positive
+Brucella IgG;;o:Negative/Positive
+VDRL/RPR;;o:Non-reactive/Reactive
+RPR Titer;;t:Not applicable
+TPHA;;o:Non-reactive/Reactive
+FTA-ABS;;o:Non-reactive/Reactive
+Syphilis Total Ab (Treponemal);;o:Non-reactive/Reactive
+H. pylori Ag (Stool);;o:Negative/Positive
+H. pylori IgG;;o:Negative/Positive
+H. pylori IgA;;o:Negative/Positive
+H. pylori Urea Breath Test;;o:Negative/Positive
+Chlamydia trachomatis PCR;;o:Not detected/Detected
+Chlamydia IgG;;o:Negative/Positive
+Chlamydia IgM;;o:Negative/Positive
+Neisseria gonorrhoeae PCR;;o:Not detected/Detected
+Mycoplasma pneumoniae IgM;;o:Negative/Positive
+Mycoplasma genitalium PCR;;o:Not detected/Detected
+Ureaplasma PCR;;o:Not detected/Detected
+HPV DNA PCR High-Risk;;o:Not detected/Detected
+HPV Genotyping;;t:Not detected
+Leptospira IgM;;o:Negative/Positive
+Leishmania Ab;;o:Negative/Positive
+Schistosoma IgG;;o:Negative/Positive
+Echinococcus (Hydatid) IgG;;o:Negative/Positive
+Entamoeba histolytica IgG;;o:Negative/Positive
+Toxocara IgG;;o:Negative/Positive
+Fasciola IgG;;o:Negative/Positive
+Trichinella IgG;;o:Negative/Positive
+Cysticercosis IgG;;o:Negative/Positive
+Lyme IgG;;o:Negative/Positive
+Q Fever IgG;;o:Negative/Positive
+Rickettsia IgG;;o:Negative/Positive
+Tuberculosis IGRA (QuantiFERON);;o:Negative/Positive/Indeterminate
+TB PCR (GeneXpert MTB/RIF);;o:Not detected/Detected/Rifampicin resistance detected
+Tuberculin Skin Test (Mantoux);mm;<10
+TB IgG/IgM Rapid;;o:Negative/Positive
+Procalcitonin;ng/mL;<0.5;h=>2 suggests systemic bacterial infection/sepsis.
+Infectious Mononucleosis (Monospot);;o:Negative/Positive
+Bartonella IgG;;o:Negative/Positive
+Hepatitis Screen>>HBsAg;;o:Non-reactive/Reactive|HCV Ab;;o:Non-reactive/Reactive|HIV 1/2;;o:Non-reactive/Reactive
+Pre-Marital Screen>>HBsAg;;o:Non-reactive/Reactive|HCV Ab;;o:Non-reactive/Reactive|HIV 1/2;;o:Non-reactive/Reactive|VDRL;;o:Non-reactive/Reactive
+#تحليل البول (Urine)|Urine
+Urine Complete Analysis (CUE)>>Color;;o:$UCOL@3|Appearance;;o:$APP|Reaction;;m:Acidic/Neutral/Alkaline~$PH@2|pH;;4.5-8|Specific Gravity;;1.005-1.030|Protein;;o:$DIP|Glucose;;o:$DIP|Ketones;;o:$DIP|Bilirubin;;o:Negative/+1/+2/+3|Urobilinogen;;o:Normal/Increased|Blood;;o:$DIP|Nitrite;;o:Negative/Positive|Leukocyte Esterase;;o:$DIP|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Pus Cell Type;;m:Not seen/Intact pus cells/Degenerated pus cells (ghost cells)/Pus cell clumps/Neutrophils predominant/Lymphocytes predominant/Eosinophils (Hansel stain)/Mononuclear cells~$QTY@1;x=Intact pus cells::Intact pus cells indicate active inflammation or infection in the urinary tract. Correlate with urine culture and clinical findings.##Degenerated pus cells (ghost cells)::Degenerated (ghost) pus cells are seen with cell lysis in old, dilute or alkaline urine and still indicate pyuria. Re-examine a fresh sample and correlate with culture.##Pus cell clumps::Pus cell clumps indicate significant pyuria. Correlate with urine culture and clinical findings.##Neutrophils predominant::Neutrophil predominance is typical of bacterial urinary tract infection and acute inflammation.##Lymphocytes predominant::Lymphocyte predominance can be seen with chronic inflammation, viral infection, or chronic interstitial nephritis. Clinical correlation is advised.##Eosinophils (Hansel stain)::Urinary eosinophils may be associated with acute interstitial nephritis but are neither sensitive nor specific. Clinical correlation is required.##Mononuclear cells::Mononuclear cells (lymphocytes and monocytes) in urine are non-specific and may reflect chronic inflammation or renal parenchymal disease. Clinical correlation is advised.|RBC Morphology;;m:Not seen/Isomorphic RBCs (non-glomerular)/Dysmorphic RBCs (glomerular)/Mixed isomorphic and dysmorphic/Acanthocytes/Crenated RBCs/Ghost (lysed) RBCs~Few/Moderate/Many/<5%/5-20%/>20%/>40%@1;x=Isomorphic RBCs (non-glomerular)::Isomorphic RBCs with normal shape suggest a non-glomerular (urologic) source of bleeding such as stones, infection or lower tract lesions. Clinical correlation is advised.##Dysmorphic RBCs (glomerular)::Dysmorphic RBCs suggest a glomerular source of hematuria such as glomerulonephritis. Correlate with proteinuria, RBC casts, blood pressure and renal function, and consider nephrology review. Cut-offs for the percentage vary between references.##Mixed isomorphic and dysmorphic::A mixed population of isomorphic and dysmorphic RBCs does not clearly separate glomerular from non-glomerular bleeding. Correlate with other urine findings and clinical context.##Acanthocytes::Acanthocytes (ring-shaped RBCs with blebs) are the most specific dysmorphic form. A level of 5% or more supports glomerular bleeding. Correlate clinically.##Crenated RBCs::Crenated RBCs are usually an artifact of concentrated (hypertonic) urine and do not by themselves indicate glomerular disease.##Ghost (lysed) RBCs::Ghost (lysed) RBCs are seen in dilute or alkaline urine and may indicate older bleeding. The true RBC count may be underestimated, so correlate with the dipstick blood result.|Epithelial Cells;;m:Nil/Squamous/Transitional/Renal tubular~$QTY@2|Casts;;m:$CASTS~$CAST@1|Crystals;;m:$CRYS~$QTY@1|Bacteria;;m:Nil/Bacilli/Cocci/Mixed~$QTY@1|Yeast Cells;;m:Nil/Budding yeast/Pseudohyphae~$QTY@1|Mucus Threads;;m:Nil/Present~$QTY@2|Trichomonas;;m:Nil/Trichomonas vaginalis~$QTY@1|Others;;t:
+Urine Physical Examination>>Color;;o:$UCOL@3|Appearance;;o:$APP|Reaction;;m:Acidic/Neutral/Alkaline~$PH@2|pH;;4.5-8|Specific Gravity;;1.005-1.030|Odor;;o:Aromatic/Ammoniacal/Fruity/Foul
+Urine Dipstick (Chemical)>>Protein;;o:$DIP|Glucose;;o:$DIP|Ketones;;o:$DIP|Bilirubin;;o:Negative/+1/+2/+3|Urobilinogen;;o:Normal/Increased|Blood;;o:$DIP|Nitrite;;o:Negative/Positive|Leukocyte Esterase;;o:$DIP
+Urine Microscopy>>Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Pus Cell Type;;m:Not seen/Intact pus cells/Degenerated pus cells (ghost cells)/Pus cell clumps/Neutrophils predominant/Lymphocytes predominant/Eosinophils (Hansel stain)/Mononuclear cells~$QTY@1;x=Intact pus cells::Intact pus cells indicate active inflammation or infection in the urinary tract. Correlate with urine culture and clinical findings.##Degenerated pus cells (ghost cells)::Degenerated (ghost) pus cells are seen with cell lysis in old, dilute or alkaline urine and still indicate pyuria. Re-examine a fresh sample and correlate with culture.##Pus cell clumps::Pus cell clumps indicate significant pyuria. Correlate with urine culture and clinical findings.##Neutrophils predominant::Neutrophil predominance is typical of bacterial urinary tract infection and acute inflammation.##Lymphocytes predominant::Lymphocyte predominance can be seen with chronic inflammation, viral infection, or chronic interstitial nephritis. Clinical correlation is advised.##Eosinophils (Hansel stain)::Urinary eosinophils may be associated with acute interstitial nephritis but are neither sensitive nor specific. Clinical correlation is required.##Mononuclear cells::Mononuclear cells (lymphocytes and monocytes) in urine are non-specific and may reflect chronic inflammation or renal parenchymal disease. Clinical correlation is advised.|RBC Morphology;;m:Not seen/Isomorphic RBCs (non-glomerular)/Dysmorphic RBCs (glomerular)/Mixed isomorphic and dysmorphic/Acanthocytes/Crenated RBCs/Ghost (lysed) RBCs~Few/Moderate/Many/<5%/5-20%/>20%/>40%@1;x=Isomorphic RBCs (non-glomerular)::Isomorphic RBCs with normal shape suggest a non-glomerular (urologic) source of bleeding such as stones, infection or lower tract lesions. Clinical correlation is advised.##Dysmorphic RBCs (glomerular)::Dysmorphic RBCs suggest a glomerular source of hematuria such as glomerulonephritis. Correlate with proteinuria, RBC casts, blood pressure and renal function, and consider nephrology review. Cut-offs for the percentage vary between references.##Mixed isomorphic and dysmorphic::A mixed population of isomorphic and dysmorphic RBCs does not clearly separate glomerular from non-glomerular bleeding. Correlate with other urine findings and clinical context.##Acanthocytes::Acanthocytes (ring-shaped RBCs with blebs) are the most specific dysmorphic form. A level of 5% or more supports glomerular bleeding. Correlate clinically.##Crenated RBCs::Crenated RBCs are usually an artifact of concentrated (hypertonic) urine and do not by themselves indicate glomerular disease.##Ghost (lysed) RBCs::Ghost (lysed) RBCs are seen in dilute or alkaline urine and may indicate older bleeding. The true RBC count may be underestimated, so correlate with the dipstick blood result.|Epithelial Cells;;m:Nil/Squamous/Transitional/Renal tubular~$QTY@2|Casts;;m:$CASTS~$CAST@1|Crystals;;m:$CRYS~$QTY@1|Bacteria;;m:Nil/Bacilli/Cocci/Mixed~$QTY@1|Yeast Cells;;m:Nil/Budding yeast/Pseudohyphae~$QTY@1|Mucus Threads;;m:Nil/Present~$QTY@2|Trichomonas;;m:Nil/Trichomonas vaginalis~$QTY@1|Sperms;;m:Nil/Present~$QTY@2
+Urine Protein (Qualitative);;o:$DIP
+Urine Sugar (Qualitative);;o:$DIP
+Urine Ketones;;o:$DIP
+Urine Bile Salts and Pigments;;o:Negative/Positive
+Urine Urobilinogen;;o:Normal/Increased
+Urine Specific Gravity;;1.005-1.030
+Urine pH;;4.5-8
+Urine Occult Blood;;o:Negative/Positive
+Urine Protein 24h;mg/24h;<150
+Urine Protein/Creatinine Ratio;mg/g;<200
+Urine Creatinine 24h;g/24h;0.8-2.0
+Creatinine Clearance;mL/min;85-125
+Urine Urea 24h;g/24h;12-20
+Urine Uric Acid 24h;mg/24h;250-750
+Urine Sodium 24h;mmol/24h;40-220
+Urine Potassium 24h;mmol/24h;25-125
+Urine Calcium 24h;mg/24h;100-300
+Urine Phosphorus 24h;g/24h;0.4-1.3
+Urine Oxalate 24h;mg/24h;<45
+Urine Citrate 24h;mg/24h;320-1240
+Urine Cystine;;o:Negative/Positive
+Urine Osmolality;mOsm/kg;300-900
+Urine Amylase;U/L;<450
+Urine Myoglobin;;o:Negative/Positive
+Urine Hemosiderin;;o:Negative/Positive
+Urine Porphobilinogen;;o:Negative/Positive
+Urine Drug Screen (Multi-panel)>>Amphetamines;;o:Negative/Positive|Cannabis (THC);;o:Negative/Positive|Cocaine;;o:Negative/Positive|Opiates;;o:Negative/Positive|Benzodiazepines;;o:Negative/Positive|Barbiturates;;o:Negative/Positive|Methadone;;o:Negative/Positive|Tramadol;;o:Negative/Positive;c=Screening result only; positives need confirmation by GC-MS/LC-MS.
+Urine Culture and Sensitivity;;m:No growth/$ORG~$GROW@1;c=Significant bacteriuria >=10^5 CFU/mL.
+Urine Cytology;;t:Negative for malignant cells
+#البراز (Stool)|Stool
+Stool Complete Examination>>Color;;o:$SCOL@3|Consistency;;o:Formed/Semi-formed/Soft/Pasty/Loose/Watery/Hard/Mucoid@3|Odor;;o:Normal/Offensive/Foul|Reaction;;m:Acidic/Neutral/Alkaline~$PH@3|Mucus;;m:Absent/Present~Few/Moderate/Many@1|Blood (Macroscopic);;m:Absent/Present~Streaks/Mixed/Frank@1|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Undigested Food;;m:Nil/Vegetable fibers/Muscle fibers/Starch granules/Fat globules/Fatty acid crystals~Few/Moderate/Many/+1/+2/+3@1|Ova, Cysts and Parasites;;m:$PARA~$QTY@1|Yeast Cells;;m:Nil/Budding yeast~$QTY@1|Charcot-Leyden Crystals;;m:Nil/Present~$QTY@1|Bacterial Flora;;o:Normal/Increased/Decreased|Occult Blood;;o:Negative/Positive
+Stool Occult Blood (FOBT);;o:Negative/Positive
+Stool FIT (Immunochemical);;o:Negative/Positive
+Stool Reducing Substances;;o:Negative/Positive
+Stool pH;;5.5-7.5
+Stool Fat (Sudan III);;o:Negative/Positive
+Stool Calprotectin;ug/g;<50;h=Raised: suggests intestinal inflammation.
+Stool Lactoferrin;;o:Negative/Positive
+Fecal Elastase;ug/g;>200;l=Low: exocrine pancreatic insufficiency.
+Stool Culture and Sensitivity;;m:No pathogens isolated/$SORG~$GROW@1
+Stool Rotavirus Ag;;o:Negative/Positive
+Stool Adenovirus Ag;;o:Negative/Positive
+Stool Norovirus PCR;;o:Not detected/Detected
+Stool Giardia Ag;;o:Negative/Positive
+Stool Entamoeba histolytica Ag;;o:Negative/Positive
+Stool Cryptosporidium Ag;;o:Negative/Positive
+Stool Clostridioides difficile Toxin;;o:Negative/Positive
+Stool Concentration Technique;;m:$PARA~$QTY@1
+Stool Modified Ziehl-Neelsen (Cryptosporidium);;o:Negative/Positive
+Stool for Pinworm (Scotch Tape);;o:Negative/Positive
+Stool Cholera PCR;;o:Not detected/Detected
+#السائل المنوي (Semen)|Semen
+Semen Analysis>>Abstinence Period;days;2-7|Color;;o:Grayish white/Opalescent/Yellowish/Brownish/Reddish@2|Volume;mL;1.4-6|Liquefaction;;o:Complete/Incomplete/Not liquefied|Viscosity;;o:Normal/Increased|Odor;;o:Normal/Foul|pH;;7.2-8|Count;million/mL;>16|Total Sperm Count;million;>39|Total Motility;%;>42|Progressive Motility;%;>30|Normal Forms;%;>4|Vitality;%;>54|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Round Cells;/HPF;c:0-5|Agglutination;;m:Absent/Present~+1/+2/+3/+4@1;c=Reference values: WHO 5th percentile.
+Sperm Count;million/mL;>16
+Sperm Motility;%;>42
+Sperm Morphology;%;>4
+Semen Fructose;mg/dL;>13
+Semen Culture;;m:No growth/$ORG~$GROW@1
+Post-Vasectomy Semen Analysis;;o:No sperm seen/Sperm seen
+Semen MAR Test (Anti-Sperm);%;<50
+Sperm DNA Fragmentation;%;<30
+Retrograde Ejaculation (Post-Ejaculate Urine);;o:Negative/Positive
+Seminal Zinc;umol/ejaculate;>2.4
+Seminal Alpha-Glucosidase;mU/ejaculate;>20
+#الميكروبيولوجي (Microbiology)|Swab
+Blood Culture (Aerobic);;m:No growth after 5 days/$ORG~$GROW@1
+Blood Culture (Anaerobic);;m:No growth after 5 days/$ORG~$GROW@1
+Sputum Culture and Sensitivity;;m:Normal flora/$ORG~$GROW@1
+Sputum AFB (Ziehl-Neelsen);;o:Negative/1+/2+/3+
+Sputum Gram Stain;;t:No organisms seen
+Sputum Cytology;;t:Negative for malignant cells
+Throat Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Rapid Strep A Test;;o:Negative/Positive
+Nasal Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Ear Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Eye Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Wound Swab Culture and Sensitivity;;m:Normal flora/$ORG~$GROW@1
+Pus Culture and Sensitivity;;m:No growth/$ORG~$GROW@1
+High Vaginal Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Vaginal Swab Wet Mount>>Trichomonas;;m:Not seen/Trichomonas vaginalis~$QTY@1|Yeast Cells;;m:Not seen/Budding yeast/Pseudohyphae~$QTY@1|Clue Cells;;m:Not seen/Seen~$QTY@1|Pus Cells;/HPF;c:0-5|Epithelial Cells;;m:Few/Moderate/Many@3|Lactobacilli;;o:Present/Reduced/Absent
+Vaginal Swab Gram Stain (Nugent);;t:Score 0-3 normal
+Urethral Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Cervical Swab Culture;;m:Normal flora/$ORG~$GROW@1
+Candida Culture;;m:No growth/$ORG~$GROW@1
+Fungal Culture;;m:No growth/$ORG~$GROW@1
+KOH Mount (Fungal);;o:Negative/Positive
+Skin Scraping for Fungi;;o:Negative/Positive
+Nail Scraping for Fungi;;o:Negative/Positive
+Gram Stain (Smear);;t:No organisms seen
+Ziehl-Neelsen Stain (AFB Smear);;o:Negative/Positive
+India Ink Preparation;;o:Negative/Positive
+Catheter Tip Culture;;m:No growth/$ORG~$GROW@1
+Antibiotic Sensitivity (Isolate);;t:See organism sensitivity table
+MRSA Screening;;o:Not detected/Detected
+VRE Screening;;o:Not detected/Detected
+CRE Screening (Rectal Swab);;o:Not detected/Detected
+Anaerobic Culture;;m:No growth/$ORG~$GROW@1
+Brucella Blood Culture;;m:No growth/$ORG~$GROW@1
+Salmonella Blood Culture (Typhoid);;m:No growth/$ORG~$GROW@1
+MIC Determination;;t:See report
+Mycobacterial Culture (LJ/MGIT);;m:No growth/$ORG~$GROW@1
+Bacterial Vaginosis PCR Panel;;o:Negative/Positive
+STD PCR Panel;;o:Not detected/Detected
+Respiratory Pathogen PCR Panel;;o:Not detected/Detected
+Meningitis Pathogen PCR Panel;;o:Not detected/Detected
+#السوائل الجسدية (Body Fluids)|Fluid
+CSF Analysis>>Appearance;;o:Clear/Slightly turbid/Turbid/Bloody/Xanthochromic@1|Color;;o:Colorless/Pale yellow/Yellow/Pink/Red@1|Clot Formation;;o:Absent/Present|Cell Count;cells/uL;0-5|Neutrophils;%;0-6|Lymphocytes;%;40-80|RBCs;cells/uL;0-0|Protein;mg/dL;15-45|Glucose;mg/dL;40-70|Chloride;mmol/L;118-132|Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative cocci/Gram positive bacilli/Gram negative bacilli/Gram negative diplococci/Yeast cells~Few/Moderate/Many@1
+CSF Culture;;m:No growth/$ORG~$GROW@1
+CSF Protein;mg/dL;15-45
+CSF Glucose;mg/dL;40-70
+CSF Cell Count;cells/uL;0-5
+CSF LDH;U/L;<40
+CSF Oligoclonal Bands;;o:Absent/Present
+CSF India Ink;;o:Negative/Positive
+CSF Cryptococcal Ag;;o:Negative/Positive
+CSF ADA;U/L;<10
+Pleural Fluid Analysis>>Appearance;;o:$FAPP@3|Cell Count;cells/uL;t:Report|Protein;g/dL;t:Report|Glucose;mg/dL;t:Report|LDH;U/L;t:Report|ADA;U/L;<40;c=Light criteria: exudate if fluid/serum protein >0.5, fluid/serum LDH >0.6 or fluid LDH >2/3 upper serum limit.
+Ascitic Fluid Analysis>>Appearance;;o:$FAPP@3|Cell Count;cells/uL;t:Report|Neutrophils (PMN);cells/uL;<250|Protein;g/dL;t:Report|Albumin;g/dL;t:Report|Glucose;mg/dL;t:Report|LDH;U/L;t:Report
+SAAG;g/dL;<1.1;h=>=1.1 suggests portal hypertension.
+Synovial Fluid Analysis>>Appearance;;o:$FAPP@3|Viscosity;;o:Normal/Reduced|WBC Count;cells/uL;<200|Crystals;;m:Absent/Monosodium urate/Calcium pyrophosphate~Few/Moderate/Many@1|Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative bacilli~Few/Moderate/Many@1
+Pericardial Fluid Analysis;;t:Report
+Peritoneal Dialysis Fluid Cell Count;cells/uL;<100
+Fluid Culture and Sensitivity;;m:No growth/$ORG~$GROW@1
+Fluid Cytology;;t:Negative for malignant cells
+Fluid ADA;U/L;<40
+Fluid Amylase;U/L;t:Report
+Fluid Triglycerides;mg/dL;<110
+Fluid Cholesterol;mg/dL;t:Report
+Fluid Creatinine;mg/dL;t:Report
+Amniotic Fluid L/S Ratio;;>2
+Bronchoalveolar Lavage Culture;;m:No growth/$ORG~$GROW@1
+Sweat Chloride Test;mmol/L;<30;c=30-59 intermediate; >=60 consistent with cystic fibrosis.
+Nasal Smear for Eosinophils;;o:Negative/Positive
+#الأدوية والسموم (Drug Levels and Toxicology)|Serum
+Phenytoin;ug/mL;10-20
+Carbamazepine;ug/mL;4-12
+Valproic Acid;ug/mL;50-100
+Phenobarbital;ug/mL;15-40
+Lamotrigine;ug/mL;3-14
+Levetiracetam;ug/mL;12-46
+Topiramate;ug/mL;5-20
+Digoxin;ng/mL;0.8-2
+Theophylline;ug/mL;10-20
+Vancomycin Trough;ug/mL;10-20
+Vancomycin Peak;ug/mL;30-40
+Gentamicin Trough;ug/mL;<2
+Gentamicin Peak;ug/mL;5-10
+Amikacin Trough;ug/mL;<5
+Tobramycin Trough;ug/mL;<2
+Methotrexate Level;umol/L;t:Per protocol
+Cyclosporine Trough;ng/mL;100-400
+Tacrolimus Trough;ng/mL;5-15
+Sirolimus Trough;ng/mL;4-12
+Mycophenolic Acid;mg/L;1-3.5
+Acetaminophen (Paracetamol) Level;ug/mL;<20
+Salicylate Level;mg/dL;<30
+Alcohol (Ethanol) Level;mg/dL;<10
+Carboxyhemoglobin;%;<3
+Methemoglobin;%;<1.5
+Paraquat Test (Urine);;o:Negative/Positive
+Hair Drug Screen;;o:Negative/Positive
+#الطب الحيوي الخاص (Special and Genetic)|EDTA
+Karyotype (Blood);;t:46,XX / 46,XY
+FISH Analysis;;t:See report
+BCR-ABL PCR Quantitative;%;t:Not detected
+JAK2 V617F Mutation;;o:Not detected/Detected
+FLT3 Mutation;;o:Not detected/Detected
+NPM1 Mutation;;o:Not detected/Detected
+PML-RARA PCR;;o:Not detected/Detected
+CALR Mutation;;o:Not detected/Detected
+Flow Cytometry Leukemia Panel;;t:See report
+Flow Cytometry CD4/CD8>>CD4 Count;cells/uL;500-1500|CD8 Count;cells/uL;150-1000|CD4/CD8 Ratio;;1-3
+CD34 Count;cells/uL;t:Report
+HLA Typing Class I;;t:See report
+HLA Typing Class II;;t:See report
+Cystic Fibrosis Mutation Panel;;o:Not detected/Detected
+Fragile X Testing;;o:Normal/Abnormal
+Spinal Muscular Atrophy (SMN1);;o:Normal/Abnormal
+Thalassemia Mutation Analysis;;t:See report
+Hemochromatosis HFE Mutation;;o:Not detected/Heterozygous/Homozygous
+MTHFR Mutation;;o:Not detected/Heterozygous/Homozygous
+Y-Chromosome Microdeletion;;o:Absent/Present
+Non-Invasive Prenatal Test (NIPT);;o:Low risk/High risk
+First Trimester Screen (Double Marker)>>PAPP-A;MoM;0.5-2|Free beta-hCG;MoM;0.5-2|Nuchal Translucency;mm;<3;c=Risk calculation requires gestational age and ultrasound.
+Triple Marker Screen>>AFP;MoM;0.5-2|hCG;MoM;0.5-2|Estriol;MoM;0.5-2
+Quadruple Marker Screen>>AFP;MoM;0.5-2|hCG;MoM;0.5-2|Estriol;MoM;0.5-2|Inhibin A;MoM;0.5-2
+Newborn Screening TSH;mIU/L;<10
+Newborn Screening PKU (Phenylalanine);mg/dL;<2
+Newborn Screening G6PD;;o:Normal/Deficient
+Newborn Screening 17-OHP;ng/mL;<30
+Newborn Screening Galactosemia;;o:Normal/Abnormal
+Newborn Screening Biotinidase;;o:Normal/Deficient
+Amino Acids Plasma;umol/L;t:See report
+Organic Acids (Urine);;t:See report
+Acylcarnitine Profile;;t:See report
+Very Long Chain Fatty Acids;;t:See report
+Lysosomal Enzymes Panel;;t:See report
+Plasma Free Carnitine;umol/L;25-60
+Chromosomal Microarray;;t:See report
+Whole Exome Sequencing;;t:See report
+#اختبارات أخرى (Other Tests)|Serum
+Serum Bile Acids;umol/L;<10
+Serum Free Hemoglobin;mg/dL;<5
+Haptoglobin;mg/dL;30-200
+Pre-Albumin;mg/dL;20-40
+Amylase Isoenzymes;U/L;t:Report
+Alkaline Phosphatase Isoenzymes;U/L;t:Report
+LDH Isoenzymes;U/L;t:Report
+Bone Alkaline Phosphatase;ug/L;5.5-22.9
+Osteocalcin;ng/mL;11-46
+CTX (Beta-CrossLaps);ng/mL;<0.7
+P1NP;ng/mL;20-100
+Urine NTx;nmol BCE/mmol Cr;<65
+Erythropoietin;mIU/mL;4.3-29
+Procalcitonin Rapid;;o:Negative/Positive
+Presepsin;pg/mL;<300
+Interleukin-6;pg/mL;<7
+Serum Amyloid A;mg/L;<10
+Lysozyme;mg/L;4-13
+ACE (Angiotensin Converting Enzyme);U/L;8-52
+Neopterin;nmol/L;<10
+IGFBP-3;ug/mL;2.5-5.5
+Zonulin;ng/mL;<50
+Ethylene Glycol;mg/dL;<10
+Osmolal Gap;mOsm/kg;<10
+Cord Blood Bilirubin;mg/dL;<2
+Neonatal Bilirubin Total;mg/dL;<12
+Neonatal Bilirubin Direct;mg/dL;<0.6
+Fetal Hemoglobin (Kleihauer-Betke);%;t:0 (adult)
+Rh Antibody Titer;;t:Negative
+Antibody Screen (Blood Bank);;o:Negative/Positive
+Cross-Match Compatibility;;o:Compatible/Incompatible
+Direct Antiglobulin Test (DAT) IgG;;o:Negative/Positive
+Direct Antiglobulin Test (DAT) C3d;;o:Negative/Positive
+Weak D (Du) Test;;o:Negative/Positive
+ABO Reverse Grouping;;t:Concordant
+Platelet Antibody;;o:Negative/Positive
+Hemoglobin Variant Screen (HPLC);;t:Normal pattern
+Glycated Albumin;%;11-16
+1,5-Anhydroglucitol;ug/mL;10-30
+Pyruvate;mg/dL;0.3-0.9
+Beta-2 Microglobulin (Urine);ug/L;<300
+Alpha-1 Microglobulin (Urine);mg/L;<12
+NGAL (Urine);ng/mL;<150
+Fractional Excretion of Sodium (FeNa);%;<1
+Urine Chloride;mmol/L;t:Report
+Urine Creatinine (Spot);mg/dL;t:Report
+Urine Sodium (Spot);mmol/L;t:Report
+Urine Potassium (Spot);mmol/L;t:Report
+Urine Calcium/Creatinine Ratio;mg/mg;<0.2
+Urine Catecholamines (24h);ug/24h;t:Report
+`;
+</script>
+<script>// LabPro decision-support layer: critical values, delta/consistency checks, pattern suggestions.
+// General adult reference thresholds from commonly used lab references. They are NOT the lab's policy:
+// the laboratory must verify every limit against its own critical-value policy and analyzer/kit ranges.
+// Output is an alert/suggestion for the laboratory specialist or physician. It is never a diagnosis.
+(function () {
+  const N = s => { const m = String(s == null ? '' : s).trim().match(/^[<>]?\s*(-?\d+(?:\.\d+)?)\s*$/); return m ? +m[1] : null; };
+  const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+  const ageY = p => { const a = +p.age; if (isNaN(a)) return null; return p.unit == 'شهر' ? a / 12 : p.unit == 'يوم' ? a / 365 : a; };
+
+  // [name regex, unit regex, critical low, critical high]
+  const CR = [
+    [/^hemoglobin$/i, /g\/dl/i, 7, 20],
+    [/^hct$|^hematocrit$/i, /%/, 20, 60],
+    [/^wbc( count)?$/i, /10\^3|10\^9/i, 2, 30],
+    [/^platelets?( count)?$/i, /10\^3|10\^9/i, 20, 1000],
+    [/^glucose( fasting| random| 2h|$)/i, /mg\/dl/i, 40, 500],
+    [/^potassium/i, /mmol|meq/i, 2.5, 6.5],
+    [/^sodium/i, /mmol|meq/i, 120, 160],
+    [/^calcium total/i, /mg\/dl/i, 6, 13],
+    [/^calcium ionized/i, /mmol/i, 0.8, 1.6],
+    [/^magnesium/i, /mg\/dl/i, 1, 4.9],
+    [/^phosphorus/i, /mg\/dl/i, 1, null],
+    [/^creatinine$/i, /mg\/dl/i, null, 5],
+    [/^bun$/i, /mg\/dl/i, null, 100],
+    [/^bicarbonate/i, /mmol/i, 10, 40],
+    [/^lactate$/i, /mmol/i, null, 4],
+    [/^inr$/i, null, null, 5],
+    [/^aptt$/i, /sec/i, null, 100],
+    [/^fibrinogen$/i, /mg\/dl/i, 100, null]
+  ];
+  // consecutive-result change limits: [name regex, absolute change, relative change (fraction) or null, max days or null, label]
+  const DELTA = [
+    [/^hemoglobin$/i, 2, null, 60], [/^mcv$/i, 4, null, 60], [/^wbc( count)?$/i, 3, 0.5, 30],
+    [/^platelets?( count)?$/i, 50, 0.5, 30], [/^creatinine$/i, 0.3, 0.5, 7], [/^potassium/i, 1, null, 14],
+    [/^sodium/i, 8, null, 14], [/^calcium total/i, 1.5, null, 30]
+  ];
+
+  function leaves(v) { const o = []; v.items.forEach(i => (i.sub || [i]).forEach(l => o.push(l))); return o; }
+
+  function analyze(v, p, ctx) {
+    const flag = ctx.flag, hist = ctx.hist || (() => null);
+    const out = { crit: [], alerts: [], interp: [], note: '' };
+    const age = ageY(p);
+    const L = leaves(v).filter(l => String(l.res == null ? '' : l.res).trim() !== '');
+    if (!L.length) return out;
+    if (age != null && age < 18) out.note = 'Pediatric patient: age-banded reference ranges and critical limits are APPROXIMATE general references and must be verified against the lab policy and kit insert. Chemistry patterns for adults (diabetes, eGFR, lipids) are not applied.';
+    const adult = !(age != null && age < 18);
+    const get = (re, unitRe) => { for (const l of L) { if (re.test(l.name) && (!unitRe || unitRe.test(l.unit || ''))) { const n = N(l.res); if (n != null) return { l, v: n }; } } return null; };
+    const f = x => x ? flag(l0(x), p) : '';
+    const l0 = x => x.l;
+    const sex = p.sex == 'F' ? 'F' : 'M';
+
+    // ---------- 1. critical values
+    if (adult) {
+      L.forEach(l => {
+        const n = N(l.res); if (n == null) return;
+        CR.forEach(c => {
+          if (!c[0].test(l.name) || (c[1] && !c[1].test(l.unit || ''))) return;
+          if (c[2] != null && n < c[2]) out.crit.push({ id: l.name, leaf: l, dir: 'L', txt: l.name + ' ' + n + ' ' + (l.unit || '') + ' (critical low, below ' + c[2] + ')' });
+          else if (c[3] != null && n > c[3]) out.crit.push({ id: l.name, leaf: l, dir: 'H', txt: l.name + ' ' + n + ' ' + (l.unit || '') + ' (critical high, above ' + c[3] + ')' });
+        });
+      });
+    }
+    if (!adult && age != null) {
+      const inf = age < 28 / 365;
+      const PC = [[/^hemoglobin$/i, /g\/dl/i, inf ? 9 : 7, 24], [/^wbc( count)?$/i, /10\^3|10\^9/i, inf ? 4 : 2, 40], [/^platelets?( count)?$/i, /10\^3|10\^9/i, 20, 1000],
+        [/^glucose/i, /mg\/dl/i, inf ? 30 : 40, 400], [/^potassium/i, /mmol|meq/i, 2.5, inf ? 7.5 : 6.5], [/^sodium/i, /mmol|meq/i, 120, 160], [/^calcium total/i, /mg\/dl/i, inf ? 6.5 : 7, 12.5],
+        [/^creatinine$/i, /mg\/dl/i, null, 2], [/^bilirubin total/i, /mg\/dl/i, null, inf ? 20 : null], [/^lactate$/i, /mmol/i, null, 4], [/^inr$/i, null, null, 4]];
+      L.forEach(l => { const n = N(l.res); if (n == null) return; PC.forEach(c => { if (!c[0].test(l.name) || (c[1] && !c[1].test(l.unit || ''))) return;
+        if (c[2] != null && n < c[2]) out.crit.push({ id: l.name, leaf: l, dir: 'L', txt: l.name + ' ' + n + ' ' + (l.unit || '') + ' (pediatric critical low, below ' + c[2] + '. Approximate, verify)' });
+        else if (c[3] != null && n > c[3]) out.crit.push({ id: l.name, leaf: l, dir: 'H', txt: l.name + ' ' + n + ' ' + (l.unit || '') + ' (pediatric critical high, above ' + c[3] + '. Approximate, verify)' }); }); });
+    }
+    L.forEach(l => {   // categorical critical results
+      const fl = flag(l, p);
+      if (fl == 'A' && /malaria|blood culture|csf culture|troponin i rapid/i.test(l.name)) out.crit.push({ id: l.name, leaf: l, dir: 'A', txt: l.name + ': ' + l.res + ' (critical categorical result)' });
+    });
+
+    // values
+    const hb = get(/^hemoglobin$/i, /g\/dl/i), rbc = get(/^rbc$|^rbc count$/i, /10\^(6|12)/i), hct = get(/^hct$|^hematocrit$/i, /%/),
+      mcv = get(/^mcv$/i), mch = get(/^mch$/i), mchc = get(/^mchc$/i), rdw = get(/^rdw/i),
+      wbc = get(/^wbc( count)?$/i, /10\^3|10\^9/i), plt = get(/^platelets?( count)?$/i, /10\^3|10\^9/i);
+    const pct = re => get(re, /%/);
+    const absOf = (re) => { const a = get(re, /10\^3|10\^9/i); if (a) return a.v; const q = pct(re); return q && wbc ? wbc.v * q.v / 100 : null; };
+    const neutA = absOf(/^neutrophils?/i), lymA = absOf(/^lymphocytes?/i), monoA = absOf(/^monocytes?/i), eosA = absOf(/^eosinophils?/i);
+    if (adult && neutA != null && neutA < 0.5 && !out.crit.some(c => c.id == 'ANC')) out.crit.push({ id: 'ANC', leaf: null, dir: 'L', txt: 'Absolute neutrophil count ' + r2(neutA) + ' x10^3/uL (computed, critical below 0.5)' });
+
+    // ---------- 2. consistency, plausibility, delta
+    const A = (lvl, txt, rep) => out.alerts.push({ lvl, txt, rep: rep || '' });
+    if (hb && hct && Math.abs(hct.v - 3 * hb.v) > 3) A('warn', 'Hb x 3 = ' + r1(3 * hb.v) + ' but HCT is ' + hct.v + '. The rule of three is not met. Possible sample/analyzer problem, lipemia, hemolysis, or mixed sample.', 'Repeat CBC on a fresh sample.');
+    if (hb && hct && hct.v > 0) { const c = hb.v * 100 / hct.v; if (mchc && Math.abs(c - mchc.v) > 1.5) A('warn', 'Reported MCHC ' + mchc.v + ' differs from calculated ' + r1(c) + ' (Hb/HCT).', 'Check entry or repeat.'); }
+    if (mchc && mchc.v > 36.5) A('warn', 'MCHC ' + mchc.v + ' g/dL is above 36.5. Consider hemolysis, lipemia, cold agglutinins, spherocytes, or a measurement error.', 'Repeat; review smear; warm the sample if cold agglutinins are suspected.');
+    if (hct && rbc && mcv && rbc.v > 0) { const c = hct.v * 10 / rbc.v; if (Math.abs(c - mcv.v) > 5) A('warn', 'Reported MCV ' + mcv.v + ' differs from calculated ' + r1(c) + ' (HCT x10 / RBC).', 'Check entry or repeat.'); }
+    if (hb && rbc && mch && rbc.v > 0) { const c = hb.v * 10 / rbc.v; if (Math.abs(c - mch.v) > 2) A('warn', 'Reported MCH ' + mch.v + ' differs from calculated ' + r1(c) + ' (Hb x10 / RBC).', 'Check entry or repeat.'); }
+    if (mcv && (mcv.v < 50 || mcv.v > 130)) A('warn', 'MCV ' + mcv.v + ' fL is outside the usual physiological limits.', 'Verify the result; repeat.');
+    if (hb && (hb.v > 22 || hb.v < 2.5)) A('warn', 'Hemoglobin ' + hb.v + ' g/dL is almost incompatible with life or implausibly high. Verify patient and sample.', 'Repeat on a fresh sample.');
+    const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?'].map(n => pct(new RegExp('^' + n))).filter(Boolean);
+    if (pc.length >= 4) { const s = pc.reduce((a, x) => a + x.v, 0); if (Math.abs(s - 100) > 3) A('warn', 'Differential percentages add up to ' + r1(s) + ' instead of 100.', 'Check differential entry.'); }
+    if (plt && plt.v < 100 && adult) A('warn', 'Platelets ' + plt.v + ' x10^3/uL. Exclude EDTA platelet clumping or satellitism and giant platelets before reporting.', 'Review the smear or re-run in a citrate tube.');
+    if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' x10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');
+    L.forEach(l => {   // delta checks
+      const n = N(l.res); if (n == null) return;
+      DELTA.forEach(d => {
+        if (!d[0].test(l.name)) return;
+        const h = hist(l.name); if (!h || h.v == null) return;
+        if (d[3] && h.days != null && h.days > d[3]) return;
+        const ch = Math.abs(n - h.v), rel = h.v ? ch / Math.abs(h.v) : 0;
+        if (ch >= d[1] && (d[2] == null || rel >= d[2] || ch >= d[1] * 3)) A('warn', 'Delta check: ' + l.name + ' changed from ' + h.v + ' (' + h.date + ') to ' + n + '. Large change since the previous result.', 'Verify patient/sample identity, then repeat if there is no clinical explanation.');
+      });
+    });
+
+    // ---------- 3. pattern suggestions (technician-only by default)
+    const I = (id, title, text, suggest, repeat) => out.interp.push({ id, title, text, suggest, repeat });
+    const fl = k => (k ? flag(k.l, p) : '');
+    const anemia = hb && fl(hb) == 'L';
+    const mi = mcv && fl(mcv) == 'L', ma = mcv && fl(mcv) == 'H';
+    if (anemia && mi && ((mch && fl(mch) == 'L') || (mchc && fl(mchc) == 'L') || !mch)) {
+      const ment = mcv && rbc && rbc.v > 0 ? r1(mcv.v / rbc.v) : null;
+      I('cbc-micro', 'Microcytic hypochromic anemia pattern',
+        'Common causes are iron deficiency, thalassemia trait, and less often anemia of chronic disease.' + (ment != null ? ' Mentzer index (MCV/RBC) = ' + ment + (ment < 13 ? ': below 13, which favors thalassemia trait.' : ': above 13, which favors iron deficiency.') : '') + (rdw && fl(rdw) == 'H' ? ' A raised RDW favors iron deficiency.' : ''),
+        ['Ferritin', 'Serum iron, TIBC and transferrin saturation', 'CRP (ferritin is an acute-phase protein)', 'Peripheral blood smear', ment != null && ment < 13 ? 'Hemoglobin electrophoresis or HPLC' : 'Hemoglobin electrophoresis or HPLC if iron studies are normal'],
+        'Repeat not required for the pattern itself; follow-up tests suggested.');
+    } else if (!anemia && mi && rbc && fl(rbc) == 'H') {
+      I('cbc-micro-poly', 'Microcytosis with raised RBC count and no anemia', 'This combination is typical of thalassemia trait, although early iron deficiency is also possible.', ['Hemoglobin electrophoresis or HPLC', 'Ferritin and iron studies', 'Peripheral blood smear'], 'No repeat needed; confirmatory tests suggested.');
+    }
+    if (anemia && ma) I('cbc-macro', 'Macrocytic anemia pattern', 'Common causes are vitamin B12 or folate deficiency, liver disease, alcohol, hypothyroidism, hemolysis with reticulocytosis, some drugs, and marrow disorders.', ['Vitamin B12 and folate', 'Reticulocyte count', 'Peripheral blood smear (macro-ovalocytes, hypersegmented neutrophils)', 'TSH and liver function tests'], 'Repeat CBC only if an analyzer problem or cold agglutinins are suspected.');
+    else if (!anemia && ma) I('cbc-macro-only', 'Macrocytosis without anemia', 'Can be seen with B12 or folate deficiency, alcohol, liver disease, hypothyroidism, or drugs.', ['Vitamin B12 and folate', 'TSH', 'Liver function tests'], 'No repeat needed.');
+    if (anemia && mcv && !mi && !ma) I('cbc-normo', 'Normocytic anemia pattern', 'Possible causes include acute blood loss, anemia of chronic disease or inflammation, renal disease, early iron deficiency, hemolysis, or marrow suppression.', ['Reticulocyte count', 'Ferritin, iron studies and CRP', 'Creatinine and eGFR', 'Peripheral blood smear', 'Bilirubin and LDH if hemolysis is suspected'], 'Repeat not required; reticulocyte count and smear help classify.');
+    if (hb && ((fl(hb) == 'H') || (hct && fl(hct) == 'H')) && !(out.crit.some(c => c.id == 'Hemoglobin' && c.dir == 'H')))
+      I('cbc-poly', 'Raised hemoglobin / hematocrit', 'Can be due to dehydration, smoking, chronic hypoxia, high altitude, or polycythemia vera.', ['Repeat after adequate hydration', 'Erythropoietin level', 'JAK2 mutation if persistent', 'Oxygen saturation'], 'Repeat recommended to confirm.');
+    const cy = [hb && fl(hb) == 'L', wbc && fl(wbc) == 'L', plt && fl(plt) == 'L'].filter(Boolean).length;
+    if (cy == 3) I('cbc-pancyto', 'Pancytopenia pattern', 'Low hemoglobin, WBC and platelets together. Causes include marrow failure or infiltration, B12/folate deficiency, hypersplenism, viral infection, and drugs.', ['Peripheral blood smear', 'Reticulocyte count', 'Vitamin B12 and folate', 'Liver tests and abdominal ultrasound for spleen size', 'Hematology review; bone marrow examination at the physician\'s discretion'], 'Repeat on a fresh sample to confirm.');
+    else if (cy == 2) I('cbc-bicyto', 'Bicytopenia pattern', 'Two cell lines are reduced.', ['Peripheral blood smear', 'Reticulocyte count', 'Vitamin B12 and folate'], 'Repeat recommended to confirm.');
+    if (wbc && fl(wbc) == 'H') {
+      const parts = [];
+      if (adult && neutA != null && neutA > 7.5) parts.push('neutrophilia (absolute ' + r1(neutA) + ' x10^3/uL), usually from bacterial infection, inflammation, stress, or steroids' + (wbc.v >= 15 ? '. At this level a left shift or toxic changes are possible: review the smear for bands, toxic granulation and Dohle bodies' : ''));
+      if (adult && lymA != null && lymA > 4) parts.push('lymphocytosis (absolute ' + r1(lymA) + ' x10^3/uL): viral infection, pertussis, or a lymphoproliferative disorder if persistent. Look for atypical lymphocytes on the smear');
+      if (monoA != null && monoA > 1) parts.push('monocytosis (absolute ' + r1(monoA) + ' x10^3/uL)');
+      if (eosA != null && eosA > 0.5) parts.push('eosinophilia (absolute ' + r1(eosA) + ' x10^3/uL): allergy, parasitic infection, or drugs');
+      I('cbc-leuko', 'Leukocytosis' + (parts.length ? '' : ' (no differential entered)'), (parts.length ? parts.join('. ') + '.' : 'Enter the differential to classify.'), ['Peripheral blood smear', 'CRP', (eosA != null && eosA > 0.5) ? 'Stool examination for parasites' : 'Clinical correlation'], wbc.v > 30 ? 'Repeat recommended.' : 'Repeat not required unless unexplained or persistent.');
+    }
+    if (wbc && fl(wbc) == 'L') I('cbc-leuko-low', 'Leukopenia' + (neutA != null && neutA < 1.5 ? ' with neutropenia (absolute ' + r2(neutA) + ' x10^3/uL)' : ''), 'Causes include viral infection, drugs, autoimmune disease, marrow disorders, and nutritional deficiency. Constitutional (benign ethnic) neutropenia is common in some populations.', ['Peripheral blood smear', 'Repeat CBC with differential in 1 to 2 weeks if mild', 'Vitamin B12 and folate'], neutA != null && neutA < 1 ? 'Repeat recommended soon.' : 'Repeat recommended to confirm.');
+    if (plt && fl(plt) == 'L') I('cbc-thrombo', 'Thrombocytopenia', 'Exclude pseudothrombocytopenia (EDTA clumping) first. True causes include immune thrombocytopenia, infections (including viral), liver disease and splenomegaly, drugs, and marrow disorders.', ['Smear review for clumps or giant platelets', 'Repeat in a citrate tube', 'Liver tests, hepatitis serology', 'Medication history'], plt.v < 50 ? 'Repeat urgently and notify the physician.' : 'Repeat recommended to confirm.');
+    if (plt && fl(plt) == 'H') I('cbc-thrombocytosis', 'Thrombocytosis', 'Most often reactive (iron deficiency, infection or inflammation, after surgery or splenectomy). Persistent unexplained thrombocytosis needs hematology review.', ['Ferritin and iron studies', 'CRP', 'Repeat CBC in a few weeks'], 'Repeat recommended.');
+    if (rdw && fl(rdw) == 'H' && mcv && !mi && !ma && !anemia) I('cbc-rdw', 'Raised RDW with normal MCV and Hb', 'Can be an early sign of iron, B12 or folate deficiency or of a mixed picture.', ['Ferritin', 'Vitamin B12 and folate', 'Peripheral blood smear'], 'No repeat needed.');
+
+    // ---------- extension: serology, hormones, cardiac, tumor markers, other panels (age-independent unless stated)
+    function ext() {
+      const pos = re => { const l = L.find(x => re.test(x.name)); return l && /^(reactive|positive|detected|present)/i.test(String(l.res).trim()) ? l : null; };
+      const tit = l => { const m = l ? String(l.res).match(/1:(\d+)/) : null; return m ? +m[1] : 0; };
+      const nm = re => L.find(x => re.test(x.name));
+      const ulnX = x => { const r = x && ctx.range(x.l || x, p); return r ? r[1] : null; };
+      const fx = k => (k ? flag(k.l, p) : '');
+      const s2 = 'Reactive screening results need confirmation. Do not report a final diagnosis from one screening test.';
+      let l;
+      if (pos(/^hbsag/i)) I('ser-hbv', 'HBsAg reactive', 'Reactive screen for hepatitis B surface antigen. ' + s2, ['Repeat or confirm with a second assay / neutralization per kit instructions', 'HBV DNA (viral load)', 'HBeAg / anti-HBe, anti-HBc IgM and total', 'ALT, AST, bilirubin'], 'Confirmation recommended before final report.');
+      if (pos(/^hcv ab|^anti-hcv/i)) I('ser-hcv', 'HCV antibody reactive', 'Antibody reactivity indicates past or current exposure. ' + s2, ['HCV RNA PCR (current infection)', 'ALT, AST', 'HCV genotype if RNA is detected'], 'Confirmation by HCV RNA recommended.');
+      if (pos(/^hiv/i)) I('ser-hiv', 'HIV screen reactive', 'Reactive 4th generation screen. Handle as confidential. ' + s2, ['Confirmatory testing per the national algorithm (differentiation assay and/or HIV-1 RNA)', 'Repeat on a new sample'], 'Confirmatory testing required before any final report.');
+      const vd = pos(/^vdrl|^rpr/i), tp = pos(/^tpha|^tppa|^fta-abs/i), vdl = nm(/^vdrl|^rpr/i), tpl = nm(/^tpha|^tppa|^fta-abs/i);
+      if (vd && !tpl) I('ser-vdrl', 'VDRL/RPR reactive', 'Non-treponemal test is reactive. False positives occur in pregnancy, autoimmune disease and some infections.', ['TPHA / TPPA or FTA-ABS (treponemal confirmation)', 'Titer of the reactive test'], 'Confirmation required.');
+      if (vd && tp) I('ser-syph', 'VDRL/RPR and TPHA both reactive', 'Pattern consistent with syphilis infection (active or treated). Clinical staging and treatment history decide significance.', ['Quantitative VDRL/RPR titer for follow-up', 'Clinical correlation'], 'No repeat needed to confirm; titer for monitoring.');
+      if (!vd && tp && vdl) I('ser-tpha', 'TPHA reactive with VDRL/RPR non-reactive', 'May indicate past treated syphilis, very early or late infection, or a false positive.', ['FTA-ABS or a second treponemal assay', 'Clinical and treatment history'], 'Confirmation recommended.');
+      const wo = nm(/typhi o$/i), wh = nm(/typhi h$/i);
+      if (tit(wo) >= 160 || tit(wh) >= 160) I('ser-widal', 'Widal titer at or above 1:160', 'A single raised titer is suggestive only (vaccination, previous infection and cross-reactions are common). A four-fold rise in paired samples is more meaningful.', ['Blood culture (best in the first week)', 'Typhoid IgM (rapid) if available', 'Repeat Widal after 7 to 10 days'], 'Repeat after 7 to 10 days to look for a rising titer.');
+      const bt = nm(/^brucella agglutination/i);
+      if (tit(bt) >= 160 || pos(/^brucella ig[mg]|^rose bengal/i)) I('ser-bruc', 'Brucella serology positive or titer at or above 1:160', 'Supports brucellosis in a patient with compatible history or symptoms. Low titers can be residual or cross-reacting.', ['Brucella IgM and IgG', '2-mercaptoethanol or Coombs test', 'Blood culture', 'CBC and liver tests'], 'Repeat in 2 weeks if titer is borderline.');
+      if (pos(/^h\. pylori/i)) I('ser-hp', 'H. pylori positive', 'Indicates current infection (stool antigen / urea breath test). Treatment decisions belong to the physician.', ['Test of cure at least 4 weeks after treatment and 2 weeks off PPI (if treated)'], 'No repeat needed.');
+      if (pos(/^dengue ns1|^dengue igm/i)) I('ser-dengue', 'Dengue marker positive', 'Supports acute dengue in the right clinical and epidemiological setting. Watch for falling platelets and rising hematocrit.', ['CBC with platelets and HCT, repeated daily if clinically indicated', 'ALT, AST', 'Dengue IgG/IgM pair'], 'Serial CBC recommended.');
+      const igm = [['CMV', /^cmv igm/i], ['Rubella', /^rubella igm/i], ['Toxoplasma', /^toxoplasma igm/i], ['HSV', /^hsv igm/i]].filter(x => pos(x[1]));
+      if (igm.length) I('ser-igm', igm.map(x => x[0]).join(', ') + ' IgM positive', 'IgM can persist for months and can be falsely positive. In pregnancy this needs careful interpretation.', ['IgG and IgG avidity', 'Repeat IgM/IgG after 2 weeks', 'PCR where appropriate'], 'Repeat after about 2 weeks recommended.');
+      if (nm(/mtb|gene ?xpert|tb pcr/i) && pos(/mtb|gene ?xpert|tb pcr/i)) I('ser-tb', 'M. tuberculosis detected', 'Check the rifampicin resistance result printed with the test.', ['Culture and drug susceptibility', 'Chest imaging at the physician\'s discretion'], 'Notify per local regulations.');
+      const ana = nm(/^ana/i);
+      if (ana && /positive/i.test(ana.res)) I('ser-ana', 'ANA positive' + (tit(ana) ? ' (1:' + tit(ana) + ')' : ''), 'Low titers occur in healthy people. Titer of 1:160 and above with symptoms is more meaningful. Pattern matters.', ['Anti-dsDNA', 'ENA panel (SSA, SSB, Sm, RNP, Scl-70)', 'Complement C3 and C4'], 'No repeat needed.');
+      const rf = g1(/^rheumatoid factor/i), ccp = g1(/^anti-ccp/i);
+      if ((rf && fx(rf) == 'H') || (ccp && fx(ccp) == 'H')) I('ser-ra', ccp && fx(ccp) == 'H' ? 'Anti-CCP raised' : 'Rheumatoid factor raised', 'Anti-CCP is more specific for rheumatoid arthritis than RF. RF is also raised in infections, other autoimmune disease and in some healthy older people.', ['Anti-CCP / RF (whichever was not done)', 'ESR, CRP', 'Clinical correlation'], 'No repeat needed.');
+      const aso = g1(/^aso titer/i);
+      if (aso && fx(aso) == 'H') I('ser-aso', 'ASO raised', 'Indicates recent streptococcal infection. Titers stay raised for weeks to months.', ['Anti-DNase B', 'Repeat ASO after 2 weeks to show a rising titer', 'ESR/CRP'], 'Paired sample after 2 weeks recommended.');
+      // cardiac
+      const tn = g1(/^troponin [it] \(hs\)/i), ckmb = g1(/^ck-mb/i), nt = g1(/^nt-probnp/i), bnp = g1(/^bnp$/i), ldh = g1(/^ldh/i), myo = g1(/^myoglobin/i);
+      if (tn && fx(tn) == 'H') { const u = ulnX(tn); if (u && tn.v >= 5 * u && !out.crit.some(c => c.id == tn.l.name)) out.crit.push({ id: tn.l.name, leaf: tn.l, dir: 'H', txt: tn.l.name + ' ' + tn.v + ' ' + (tn.l.unit || '') + ' (at least 5x upper reference limit. Lab policy decides the critical cut-off)' }); }
+      if (ckmb && fx(ckmb) == 'H' && !(tn && fx(tn) == 'H')) I('card-ckmb', 'CK-MB raised without raised troponin', 'CK-MB also rises with skeletal muscle injury, exercise and renal disease. Troponin is the preferred marker.', ['hs-Troponin', 'Total CK'], 'Serial sampling recommended if chest pain.');
+      if (nt) { const a = ageY(p); const cut = a == null ? 125 : a < 50 ? 450 : a <= 75 ? 900 : 1800; if (nt.v > 125) I('card-nt', 'NT-proBNP raised', 'Value above 125 pg/mL. For acute heart failure the age-adjusted rule-in cut-off is ' + cut + ' pg/mL' + (nt.v >= cut ? ' (this result is above it)' : ' (this result is below it)') + '. Renal impairment, atrial fibrillation and age raise the level.', ['Echocardiography at the physician\'s discretion', 'Creatinine / eGFR'], 'No repeat needed.'); }
+      if (bnp && bnp.v > 100) I('card-bnp', 'BNP above 100 pg/mL', 'Supports heart failure in the right setting. Renal impairment and obesity change the level.', ['Echocardiography at the physician\'s discretion'], 'No repeat needed.');
+      if (ldh && fx(ldh) == 'H') {
+        const bil = g1(/^bilirubin total/i), hbq = g1(/^hemoglobin$/i);
+        if (hbq && fx(hbq) == 'L' && bil && fx(bil) == 'H') I('hem-ldh', 'Raised LDH with anemia and raised bilirubin', 'Pattern that suggests hemolysis. Sample hemolysis also raises LDH.', ['Reticulocyte count', 'Peripheral smear', 'Haptoglobin', 'Direct antiglobulin test', 'Indirect bilirubin'], 'Repeat if the sample was hemolyzed.');
+        else I('ldh', 'Raised LDH', 'Not specific: hemolysis (including in vitro), tissue damage, hematologic malignancy, liver or muscle disease.', ['Check the sample for hemolysis', 'Clinical correlation'], 'Repeat if the sample was hemolyzed.');
+      }
+      // other
+      const pct = g1(/^procalcitonin/i);
+      if (pct && pct.v >= 0.5) I('pct', pct.v >= 2 ? 'Procalcitonin 2 ng/mL or above' : 'Procalcitonin 0.5 ng/mL or above', pct.v >= 2 ? 'High likelihood of systemic bacterial infection or sepsis in a compatible patient.' : 'Bacterial infection is possible. Interpret with the clinical picture.', ['Blood culture (before antibiotics if possible)', 'CBC, CRP, lactate'], 'Repeat in 24 to 48 hours to follow the trend.');
+      const b12 = g1(/^vitamin b12/i), fol = g1(/^folate/i), mc = g1(/^mcv$/i);
+      if (b12 && fx(b12) == 'L') I('b12', 'Low vitamin B12', 'Deficiency causes macrocytic anemia and neurological symptoms. Borderline values may need confirmation.', ['Methylmalonic acid or homocysteine if borderline', 'CBC and smear', 'Anti-intrinsic factor antibodies'], 'No repeat needed unless borderline.');
+      if (fol && fx(fol) == 'L') I('folate', 'Low folate', 'Check diet, alcohol, drugs and malabsorption. Always rule out B12 deficiency before giving folate alone.', ['Vitamin B12', 'CBC'], 'No repeat needed.');
+      const am = g1(/^ammonia/i);
+      if (am && am.v > 100) out.crit.push({ id: am.l.name, leaf: am.l, dir: 'H', txt: am.l.name + ' ' + am.v + ' ' + (am.l.unit || '') + ' (critical high, above 100). Sample handling (ice, fast transport) strongly affects ammonia.' });
+      const amy = g1(/^amylase/i), au = amy && ulnX(amy);
+      if (amy && au && amy.v >= 3 * au) I('amylase', 'Amylase 3x ULN or more', 'Supports acute pancreatitis in the right setting. Lipase is more specific.', ['Lipase', 'Imaging at the physician\'s discretion'], 'No repeat needed.');
+      // hormones and tumor markers
+      const hc = g1(/^beta-hcg/i), female = p.sex == 'F';
+      if (hc && hc.v >= 5) I('hcg', 'Raised beta-hCG', female ? 'Consistent with pregnancy if no other cause. Very high or abnormally rising values need clinical review (molar pregnancy, ectopic).' : 'In a male, or a non-pregnant female, raised hCG can indicate a germ-cell or other tumor.', female ? ['Repeat after 48 hours (expected rise about 50 to 100 percent in early pregnancy)', 'Pelvic ultrasound'] : ['AFP, LDH', 'Testicular ultrasound at the physician\'s discretion'], 'Repeat after 48 hours recommended.');
+      const psa = g1(/^psa total/i);
+      if (psa && psa.v > 4) I('psa', 'PSA above 4 ng/mL', 'Also raised by prostatitis, BPH, recent ejaculation, cycling and catheterization. Age-specific ranges apply.', ['Repeat after 6 weeks avoiding ejaculation, cycling and instrumentation', 'Free PSA and free/total ratio', 'Urine analysis for infection'], 'Repeat recommended before further action.');
+      const afp = g1(/^afp/i), cea = g1(/^cea/i), ca = g1(/^ca 125/i);
+      if (afp && fx(afp) == 'H') I('afp', afp.v >= 400 ? 'AFP 400 ng/mL or above' : 'AFP raised', 'Raised in hepatocellular carcinoma, germ-cell tumors, pregnancy, chronic hepatitis and cirrhosis. Tumor markers are not diagnostic alone.', ['Liver ultrasound / imaging at the physician\'s discretion', 'Liver function tests, hepatitis markers'], 'Repeat to follow the trend.');
+      if (cea && fx(cea) == 'H') I('cea', 'CEA raised', 'Smoking and inflammation raise CEA. It is used mainly for follow-up of colorectal cancer, not for screening.', ['Clinical correlation', 'Repeat to follow the trend'], 'Repeat to follow the trend.');
+      if (ca && fx(ca) == 'H') I('ca125', 'CA 125 raised', 'Raised in many benign conditions (menstruation, endometriosis, fibroids, pelvic infection, liver disease) as well as ovarian cancer.', ['Pelvic ultrasound at the physician\'s discretion'], 'Repeat to follow the trend.');
+      const prl = g1(/^prolactin/i);
+      if (prl && fx(prl) == 'H') I('prl', prl.v > 100 ? 'Prolactin above 100 ng/mL' : 'Raised prolactin', 'Exclude pregnancy, drugs, stress, hypothyroidism and macroprolactin. Values above 100 ng/mL raise the possibility of a pituitary adenoma.', ['Repeat fasting, rested, mid-morning', 'Macroprolactin (PEG precipitation)', 'TSH, beta-hCG, creatinine'], 'Repeat recommended.');
+      const fsh = g1(/^fsh/i), lh = g1(/^lh/i), e2 = g1(/^estradiol/i), tst = g1(/^testosterone/i);
+      if (female && fsh && lh && lh.v / fsh.v >= 2 && ((tst && fx(tst) == 'H') || true)) I('pcos', 'LH to FSH ratio of 2 or more' + (tst && fx(tst) == 'H' ? ' with raised testosterone' : ''), 'Compatible with a PCOS-type pattern in the right clinical setting (cycle day matters). Not diagnostic alone.', ['Free androgen index / SHBG', 'AMH, 17-OH progesterone', 'Pelvic ultrasound'], 'Repeat on day 2 to 5 of the cycle.');
+      if (female && fsh && fx(fsh) == 'H' && (ageY(p) || 99) < 40) I('poi', 'Raised FSH under age 40', 'May indicate reduced ovarian reserve or primary ovarian insufficiency. Needs confirmation.', ['Repeat FSH after 4 to 6 weeks with estradiol', 'AMH'], 'Repeat after 4 to 6 weeks.');
+      if (!female && tst && fx(tst) == 'L') I('hypogon', 'Low testosterone' + (fsh && lh ? (fx(fsh) == 'H' || fx(lh) == 'H' ? ' with raised gonadotropins (primary pattern)' : ' with non-raised gonadotropins (secondary pattern)') : ''), 'Confirm with a morning sample on a second day.', ['Repeat morning (8 to 10 am) total testosterone', 'LH, FSH, prolactin', 'SHBG / free testosterone'], 'Repeat recommended.');
+      const co = g1(/^cortisol am/i);
+      if (co && co.v < 3) I('cort-low', 'Cortisol AM below 3 ug/dL', 'Strongly suggests adrenal insufficiency if the sample was truly taken in the morning. Exogenous steroids interfere.', ['ACTH', 'Short ACTH stimulation test per physician'], 'Confirm sample time. Repeat recommended.');
+      if (co && co.v > 25) I('cort-high', 'Cortisol AM above 25 ug/dL', 'Stress, estrogen therapy, obesity and sampling time raise cortisol. Not diagnostic of Cushing syndrome.', ['Overnight 1 mg dexamethasone suppression test', 'Late-night salivary cortisol', '24h urinary free cortisol'], 'Repeat recommended.');
+      return;
+    }
+    function g1(re) { for (const x of L) { if (re.test(x.name)) { const n = N(x.res); if (n != null) return { l: x, v: n }; } } return null; }
+    ext();
+    if (!adult) return out;
+    // chemistry and others
+    const g = (re, u) => get(re, u);
+    const fbs = g(/^glucose fasting/i, /mg\/dl/i), rbs = g(/^glucose random/i, /mg\/dl/i), pp = g(/^glucose 2h/i, /mg\/dl/i), a1c = g(/^hba1c$|^hemoglobin a1c/i, /%/);
+    if (fbs && fbs.v >= 126) I('glu-fbs-dm', 'Fasting glucose in the diabetic range', 'Fasting glucose is 126 mg/dL or above (ADA). Diagnosis needs confirmation on a repeat sample or HbA1c.', ['Repeat fasting glucose on another day', 'HbA1c'], 'Repeat recommended to confirm.');
+    else if (fbs && fbs.v >= 100) I('glu-fbs-pre', 'Impaired fasting glucose range', 'Fasting glucose is 100 to 125 mg/dL (prediabetes range, ADA).', ['HbA1c', 'Oral glucose tolerance test if indicated'], 'Repeat or HbA1c recommended.');
+    if (rbs && rbs.v >= 200) I('glu-rbs', 'Random glucose 200 mg/dL or above', 'In a patient with symptoms this meets the diabetes criterion (ADA). Otherwise it needs confirmation.', ['Fasting glucose or HbA1c'], 'Repeat or confirm.');
+    if (pp && pp.v >= 200) I('glu-pp', '2-hour glucose 200 mg/dL or above', 'In the diabetic range if this is a standard OGTT. Confirm on a repeat.', ['HbA1c', 'Fasting glucose'], 'Repeat recommended to confirm.');
+    [fbs, rbs].forEach(q => { if (q && q.v < 70 && q.v >= 40) I('glu-low-' + q.l.name, 'Low glucose', 'Below 70 mg/dL (hypoglycemia alert level). Check for delayed separation or glycolysis in the sample (EDTA/clot tube left on cells).', ['Repeat on a fresh fluoride tube sample', 'Clinical correlation'], 'Repeat recommended.'); });
+    if (a1c && a1c.v >= 6.5) I('a1c-dm', 'HbA1c in the diabetic range', 'HbA1c 6.5% or above (ADA). Interpret with care with anemia, hemoglobin variants, recent transfusion or hemolysis.', ['Fasting glucose to confirm'], 'Confirmation by repeat testing recommended unless clearly symptomatic.');
+    else if (a1c && a1c.v >= 5.7) I('a1c-pre', 'HbA1c in the prediabetes range', 'HbA1c 5.7 to 6.4% (ADA).', ['Fasting glucose', 'Repeat in 6 to 12 months'], 'No immediate repeat needed.');
+    const cr = g(/^creatinine$/i, /mg\/dl/i), urea = g(/^urea$/i), bun = g(/^bun$/i), k = g(/^potassium/i), na = g(/^sodium/i);
+    if (cr && cr.v > 0 && age != null && age >= 18) {
+      const kap = sex == 'F' ? 0.7 : 0.9, al = sex == 'F' ? -0.241 : -0.302, q = cr.v / kap;
+      const egfr = 142 * Math.pow(Math.min(q, 1), al) * Math.pow(Math.max(q, 1), -1.2) * Math.pow(0.9938, age) * (sex == 'F' ? 1.012 : 1);
+      if (egfr < 60) I('renal-egfr', 'Reduced estimated GFR (' + Math.round(egfr) + ' mL/min/1.73 m2, CKD-EPI 2021)', 'Below 60. CKD requires persistence for 3 months. Acute kidney injury is possible if creatinine is rising. Interpretation is limited by muscle mass, diet and drugs.', ['Repeat creatinine', 'Urine albumin/creatinine ratio and urinalysis', 'Electrolytes', 'Renal ultrasound at the physician\'s discretion'], 'Repeat recommended.');
+    }
+    if (k && fl(k) == 'H') I('k-high', 'Raised potassium', 'Exclude hemolysis, delayed separation, and EDTA contamination before reporting. True hyperkalemia needs ECG correlation.', ['Check the sample for hemolysis', 'Repeat on a fresh sample', 'Creatinine and eGFR'], 'Repeat recommended.');
+    if (k && fl(k) == 'L') I('k-low', 'Low potassium', 'Causes include GI or urinary losses, diuretics, and low intake. Check magnesium.', ['Magnesium', 'Repeat on a fresh sample'], 'Repeat recommended.');
+    if (na && fl(na) == 'L') I('na-low', 'Low sodium', 'Check glucose and lipids/protein (pseudohyponatremia) and drug history.', ['Serum osmolality', 'Urine sodium and osmolality', 'Glucose'], 'Repeat recommended.');
+    if (na && fl(na) == 'H') I('na-high', 'Raised sodium', 'Usually dehydration or water loss.', ['Repeat', 'Urine osmolality'], 'Repeat recommended.');
+    const ca = g(/^calcium total/i, /mg\/dl/i), alb = g(/^albumin$/i, /g\/dl/i);
+    if (ca && alb && (fl(ca) == 'L' || fl(ca) == 'H')) { const cc = r1(ca.v + 0.8 * (4 - alb.v)); I('ca-corr', 'Calcium ' + (fl(ca) == 'L' ? 'low' : 'raised') + ' (albumin-corrected ' + cc + ' mg/dL)', 'Corrected calcium = total calcium + 0.8 x (4 - albumin).', fl(ca) == 'L' ? ['Ionized calcium', 'Magnesium, phosphate, PTH and vitamin D'] : ['Ionized calcium', 'PTH and vitamin D'], 'Repeat recommended.'); }
+    const alt = g(/^alt/i, /u\/l/i), ast = g(/^ast/i, /u\/l/i), alp = g(/^alp/i, /u\/l/i), ggt = g(/^ggt/i, /u\/l/i), bil = g(/^bilirubin total/i, /mg\/dl/i);
+    const uln = x => { const r = x && ctx.range(x.l, p); return r ? r[1] : null; };
+    const xa = alt && uln(alt) ? alt.v / uln(alt) : 0, xs = ast && uln(ast) ? ast.v / uln(ast) : 0;
+    if (Math.max(xa, xs) >= 3) I('lft-hep', 'Marked transaminase elevation (3x ULN or more)', 'Hepatocellular pattern. Consider viral or drug-induced hepatitis, ischemic or autoimmune liver injury, and alcohol' + (ast && alt && alt.v > 0 && ast.v / alt.v > 2 ? ' (AST/ALT above 2 raises the possibility of alcohol-related injury)' : '') + '.', ['HBsAg and anti-HCV', 'Repeat liver tests in 1 to 2 weeks', 'Abdominal ultrasound', 'Medication and alcohol history'], 'Repeat recommended.');
+    else if (Math.max(xa, xs) > 1) I('lft-mild', 'Mild transaminase elevation', 'Common causes are fatty liver, drugs, viral hepatitis, and muscle injury (AST, CK).', ['Repeat in 2 to 4 weeks', 'HBsAg and anti-HCV', 'Lipids and glucose', 'Abdominal ultrasound'], 'Repeat recommended.');
+    if (alp && ggt && fl(alp) == 'H' && fl(ggt) == 'H') I('lft-chol', 'Cholestatic pattern (ALP and GGT raised)', 'Suggests biliary obstruction or cholestasis, or infiltrative liver disease.', ['Direct bilirubin', 'Abdominal ultrasound'], 'Repeat recommended.');
+    if (bil && fl(bil) == 'H') I('bili', 'Raised total bilirubin', 'Fractionate to separate unconjugated (hemolysis, Gilbert syndrome) from conjugated (hepatocellular or obstructive) causes.', ['Direct and indirect bilirubin', 'Reticulocyte count and smear if unconjugated', 'Liver tests'], 'Repeat recommended.');
+    if (alb && fl(alb) == 'L') I('alb-low', 'Low albumin', 'Seen in chronic liver disease, nephrotic syndrome, protein-losing states, malnutrition, and acute inflammation.', ['PT/INR', 'Urine protein or albumin/creatinine ratio', 'CRP'], 'No repeat needed.');
+    const tg = g(/^triglycerides/i, /mg\/dl/i), ldl = g(/^ldl/i, /mg\/dl/i), chol = g(/^cholesterol total/i, /mg\/dl/i);
+    if (tg && tg.v >= 500) I('lip-tg', 'Very high triglycerides', 'At 500 mg/dL or above there is a risk of pancreatitis, and LDL calculation is invalid.', ['Repeat in the fasting state', 'Direct LDL', 'Glucose/HbA1c, TSH, liver tests', 'Lipase if abdominal pain'], 'Repeat recommended' + (tg.v >= 1000 ? ' and notify the physician' : '') + '.');
+    if ((ldl && fl(ldl) == 'H') || (chol && fl(chol) == 'H')) I('lip-high', 'Raised cholesterol / LDL', 'Look for secondary causes before treatment decisions.', ['TSH', 'Glucose/HbA1c', 'Liver and kidney tests', 'Repeat fasting lipid profile if the first was non-fasting'], 'Repeat recommended if non-fasting.');
+    const tsh = g(/^tsh$/i), ft4 = g(/^free t4/i), ft3 = g(/^free t3/i);
+    if (tsh && fl(tsh) == 'H') { if (ft4 && fl(ft4) == 'L') I('thy-hypo', 'Primary hypothyroidism pattern', 'High TSH with low free T4.', ['Anti-TPO antibodies'], 'Repeat after treatment starts; no repeat needed to confirm.'); else if (ft4) I('thy-subhypo', 'Subclinical hypothyroidism pattern', 'High TSH with normal free T4. A single TSH can be transiently raised.', ['Repeat TSH and free T4 in 6 to 8 weeks', 'Anti-TPO antibodies'], 'Repeat recommended.'); else I('thy-tsh-h', 'Raised TSH', 'Free T4 was not measured in this visit.', ['Free T4', 'Anti-TPO antibodies'], 'Add free T4.'); }
+    if (tsh && fl(tsh) == 'L') { if ((ft4 && fl(ft4) == 'H') || (ft3 && fl(ft3) == 'H')) I('thy-hyper', 'Hyperthyroidism pattern', 'Low TSH with high free T4 or free T3.', ['TSH receptor antibodies (TRAb)', 'Thyroid scan/ultrasound at the physician\'s discretion'], 'No repeat needed.'); else I('thy-tsh-l', 'Low TSH', 'Subclinical hyperthyroidism, non-thyroidal illness, or drugs. Needs free T4/T3.', ['Free T4 and free T3', 'Repeat in 6 to 8 weeks'], 'Repeat recommended.'); }
+    const vd = g(/^vitamin d 25/i);
+    if (vd && vd.v < 20) I('vitd', 'Vitamin D deficiency range', 'Below 20 ng/mL (Endocrine Society and IOM cut-offs differ slightly).', ['Calcium, phosphate, ALP', 'PTH if indicated'], 'No repeat needed.');
+    const fer = g(/^ferritin/i), tsat = g(/^transferrin saturation/i), crp = g(/^crp quantitative/i), esr = g(/^esr/i);
+    if (fer && fl(fer) == 'L') I('ferr-low', 'Low ferritin', 'Consistent with depleted iron stores. Ferritin is the most specific single test for iron deficiency.', ['CBC and iron studies', 'Look for the source of iron loss or poor absorption'], 'No repeat needed.');
+    if (fer && fl(fer) == 'H' && (crp && fl(crp) == 'H')) I('ferr-high', 'Raised ferritin with raised CRP', 'May reflect inflammation rather than iron overload.', ['Transferrin saturation'], 'No repeat needed.');
+    if (crp && crp.v > 10) I('crp', 'CRP above 10 mg/L', 'Suggests significant inflammation or bacterial infection. Not specific.', ['Correlate with WBC and clinical findings', 'Repeat CRP in 24 to 48 hours to follow the trend'], 'Repeat only to monitor.');
+    const inr = g(/^inr$/i), aptt = g(/^aptt$/i), dd = g(/^d-dimer/i);
+    if ((inr && fl(inr) == 'H') || (aptt && fl(aptt) == 'H')) I('coag', 'Prolonged clotting time', 'Check anticoagulant therapy, sample fill volume and tube, liver disease, vitamin K deficiency, and factor deficiency or inhibitor.', ['Repeat on a properly filled citrate tube', aptt && fl(aptt) == 'H' ? 'Mixing study for a prolonged aPTT' : 'Liver function tests', 'Fibrinogen'], 'Repeat recommended.');
+    if (dd && fl(dd) == 'H') I('ddimer', 'Raised D-dimer', 'Non-specific (infection, pregnancy, surgery, malignancy, age). A normal value helps to exclude VTE in low-risk patients.', ['Clinical probability assessment', 'Imaging at the physician\'s discretion'], 'No repeat needed.');
+    const trop = g(/^troponin/i, /ng\/l/i);
+    if (trop && fl(trop) == 'H') I('trop', 'Raised cardiac troponin', 'Indicates myocardial injury. Clinical and ECG correlation and serial sampling are needed.', ['Repeat troponin at 1 to 3 hours', 'ECG', 'CK-MB if per local protocol'], 'Serial repeat recommended; notify the physician.');
+    const amy = g(/^lipase/i), lipULN = amy && uln(amy);
+    if (amy && lipULN && amy.v >= 3 * lipULN) I('lipase', 'Lipase 3x ULN or more', 'Supports acute pancreatitis in the right clinical setting.', ['Imaging at the physician\'s discretion', 'Calcium, triglycerides'], 'No repeat needed.');
+
+    // urine microscopy / dipstick (categorical)
+    const T = re => L.find(l => re.test(l.name));
+    const has = (l, re) => l && re.test(String(l.res || ''));
+    const nit = T(/^nitrite$/i), le = T(/^leukocyte esterase/i), pus = T(/^pus cells/i), bac = T(/^bacteria/i), prot = T(/^protein$/i), glu = T(/^glucose$/i), ket = T(/^ketones/i), rbcm = T(/^rbc morphology/i), blood = T(/^blood$/i), rbcu = T(/^rbcs$/i);
+    const pusN = pus ? (String(pus.res).match(/\d+/g) || []).map(Number).pop() : null;
+    const uti = (has(nit, /pos/i) ? 1 : 0) + (has(le, /\+/) ? 1 : 0) + (pusN != null && pusN > 5 ? 1 : 0) + (bac && flag(bac, p) == 'A' ? 1 : 0);
+    if (uti >= 2) I('urine-uti', 'Urinary tract infection pattern', 'Pyuria, nitrite, leukocyte esterase and/or bacteria together. A contaminated sample (squamous epithelial cells) can mimic this.', ['Urine culture and sensitivity', 'Repeat on a clean-catch midstream sample if contaminated'], 'Culture recommended before treatment.');
+    if (has(rbcm, /dysmorphic|acanthocyt/i) && prot && flag(prot, p) == 'A') I('urine-glom', 'Glomerular hematuria pattern', 'Dysmorphic RBCs or acanthocytes with proteinuria point toward a glomerular source.', ['Urine albumin/creatinine ratio', 'Creatinine and eGFR', 'Look for RBC casts', 'Nephrology review at the physician\'s discretion'], 'Repeat urinalysis recommended.');
+    else if ((has(blood, /\+|pos|trace/i) || (rbcu && flag(rbcu, p) == 'A')) && !has(rbcm, /dysmorphic|acanthocyt/i)) I('urine-hematuria', 'Hematuria', 'Check for menstrual contamination. Non-glomerular causes include stones, infection and urologic lesions.', ['Repeat urinalysis on a clean sample', 'Urine culture if pyuria', 'Imaging at the physician\'s discretion'], 'Repeat recommended.');
+    if (glu && flag(glu, p) == 'A') I('urine-glu', 'Glucose in urine', 'Glycosuria suggests hyperglycemia or a lowered renal threshold.', ['Blood glucose and HbA1c'], 'No repeat needed.');
+    if (ket && flag(ket, p) == 'A') I('urine-ket', 'Ketones in urine', 'Seen in fasting, vomiting, ketogenic diet and diabetic ketoacidosis.', ['Blood glucose', 'Clinical correlation'], 'No repeat needed.');
+
+    // order: more important first (critical already separate)
+    return out;
+  }
+  // approximate age-banded CBC reference ranges (general references, must be verified by the lab)
+  const PB = [ // maxAgeYears, Hb, HCT, MCV, WBC
+    [28 / 365, [13.5, 21], [42, 65], [98, 118], [9, 30]], [0.5, [9.5, 13.5], [29, 41], [74, 108], [6, 17.5]], [2, [10.5, 13.5], [33, 39], [70, 86], [6, 17]],
+    [6, [11.5, 13.5], [34, 40], [75, 87], [5, 15.5]], [12, [11.5, 15.5], [35, 45], [77, 95], [4.5, 13.5]], [18, null, null, [78, 98], [4.5, 13]]];
+  function pedRange(l, p) {
+    const a = ageY(p); if (a == null || a >= 18 || a < 0) return null;
+    const b = PB.find(x => a < x[0]); if (!b) return null; const n = String(l.name || ''), u = String(l.unit || '');
+    if (/^hemoglobin$/i.test(n) && /g\/dl/i.test(u)) return b[1] || (p.sex == 'F' ? [12, 16] : [13, 16]);
+    if (/^hct$|^hematocrit$/i.test(n) && /%/.test(u)) return b[2] || (p.sex == 'F' ? [36, 46] : [37, 49]);
+    if (/^mcv$/i.test(n)) return b[3];
+    if (/^wbc( count)?$/i.test(n) && /10\^3|10\^9/i.test(u)) return b[4];
+    return null;
+  }
+  window.CDS = { analyze, ageY, N, pedRange };
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const KEY='labpro_v1';
+const defaults=()=>({settings:{name:'المعمل',address:'',phone:'',signer:'',footer:'',pin:''},tests:[],patients:[],visits:[],doctors:[],expenses:[],stock:[],trash:[],seq:{}});
+const ID_RE=/^[A-Za-z0-9_-]{1,40}$/;
+function validData(o){if(!o||typeof o!=='object'||!Array.isArray(o.visits)||!Array.isArray(o.tests))return false;
+ for(const k of ['tests','patients','visits','doctors','expenses','stock']){if(o[k]!==undefined){if(!Array.isArray(o[k]))return false;for(const x of o[k])if(!x||typeof x!=='object'||(x.id!==undefined&&!ID_RE.test(String(x.id))))return false}}
+ if(o.settings&&o.settings.logo&&!/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(o.settings.logo))o.settings.logo='';return true}
+let S,STORE_INFO={mode:'browser',dir:'',recovered:null};
+(function(){let raw=null;
+ if(window.LP){try{const r=LP.load();STORE_INFO={mode:'file',dir:r.dir,recovered:r.recovered,engine:r.engine};raw=r.data;
+   if(!raw){const old=localStorage.getItem(KEY);if(old){raw=old;STORE_INFO.migrated=true}}}catch(e){}}
+ else raw=localStorage.getItem(KEY);
+ try{const o=raw?JSON.parse(raw):{};if(raw&&!validData(o))throw 0;S=Object.assign(defaults(),o)}catch(e){S=defaults();STORE_INFO.bad=true}})();
+let _t=null,_dirty=false,_lastSave=0;
+function banner(m){let b=document.getElementById('saveerr');if(!b){b=document.createElement('div');b.id='saveerr';b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c00000;color:#fff;padding:8px;text-align:center;z-index:99999;font-weight:bold';document.body.appendChild(b)}b.textContent=m;b.style.display=m?'block':'none'}
+async function flushAsync(){if(!_dirty)return;_dirty=false;const j=JSON.stringify(S);
+ if(window.LP){try{const r=await LP.save(j);if(r.ok){_lastSave=r.at;banner('')}else{_dirty=true;banner('تحذير: فشل حفظ البيانات في الملف ('+r.err+'). لا تقفل البرنامج وخد نسخة احتياطية.')}}catch(e){_dirty=true;banner('تحذير: فشل حفظ البيانات')}}
+ else{try{localStorage.setItem(KEY,j);_lastSave=Date.now()}catch(e){_dirty=true;banner('تحذير: فشل الحفظ (المساحة ممتلئة؟)')}}}
+function flushSync(){if(!_dirty)return;_dirty=false;const j=JSON.stringify(S);if(window.LP){const r=LP.saveSync(j);if(!r.ok)_dirty=true}else localStorage.setItem(KEY,j)}
+const save=()=>{_dirty=true;clearTimeout(_t);_t=setTimeout(flushAsync,350)};
+window.addEventListener('beforeunload',flushSync);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const money=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US');
+const STAT=['','مسجّل','تم سحب العينة','نتائج مدخلة','معتمد','اتطبع'];
+const nextNo=()=>{const d=today(),k=d.replace(/-/g,'').slice(2);S.seq[k]=(S.seq[k]||0)+1;return k+String(S.seq[k]).padStart(3,'0')};
+const total=v=>Math.max(0,v.items.reduce((a,i)=>a+(+i.price||0),0)-(+v.discount||0));
+const paid=v=>(v.pays||[]).reduce((a,p)=>a+(+p.amt||0),0);
+const due=v=>total(v)-paid(v);
+const pat=id=>S.patients.find(p=>p.id==id)||{name:'؟'};
+const doc=id=>(S.doctors.find(d=>d.id==id)||{}).name||'';
+let view='dash',q='';
+const MENU=[['dash','الرئيسية'],['reg','استقبال مريض'],['visits','الزيارات'],['results','إدخال النتائج'],['patients','المرضى'],['tests','التحاليل والأسعار'],['doctors','الأطباء والعمولات'],['acc','الحسابات'],['stock','المخزون'],['settings','الإعدادات والنسخ الاحتياطي']];
+function nav(v){view=v;q='';draw()}
+function draw(){$('#side').innerHTML='<h2>🧪 LabPro</h2>'+MENU.map(m=>`<a class="${view==m[0]?'on':''}" onclick="nav('${m[0]}')">${m[1]}</a>`).join('');
+ $('#main').innerHTML=V[view]();if(AFTER[view])AFTER[view]()}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
+function closeM(){$('#modal').style.display='none'}
+const val=id=>$('#'+id).value;
+const sel=(id,arr,cur,ph)=>`<select id="${id}"><option value="">${ph||'--'}</option>${arr.map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`;
+const del=(arr,id)=>{if(!confirm('حذف؟ هيتنقل لسلة المحذوفات'))return;const i=S[arr].findIndex(x=>x.id==id);S.trash.push({t:arr,d:S[arr][i],at:Date.now()});S[arr].splice(i,1);save();draw()};
+const V={};const AFTER={};
+// ---------- dashboard
+V.dash=()=>{const t=today(),vs=S.visits.filter(v=>v.date==t);
+ const inc=S.visits.reduce((a,v)=>a+(v.pays||[]).filter(p=>p.date==t).reduce((x,p)=>x+ +p.amt,0),0);
+ const ex=S.expenses.filter(e=>e.date==t).reduce((a,e)=>a+ +e.amt,0);
+ const debt=S.visits.reduce((a,v)=>a+Math.max(0,due(v)),0);
+ const low=S.stock.filter(s=>+s.qty<=+s.min);
+ return `<h3>${esc(S.settings.name)} - لوحة اليوم (${t})</h3><div class="grid">
+ <div class="stat">زيارات اليوم<b>${vs.length}</b></div><div class="stat">إيراد اليوم<b>${money(inc)}</b></div>
+ <div class="stat">مصروفات اليوم<b>${money(ex)}</b></div><div class="stat">صافي اليوم<b>${money(inc-ex)}</b></div>
+ <div class="stat">بانتظار النتائج<b>${S.visits.filter(v=>v.status<3).length}</b></div><div class="stat">نتائج حرجة لم تُبلَّغ<b class="${S.visits.some(v=>cdsUnn(v))?'warn':''}">${S.visits.filter(v=>cdsUnn(v)).length}</b></div><div class="stat">بانتظار الاعتماد<b>${S.visits.filter(v=>v.status==3).length}</b></div>
+ <div class="stat">مديونيات المرضى<b>${money(debt)}</b></div><div class="stat">أصناف قاربت تخلص<b class="${low.length?'warn':''}">${low.length}</b></div></div>
+ ${low.length?`<div class="card"><b>نواقص المخزون:</b> ${low.map(s=>esc(s.name)+' ('+s.qty+')').join('، ')}</div>`:''}
+ ${S.tests.length?'':'<div class="card">ابدأ من «التحاليل والأسعار» وأضف التحاليل (أو اضغط زر التحاليل الجاهزة)، ومن «الإعدادات» اكتب بيانات المعمل.</div>'}`};
+// ---------- tests
+V.tests=()=>{const cats=[...new Set(S.tests.map(t=>t.cat||''))].filter(Boolean);const cf=window.tcf||'';
+const l=S.tests.filter(t=>(!cf||t.cat==cf)&&t.name.toLowerCase().includes(q.toLowerCase()));
+return `<h3>التحاليل والأسعار (${S.tests.length})</h3><div class="bar"><input id="tq" placeholder="بحث" oninput="q=this.value;draw();$('#tq').focus()" value="${esc(q)}"><select onchange="tcf=this.value;draw()"><option value="">كل الأقسام</option>${cats.map(c=>`<option ${c==cf?'selected':''}>${esc(c)}</option>`).join('')}</select><button onclick="editTest()">+ تحليل</button><button class="g" onclick="presets()">تحميل كتالوج التحاليل الجاهز (${parseCatalog().length}) بسعر صفر</button></div>
+<table><tr><th>الاسم</th><th>القسم</th><th>السعر</th><th>التكلفة</th><th>الوحدة</th><th>المدى الطبيعي</th><th></th></tr>
+${l.slice(0,400).map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.cat||'')}</td><td>${money(t.price)}</td><td>${money(t.cost)}</td><td>${esc(t.unit)}</td><td>${rng(t)}</td><td><button class="sm" onclick="editTest('${t.id}')">تعديل</button><button class="sm r" onclick="del('tests','${t.id}')">حذف</button></td></tr>`).join('')}</table>${l.length>400?'<p>اعرض أقل بالبحث أو القسم ('+l.length+' نتيجة)</p>':''}`};
+const rng=t=>t.sub?`مركب: ${t.sub.length} بند`:t.opts&&t.opts.length?'طبيعي: '+esc(t.opts[0]):t.txt?esc(t.txt):(t.lo!==''&&t.hi!==''&&t.lo!=null?`${t.lo} - ${t.hi}`:'')+(t.loF!==''&&t.loF!=null&&t.hiF!==''&&t.hiF!=null?` (إناث ${t.loF}-${t.hiF})`:'');
+function parseRange(r,o){o.lo='';o.hi='';o.loF='';o.hiF='';o.txt='';o.opts=null;o.grades=null;o.nn=0;o.cnt=false;if(!r)return;
+ const L=window.CATALOG_LISTS||{};r=r.replace(/\$(\w+)/g,(m,k)=>L[k]||m);const nm=r.match(/@(\d+)$/);if(nm){o.nn=+nm[1];r=r.slice(0,nm.index)}
+ if(r.startsWith('m:')){const [f,g]=r.slice(2).split('~');o.opts=f.split('/');o.grades=g?g.split('/'):[];o.nn=o.nn||1}
+ else if(r.startsWith('o:')){o.opts=r.slice(2).split('/');o.nn=o.nn||1}else if(r.startsWith('t:'))o.txt=r.slice(2);
+ else if(r.startsWith('c:')){const a=r.slice(2).match(/^(-?[\d.]+)-(-?[\d.]+)$/);if(a){o.lo=+a[1];o.hi=+a[2];o.cnt=true}}
+ else if(r[0]=='<'){o.lo=0;o.hi=+r.slice(1);o.txt=r}else if(r[0]=='>'){o.lo=+r.slice(1);o.hi=1e9;o.txt=r}
+ else{const [m,f]=r.split('/');const a=m.match(/^(-?[\d.]+)-(-?[\d.]+)$/);if(a){o.lo=+a[1];o.hi=+a[2]}if(f){const b=f.match(/^(-?[\d.]+)-(-?[\d.]+)$/);if(b){o.loF=+b[1];o.hiF=+b[2]}}}}
+function parseLeaf(seg){const p=seg.split(';');const o={name:p[0].trim(),unit:p[1]||'',cmt:'',cmtH:'',cmtL:'',cmtA:'',sampleO:''};parseRange(p[2]||'',o);
+ p.slice(3).join(';').split(/;(?=[chlasx]=)/).forEach(x=>{const m=x.match(/^([chlasx])=([\s\S]*)$/);if(!m)return;({x:()=>{o.cmtX={};m[2].split('##').forEach(q=>{const k=q.indexOf('::');if(k>0)o.cmtX[q.slice(0,k).trim()]=q.slice(k+2).trim()})},c:()=>o.cmt=m[2],h:()=>o.cmtH=m[2],l:()=>o.cmtL=m[2],a:()=>o.cmtA=m[2],s:()=>o.sampleO=m[2]})[m[1]]()});return o}
+let _cat=null;
+function parseCatalog(){if(_cat)return _cat;const out=[];let cat='',smp='';(window.CATALOG_RAW||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]=='#'){const a=l.slice(1).split('|');cat=a[0];smp=a[1]||'';return}
+ const gi=l.indexOf('>>');let t;if(gi>0){t={name:l.slice(0,gi).trim(),unit:'',lo:'',hi:'',loF:'',hiF:'',txt:'',opts:null,cmt:'',cmtH:'',cmtL:'',cmtA:'',sub:l.slice(gi+2).split('|').map(parseLeaf),subRaw:l.slice(gi+2).split('|').join('\n')};
+  const last=t.sub[t.sub.length-1];if(last&&last.cmt){t.cmt=last.cmt;last.cmt=''}}else t=parseLeaf(l);
+ t.cat=cat;t.sample=t.sampleO||smp;delete t.sampleO;if(t.sub)t.sub.forEach(x=>delete x.sampleO);out.push(t)});_cat=out;return out}
+function editTest(id){const t=S.tests.find(x=>x.id==id)||{};modal(`<h3>${id?'تعديل':'إضافة'} تحليل</h3><div class="row"><div><label>الاسم</label><input id="t_n" value="${esc(t.name)}"></div><div><label>القسم</label><input id="t_cat" value="${esc(t.cat)}"></div><div><label>السعر</label><input id="t_p" type="number" value="${t.price||0}"></div><div><label>التكلفة</label><input id="t_c" type="number" value="${t.cost||0}"></div></div>
+<div class="row"><div><label>الوحدة</label><input id="t_u" value="${esc(t.unit)}"></div><div><label>نوع العينة</label><input id="t_s" value="${esc(t.sample)}"></div></div>
+${t.sub?`<label>بنود التحليل المركب (كل سطر: الاسم;الوحدة;المدى)</label><textarea id="t_sub" rows="8" style="font-family:monospace;direction:ltr">${esc(t.subRaw||t.sub.map(x=>x.name+';'+x.unit+';'+(x.opts?'o:'+x.opts.join('/'):x.txt&&x.lo===''?'t:'+x.txt:x.lo!==''?x.lo+'-'+x.hi:'')).join('\n'))}</textarea>`:`<div class="row"><div><label>من (رجال/عام)</label><input id="t_lo" type="number" step="any" value="${t.lo??''}"></div><div><label>إلى</label><input id="t_hi" type="number" step="any" value="${t.hi??''}"></div><div><label>من (إناث، اختياري)</label><input id="t_lof" type="number" step="any" value="${t.loF??''}"></div><div><label>إلى (إناث)</label><input id="t_hif" type="number" step="any" value="${t.hiF??''}"></div></div>
+<label>مدى نصي للعرض (مثال: سلبي)</label><input id="t_t" value="${esc(t.txt)}"><label>اختيارات النتيجة بدل الرقم (مفصولة بـ / والأول هو الطبيعي، مثال: Negative/Positive)</label><input id="t_o" value="${esc((t.opts||[]).join('/'))}" style="direction:ltr">`}
+<div class="row"><div><label>تعليق ثابت يظهر دائما بالتقرير</label><input id="t_cm" value="${esc(t.cmt)}"></div><div><label>تعليق لو النتيجة عالية</label><input id="t_cmh" value="${esc(t.cmtH)}"></div><div><label>تعليق لو منخفضة</label><input id="t_cml" value="${esc(t.cmtL)}"></div><div><label>تعليق لو غير طبيعية (اختيارات)</label><input id="t_cma" value="${esc(t.cmtA)}"></div></div>
+<p><button class="g" onclick="saveTest('${id||''}')">حفظ</button><button class="s" onclick="closeM()">إلغاء</button></p>`)}
+function saveTest(id){const n=val('t_n').trim();if(!n)return alert('اكتب الاسم');const o={name:n,cat:val('t_cat'),price:+val('t_p'),cost:+val('t_c'),unit:val('t_u'),sample:val('t_s'),cmt:val('t_cm'),cmtH:val('t_cmh'),cmtL:val('t_cml'),cmtA:val('t_cma')};
+ if($('#t_sub')){o.subRaw=val('t_sub').trim();o.sub=o.subRaw.split('\n').filter(x=>x.trim()).map(parseLeaf)}else{Object.assign(o,{lo:val('t_lo'),hi:val('t_hi'),loF:val('t_lof'),hiF:val('t_hif'),txt:val('t_t')});o.opts=val('t_o').trim()?val('t_o').trim().split('/'):null}
+ let t=S.tests.find(x=>x.id==id);if(t)Object.assign(t,o);else S.tests.push(Object.assign({id:uid()},o));save();closeM();draw()}
+function presets(){const C=parseCatalog();const by=new Map(S.tests.map(t=>[t.name,t]));const add=C.filter(t=>!by.has(t.name));const upd=C.filter(t=>by.has(t.name));
+ if(!add.length&&!upd.length)return alert('لا يوجد كتالوج');if(!confirm('هيضيف '+add.length+' تحليل جديد'+(upd.length?' ويحدّث تعريف '+upd.length+' تحليل موجود من الكتالوج (شكل الإدخال والمدى والتعليقات)، مع الإبقاء على الأسعار والتكلفة. أي تعديل يدوي على هذه التحاليل هيتبدل':'')+'. متابعة؟'))return;
+ upd.forEach(t=>{const o=by.get(t.name);const keep={id:o.id,price:o.price,cost:o.cost};Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,JSON.parse(JSON.stringify(t)),keep)});
+ add.forEach(t=>S.tests.push(Object.assign(JSON.parse(JSON.stringify(t)),{id:uid(),price:0,cost:0})));save();draw()}
+// ---------- patients
+V.patients=()=>`<h3>المرضى</h3><div class="bar"><input id="pq" placeholder="بحث بالاسم أو التليفون" oninput="q=this.value;draw();$('#pq').focus()" value="${esc(q)}"></div>
+<table><tr><th>الاسم</th><th>السن</th><th>النوع</th><th>تليفون</th><th>عدد الزيارات</th><th>مديونية</th><th></th></tr>
+${S.patients.filter(p=>(p.name+p.phone).includes(q)).map(p=>{const vs=S.visits.filter(v=>v.pid==p.id);return `<tr><td>${esc(p.name)}</td><td>${esc(p.age)} ${p.unit||''}</td><td>${p.sex=='F'?'أنثى':'ذكر'}</td><td>${esc(p.phone)}</td><td>${vs.length}</td><td>${money(vs.reduce((a,v)=>a+Math.max(0,due(v)),0))}</td><td><button class="sm" onclick="regFor('${p.id}')">زيارة جديدة</button><button class="sm r" onclick="del('patients','${p.id}')">حذف</button></td></tr>`}).join('')}</table>`;
+// ---------- reception
+let draft=null;
+function regFor(pid){draft={pid,items:[]};nav('reg')}
+V.reg=()=>{if(!draft)draft={items:[]};const d=draft,p=S.patients.find(x=>x.id==d.pid)||{};
+ return `<h3>استقبال مريض</h3><div class="card"><div class="bar"><input id="rq" list="pl" placeholder="ابحث عن مريض سابق بالاسم/التليفون" onchange="pickPat(this.value)"><datalist id="pl">${S.patients.map(x=>`<option value="${esc(x.name)} | ${esc(x.phone)}"></option>`).join('')}</datalist></div>
+ <div class="row"><div><label>الاسم</label><input id="r_n" value="${esc(p.name||d.name)}"></div><div><label>السن</label><input id="r_a" type="number" value="${p.age||d.age||''}"></div><div><label>الوحدة</label><select id="r_u">${['سنة','شهر','يوم'].map(u=>`<option ${(p.unit||d.unit)==u?'selected':''}>${u}</option>`).join('')}</select></div><div><label>النوع</label><select id="r_s"><option value="M">ذكر</option><option value="F" ${(p.sex||d.sex)=='F'?'selected':''}>أنثى</option></select></div><div><label>تليفون</label><input id="r_p" value="${esc(p.phone||d.phone)}"></div></div>
+ <div class="row"><div><label>الطبيب المحوّل</label>${sel('r_d',S.doctors,d.doctor,'بدون')}</div><div><label>ملاحظات</label><input id="r_nt" value="${esc(d.notes)}"></div></div></div>
+ <div class="card"><div class="bar"><input id="r_t" list="tl" style="flex:3" placeholder="اكتب اسم التحليل واختار منه" onchange="addItem()"><datalist id="tl">${S.tests.map(t=>`<option value="${esc(t.name)}"></option>`).join('')}</datalist></div>
+ <table><tr><th>التحليل</th><th>السعر</th><th></th></tr>${d.items.map((i,k)=>`<tr><td>${esc(i.name)}</td><td>${money(i.price)}</td><td><button class="sm r" onclick="draft.items.splice(${k},1);keep();draw()">x</button></td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:8px"><div><label>خصم</label><input id="r_ds" type="number" value="${d.discount||0}" oninput="keep();$('#r_tot').textContent=money(total(draft))"></div><div><label>المدفوع الآن</label><input id="r_pd" type="number" value="${d.paid??''}"></div><div><label>الإجمالي بعد الخصم</label><b id="r_tot" style="font-size:20px">${money(total(d))}</b></div></div>
+ <p><button class="g" onclick="saveVisit()">حفظ الزيارة وطباعة الباركود</button><button class="s" onclick="draft=null;draw()">مسح</button></p></div>`};
+function keep(){if(!draft)return;const g=id=>$('#'+id)?val(id):undefined;if(g('r_n')===undefined)return;Object.assign(draft,{name:g('r_n'),age:g('r_a'),unit:g('r_u'),sex:g('r_s'),phone:g('r_p'),doctor:g('r_d'),notes:g('r_nt'),discount:g('r_ds'),paid:g('r_pd')})}
+function pickPat(v){const p=S.patients.find(x=>v==x.name+' | '+x.phone);if(p){keep();draft.pid=p.id;draw()}}
+function addItem(){keep();const t=S.tests.find(x=>x.name==val('r_t').trim());if(!t)return;const c=JSON.parse(JSON.stringify(t));delete c.id;delete c.subRaw;draft.items.push(Object.assign(c,{tid:t.id,res:''}));if(c.sub)c.sub.forEach(x=>x.res='');draw();setTimeout(()=>{const e=$('#r_t');if(e)e.focus()},50)}
+function saveVisit(){keep();const d=draft;if(!d.name.trim())return alert('اكتب اسم المريض');if(!d.items.length)return alert('اضف تحليل واحد على الأقل');
+ let p=S.patients.find(x=>x.id==d.pid);if(!p){p={id:uid()};S.patients.push(p)}Object.assign(p,{name:d.name.trim(),age:d.age,unit:d.unit,sex:d.sex,phone:d.phone});
+ const v={id:uid(),no:nextNo(),date:today(),time:new Date().toTimeString().slice(0,5),pid:p.id,doctor:d.doctor,notes:d.notes,items:d.items,discount:+d.discount||0,pays:[],status:1};
+ if(+d.paid>0)v.pays.push({date:today(),amt:+d.paid});S.visits.push(v);save();draft=null;view='visits';draw();printLabels(v.id)}
+// ---------- visits
+V.visits=()=>{const f=window.vf||'';return `<h3>الزيارات</h3><div class="bar"><input id="vq" placeholder="رقم الزيارة أو اسم" value="${esc(q)}" oninput="q=this.value;draw();$('#vq').focus()"><select onchange="vf=this.value;draw()"><option value="">كل الحالات</option>${[1,2,3,4,5].map(i=>`<option value="${i}" ${f==i?'selected':''}>${STAT[i]}</option>`).join('')}</select><input type="date" id="vd" style="max-width:150px" value="${window.vdt||''}" onchange="vdt=this.value;draw()"></div>
+<table><tr><th>رقم</th><th>التاريخ</th><th>المريض</th><th>الإجمالي</th><th>المتبقي</th><th>الحالة</th><th></th></tr>
+${S.visits.slice().reverse().filter(v=>(!f||v.status==f)&&(!window.vdt||v.date==vdt)&&(v.no+pat(v.pid).name).includes(q)).slice(0,300).map(v=>`<tr><td>${v.no}</td><td>${v.date} ${v.time||''}</td><td>${esc(pat(v.pid).name)}</td><td>${money(total(v))}</td><td class="${due(v)>0?'warn':''}">${money(due(v))}</td><td><span class="tag st${v.status}">${STAT[v.status]}</span>${cdsUnn(v)?` <span class="critb" title="نتيجة حرجة لم يتم إبلاغها">⚠ حرج ${cdsUnn(v)}</span>`:''}</td>
+<td><button class="sm" onclick="openRes('${v.id}')">نتائج</button><button class="sm s" onclick="printLabels('${v.id}')">باركود</button><button class="sm s" onclick="printReceipt('${v.id}')">إيصال</button><button class="sm g" onclick="payM('${v.id}')">دفع</button><button class="sm r" onclick="del('visits','${v.id}')">حذف</button></td></tr>`).join('')}</table>`};
+function payM(id){const v=S.visits.find(x=>x.id==id);modal(`<h3>دفع - زيارة ${v.no}</h3><p>الإجمالي ${money(total(v))} | المدفوع ${money(paid(v))} | المتبقي <b>${money(due(v))}</b></p><label>المبلغ</label><input id="pay" type="number" value="${Math.max(0,due(v))}"><p><button class="g" onclick="doPay('${id}')">تسجيل</button><button class="s" onclick="closeM()">إلغاء</button></p>`)}
+function doPay(id){const v=S.visits.find(x=>x.id==id),a=+val('pay');if(!(a>0))return;v.pays.push({date:today(),amt:a});save();closeM();draw()}
+// ---------- results
+V.results=()=>{const l=S.visits.filter(v=>v.status>=1&&v.status<=3).slice().reverse();return `<h3>إدخال النتائج (الزيارات المفتوحة)</h3><table><tr><th>رقم</th><th>المريض</th><th>التحاليل</th><th>الحالة</th><th></th></tr>${l.map(v=>`<tr><td>${v.no}</td><td>${esc(pat(v.pid).name)}</td><td>${v.items.map(i=>esc(i.name)).join('، ')}</td><td><span class="tag st${v.status}">${STAT[v.status]}</span></td><td><button onclick="openRes('${v.id}')">فتح</button></td></tr>`).join('')}</table>`};
+function leafs(i){return i.sub?i.sub:[i]}
+function getRange(i,p){if(window.CDS&&CDS.ageY(p)!=null&&CDS.ageY(p)<18){const r=CDS.pedRange(i,p);if(r)return r}const f=p.sex=='F'&&i.loF!==''&&i.loF!=null&&i.hiF!==''&&i.hiF!=null;return f?[+i.loF,+i.hiF]:(i.lo!==''&&i.lo!=null&&i.hi!==''&&i.hi!=null?[+i.lo,+i.hi]:null)}
+function flag(i,p){const r=String(i.res==null?'':i.res).trim();if(r==='')return'';
+ if(i.grades){return (i.fx||[]).some(x=>x.f&&i.opts.indexOf(x.f)>=(i.nn||1))?'A':''}
+ if(i.opts&&i.opts.length){const k=i.opts.indexOf(r);return k>=0&&k<(i.nn||1)?'':'A'}
+ const g=getRange(i,p);
+ if(i.cnt){const n=r.match(/\d+(\.\d+)?/g);if(g&&n)return +n[n.length-1]>g[1]?'A':'';return''}
+ const n=parseFloat(r);if(g&&!isNaN(n)&&/^[-+]?[\d.]+$/.test(r))return n<g[0]?'L':n>g[1]?'H':'';return''}
+const flagTxt=f=>f=='A'?'':f;
+function rangeTxt(i,p){const g=getRange(i,p);return i.opts&&i.opts.length?i.opts[0]:i.txt?i.txt:g?g[0]+' - '+g[1]:''}
+function autoCmt(i,p){const a=[];if(i.cmt)a.push(i.cmt);leafs(i).forEach(l=>{const f=flag(l,p);const c=f=='H'?l.cmtH:f=='L'?l.cmtL:f=='A'?l.cmtA:'';if(c&&!a.includes(c))a.push(c);if(l.cmtX){const fl=l.fx&&l.fx.length?l.fx.map(x=>x.f):[l.res];fl.forEach(k=>{const t=l.cmtX[k];if(t&&!a.includes(t))a.push(t)})}});return a.join(' ')}
+const catSt=(l)=>flag(l,{})=='A'?'color:#c00000;font-weight:bold':'';
+const ABX={ENT:['Amoxicillin/Clavulanate','Ampicillin','Piperacillin/Tazobactam','Cefazolin','Cefuroxime','Cefoxitin','Ceftriaxone','Cefotaxime','Ceftazidime','Cefepime','Imipenem','Meropenem','Ertapenem','Gentamicin','Amikacin','Ciprofloxacin','Levofloxacin','Trimethoprim/Sulfamethoxazole','Nitrofurantoin','Fosfomycin','Colistin','Tigecycline'],
+PSA:['Piperacillin/Tazobactam','Ceftazidime','Cefepime','Imipenem','Meropenem','Aztreonam','Ampicillin/Sulbactam','Gentamicin','Tobramycin','Amikacin','Ciprofloxacin','Levofloxacin','Trimethoprim/Sulfamethoxazole','Colistin'],
+STA:['Penicillin','Cefoxitin (Oxacillin)','Amoxicillin/Clavulanate','Erythromycin','Clindamycin','Gentamicin','Ciprofloxacin','Levofloxacin','Trimethoprim/Sulfamethoxazole','Doxycycline','Tetracycline','Linezolid','Vancomycin','Teicoplanin','Rifampicin','Fusidic acid','Nitrofurantoin'],
+STR:['Penicillin','Ampicillin','Amoxicillin/Clavulanate','Ceftriaxone','Cefotaxime','Erythromycin','Azithromycin','Clindamycin','Levofloxacin','Trimethoprim/Sulfamethoxazole','Tetracycline','Linezolid','Vancomycin'],
+ENC:['Ampicillin','Penicillin','Vancomycin','Teicoplanin','Linezolid','Gentamicin (high level)','Ciprofloxacin','Levofloxacin','Nitrofurantoin','Fosfomycin','Tetracycline'],
+FUN:['Fluconazole','Voriconazole','Itraconazole','Amphotericin B','Caspofungin','Micafungin']};
+const ABN={ENT:'Enterobacterales',PSA:'Pseudomonas / Acinetobacter',STA:'Staphylococci',STR:'Streptococci',ENC:'Enterococci',FUN:'Candida / fungi'};
+const abDef=o=>/pseudomonas|acinetobacter/i.test(o)?'PSA':/staphylo/i.test(o)?'STA':/enterococ/i.test(o)?'ENC':/strepto/i.test(o)?'STR':/candida/i.test(o)?'FUN':/mixed|normal|no /i.test(o)?'':/coli|klebs|proteus|entero|citro|salmon|shigel|vibrio|yersin|aeromon|campylo/i.test(o)?'ENT':'';
+const isCult=l=>!!l.grades&&/culture/i.test(l.name)&&!/myco|fung|candida culture/i.test(l.name);
+const abOrgs=l=>(l.fx||[]).filter(x=>x.f&&l.opts.indexOf(x.f)>=(l.nn||1)).map(x=>x.f).filter((o,i,a)=>a.indexOf(o)==i);
+const abP=(l,o)=>((l.ab||{})[o]||{}).p!==undefined?l.ab[o].p:abDef(o);
+function abHtml(l,id,k,j,lock){if(!isCult(l))return'';const A=`'${id}',${k},${j}`;
+ return abOrgs(l).map((o,oi)=>{const pn=abP(l,o),R=((l.ab||{})[o]||{}).r||{};
+ return `<div class="abx"><b>Sensitivity: ${esc(o)}</b> <select ${lock?'disabled':''} onchange="abPan(${A},${oi},this.value)"><option value="">- antibiotic panel -</option>${Object.keys(ABN).map(q=>`<option value="${q}" ${q==pn?'selected':''}>${ABN[q]}</option>`).join('')}</select>${pn?`<div class="abg">${ABX[pn].map((a,ai)=>`<label>${esc(a)}<select ${lock?'disabled':''} style="${R[a]=='R'?'color:#c00000;font-weight:bold':''}" onchange="abSet(${A},${oi},${ai},this.value)"><option></option>${['S','I','R'].map(z=>`<option ${R[a]==z?'selected':''}>${z}</option>`).join('')}</select></label>`).join('')}</div>`:''}</div>`}).join('')}
+function abPan(id,k,j,oi,val){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j),o=abOrgs(l)[oi];l.ab=l.ab||{};l.ab[o]={p:val,r:{}};mfRefresh(id,k,j)}
+function abSet(id,k,j,oi,ai,val){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j),o=abOrgs(l)[oi];l.ab=l.ab||{};const e=l.ab[o]=l.ab[o]||{p:abDef(o),r:{}};e.r=e.r||{};e.r[ABX[abP(l,o)][ai]]=val;mfRefresh(id,k,j)}
+function abPrint(l){if(!isCult(l))return'';return abOrgs(l).map(o=>{const pn=abP(l,o),R=((l.ab||{})[o]||{}).r||{};if(!pn)return'';const ord={S:'Sensitive',I:'Intermediate',R:'Resistant'};const all=ABX[pn].filter(a=>R[a]);if(!all.length)return'';
+ const cell=a=>a?`<td class="an">${esc(a)}</td><td class="as ${R[a]=='R'?'cat':''}">${R[a]}</td>`:'<td></td><td></td>';let t='';
+ ['S','I','R'].forEach(g=>{const rows=all.filter(a=>R[a]==g);if(!rows.length)return;t+=`<tr class="abg2"><td colspan="4">${ord[g]} (${g})</td></tr>`;for(let i=0;i<rows.length;i+=2)t+=`<tr>${cell(rows[i])}${cell(rows[i+1])}</tr>`});
+ return `<div class="abp"><div class="abh">Antibiotic Sensitivity: <i>${esc(o)}</i></div><table class="abt"><thead><tr><th>Antibiotic</th><th>Result</th><th>Antibiotic</th><th>Result</th></tr></thead><tbody>${t}</tbody></table><div class="abk">Antibiotics are listed in order of susceptibility: S, then I, then R.</div></div>`}).join('')}
+const composeFx=l=>(l.fx||[]).filter(x=>x.f).map(x=>x.g?`${x.f} (${x.g})`:x.f).join('; ');
+function mfHtml(l,id,k,j,lock){const fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];const nn=l.nn||1;const A=`'${id}',${k},${j}`;
+ return fx.map((x,ri)=>`<div class="mfr"><select ${lock?'disabled':''} style="${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value=""></option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${x.f&&l.opts.indexOf(x.f)>=nn&&l.grades.length?`<select class="mfg" ${lock?'disabled':''} onchange="mfSet(${A},${ri},'g',this.value)"><option value=""></option>${l.grades.map(o=>`<option ${o==x.g?'selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${!lock&&fx.length>1?`<button class="sm r" onclick="mfDel(${A},${ri})">x</button>`:''}</div>`).join('')+(lock?'':`<button class="sm" onclick="mfAdd(${A})">+ finding</button>`)}
+function getLeaf(v,k,j){return j==null?v.items[k]:v.items[k].sub[j]}
+function mfRefresh(id,k,j){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),l=getLeaf(v,k,j),key=j==null?k:k+'_'+j;l.res=composeFx(l);$('#rc'+key).innerHTML=mfHtml(l,id,k,j,false)+abHtml(l,id,k,j,false);const f=flag(l,p),e=$('#fl'+key);e.className=f;e.textContent=flagTxt(f);const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value=autoCmt(v.items[k],p);cdsSoon(id)}
+function mfSet(id,k,j,ri,fld,val){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j);l.fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];l.fx[ri][fld]=val;if(fld=='f')l.fx[ri].g='';mfRefresh(id,k,j)}
+function mfAdd(id,k,j){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j);l.fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];l.fx.push({f:'',g:''});mfRefresh(id,k,j)}
+function mfDel(id,k,j,ri){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j);l.fx.splice(ri,1);mfRefresh(id,k,j)}
+function resCtl(l,key,lock,id,k,j){const oc=`onRes('${id}',${k},${j})`;
+ if(l.grades)return mfHtml(l,id,k,j,lock)+abHtml(l,id,k,j,lock);
+ if(l.opts&&l.opts.length)return `<select id="res${key}" style="${flag(l,{})=='A'?'color:#c00000;font-weight:bold':''}" ${lock?'disabled':''} onchange="${oc}"><option value=""></option>${l.opts.map(o=>`<option ${o==l.res?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(l.cnt)return `<input id="res${key}" list="cntl" value="${esc(l.res)}" ${lock?'disabled':''} oninput="${oc}" placeholder="مثال 2-4">`;
+ return `<input id="res${key}" value="${esc(l.res)}" ${lock?'disabled':''} oninput="${oc}">`}
+let _cdsT=null;function cdsSoon(id){clearTimeout(_cdsT);_cdsT=setTimeout(()=>cdsRender(id),200)}
+
+// ---------- decision support (alerts and suggestions for the lab specialist; never a diagnosis)
+function cdsHist(v){const prev=S.visits.filter(x=>x.pid==v.pid&&x.id!=v.id&&(x.date||'')<=(v.date||'')).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
+ return name=>{for(const pv of prev){for(const it of pv.items){for(const l of (it.sub||[it])){if(l.name===name){const n=CDS.N(l.res);if(n!=null)return{v:n,date:pv.date,days:Math.round((new Date(v.date)-new Date(pv.date))/864e5)}}}}}return null}}
+function cdsFlagCalc(v){try{const r=cdsRun(v);v.cdsFlag={ids:r.crit.map(c=>c.id)}}catch(e){v.cdsFlag={ids:[]}}return v.cdsFlag}
+function cdsUnn(v){if(v.status<3)return 0;const f=v.cdsFlag||cdsFlagCalc(v);return f.ids.filter(id=>!((v.crit||{})[id]||{}).who).length}
+function cdsRun(v){const p=pat(v.pid);return CDS.analyze(v,p,{flag,range:getRange,hist:cdsHist(v)})}
+const cdsCompose=it=>it.title+'. '+it.text+(it.suggest&&it.suggest.length?' Suggested additional tests: '+it.suggest.join('; ')+'.':'')+(it.repeat?' '+it.repeat:'');
+function cdsRender(id){const box=$('#cdsbox');if(!box)return;const v=S.visits.find(x=>x.id==id);if(!v)return;const lock=v.status>=4;let r;try{r=cdsRun(v)}catch(e){box.innerHTML='';return}
+ v.cds=v.cds||{inc:{},txt:{}};v.crit=v.crit||{};const A=`'${id}'`;let h='';
+ if(r.note)h+=`<div class="cds-n">${esc(r.note)}</div>`;
+ r.crit.forEach(c=>{const L=v.crit[c.id]||{};h+=`<div class="cds-c"><b>نتيجة حرجة:</b> <span dir="ltr">${esc(c.txt)}</span><div class="cds-log">تم إبلاغ: <input ${lock?'disabled':''} value="${esc(L.who||'')}" placeholder="الطبيب/الجهة" oninput="cdsLog(${A},'${esc(c.id).replace(/'/g,'')}','who',this.value)"> الوقت: <input ${lock?'disabled':''} value="${esc(L.when||'')}" placeholder="مثال 14:30" style="width:90px" oninput="cdsLog(${A},'${esc(c.id).replace(/'/g,'')}','when',this.value)"> بواسطة: <input ${lock?'disabled':''} value="${esc(L.by||'')}" placeholder="اسم الفني" style="width:120px" oninput="cdsLog(${A},'${esc(c.id).replace(/'/g,'')}','by',this.value)"></div></div>`});
+ r.alerts.forEach(a=>{h+=`<div class="cds-w"><b>تنبيه جودة:</b> <span dir="ltr">${esc(a.txt)}</span>${a.rep?`<br><span dir="ltr">${esc(a.rep)}</span>`:''}</div>`});
+ r.interp.forEach(it=>{const key=it.id,txt=v.cds.txt[key]!==undefined?v.cds.txt[key]:cdsCompose(it);h+=`<div class="cds-i"><label class="cds-ch"><input type="checkbox" ${v.cds.inc[key]?'checked':''} ${lock?'disabled':''} onchange="cdsInc('${id}','${key}',this.checked)"> اطبع في التقرير</label><b dir="ltr">${esc(it.title)}</b><textarea dir="ltr" rows="3" ${lock?'disabled':''} oninput="cdsTxt('${id}','${key}',this.value)">${esc(txt)}</textarea></div>`});
+ box.innerHTML=h?`<div class="cds"><div class="cds-h">دعم القرار (للفني فقط): اقتراحات للمراجعة بواسطة أخصائي المعمل أو الطبيب وليست تشخيصا. الحدود العامة للبالغين وتحتاج مراجعة مع سياسة المعمل. الافتراضي: لا تُطبع إلا لو علّمت عليها.</div>${h}</div>`:''}
+function cdsLog(id,k,f,val){const v=S.visits.find(x=>x.id==id);v.crit=v.crit||{};const key=Object.keys(v.crit).find(q=>q.replace(/'/g,'')==k)||k;v.crit[key]=v.crit[key]||{};v.crit[key][f]=val;save()}
+function cdsInc(id,k,b){const v=S.visits.find(x=>x.id==id);v.cds.inc[k]=b;save()}
+function cdsTxt(id,k,t){const v=S.visits.find(x=>x.id==id);v.cds.txt[k]=t;save()}
+function openRes(id){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),lock=v.status>=4;
+ const row=(l,key,k,j,ind)=>{const f=flag(l,p);return `<tr><td style="${ind?'padding-right:22px':''}">${esc(l.name)}</td><td id="rc${key}">${resCtl(l,key,lock,id,k,j)}</td><td>${esc(l.unit)}</td><td ${bd(rangeTxt(l,p))}>${esc(rangeTxt(l,p))}</td><td id="fl${key}" class="${f}">${flagTxt(f)}</td></tr>`};
+ const rows=v.items.map((i,k)=>{let h='';if(i.sub){h+=`<tr class="ph"><td colspan="5"><b>${esc(i.name)}</b></td></tr>`+i.sub.map((x,j)=>row(x,k+'_'+j,k,j,1)).join('')}else h+=row(i,k,k,'null',0);
+  const cm=i.comment!==undefined?i.comment:autoCmt(i,p);h+=`<tr><td colspan="5"><textarea class="cm" id="cm${k}" data-ed="${i.comment!==undefined?1:0}" placeholder="تعليق (اختياري)" ${lock?'disabled':''} oninput="this.dataset.ed=1">${esc(cm)}</textarea></td></tr>`;return h}).join('');
+ modal(`<h3>نتائج زيارة ${v.no} - ${esc(p.name)} (${esc(p.age)} ${p.unit||''}، ${p.sex=='F'?'أنثى':'ذكر'})</h3><span class="tag st${v.status}">${STAT[v.status]}</span><div id="cdsbox"></div>
+ <datalist id="cntl">${['0-1','0-2','1-2','2-4','4-6','6-8','8-10','10-15','15-20','20-30','30-50','>50','Nil','Occasional'].map(x=>`<option value="${x}">`).join('')}</datalist><table><tr><th>التحليل</th><th>النتيجة</th><th>الوحدة</th><th>المدى</th><th>علامة</th></tr>${rows}</table>
+ <label>ملاحظات التقرير</label><textarea id="rnote" ${lock?'disabled':''}>${esc(v.rnote||'')}</textarea><p>
+ ${lock?`<button class="s" onclick="reopen('${id}')">إعادة فتح</button>`:`<button onclick="saveRes('${id}',0)">حفظ</button><button class="g" onclick="saveRes('${id}',1)">حفظ واعتماد</button>`}
+ <button class="s" onclick="saveRes('${id}',-1);printReport('${id}')">طباعة التقرير</button><button class="s" onclick="closeM();draw()">إغلاق</button></p>`);cdsRender(id)}
+function onRes(id,k,j){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),i=v.items[k],l=j==null?i:i.sub[j],key=j==null?k:k+'_'+j;l.res=val('res'+key);const f=flag(l,p);const e=$('#fl'+key);e.className=f;e.textContent=flagTxt(f);const rc=$('#res'+key);if(rc)rc.style.cssText=f=='A'&&l.opts?'color:#c00000;font-weight:bold':'';const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value=autoCmt(i,p);cdsSoon(id)}
+function readForm(v){v.items.forEach((i,k)=>{if(i.sub)i.sub.forEach((x,j)=>{const e=$('#res'+k+'_'+j);if(e)x.res=e.value});else{const e=$('#res'+k);if(e)i.res=e.value}const c=$('#cm'+k);if(c&&c.dataset.ed=='1')i.comment=c.value;else if(c)delete i.comment});v.rnote=$('#rnote')?val('rnote'):v.rnote}
+function saveRes(id,mode){const v=S.visits.find(x=>x.id==id);if(v.status>=4&&mode!=-1)return;if(v.status<4){readForm(v);
+ const all=v.items.flatMap(leafs);const any=all.some(i=>String(i.res||'').trim()!=='');if(any&&v.status<3)v.status=3;if(!any&&v.status==3)v.status=2;
+ if(mode==1){if(all.some(i=>String(i.res||'').trim()===''))if(!confirm('في بنود بدون نتيجة. اعتماد برضه؟'))return;v.status=4;v.validAt=new Date().toISOString()}}
+ if(v.status<4)cdsFlagCalc(v);save();if(mode>=0){closeM();draw()}}
+function reopen(id){const v=S.visits.find(x=>x.id==id);v.status=3;save();openRes(id)}
+// ---------- doctors
+V.doctors=()=>{const rows=S.doctors.map(d=>{const vs=S.visits.filter(v=>v.doctor==d.id&&(!window.dm||v.date.slice(0,7)==dm));const tot=vs.reduce((a,v)=>a+total(v),0);return `<tr><td>${esc(d.name)}</td><td>${d.pct}%</td><td>${vs.length}</td><td>${money(tot)}</td><td><b>${money(tot*d.pct/100)}</b></td><td><button class="sm r" onclick="del('doctors','${d.id}')">حذف</button></td></tr>`}).join('');
+ return `<h3>الأطباء والعمولات</h3><div class="bar"><input id="dn" placeholder="اسم الطبيب"><input id="dp" type="number" placeholder="نسبة العمولة %" style="max-width:150px"><button onclick="addDoc()">+ إضافة</button><label style="margin:0">الشهر</label><input type="month" style="max-width:160px" value="${window.dm||''}" onchange="dm=this.value;draw()"></div><table><tr><th>الطبيب</th><th>النسبة</th><th>زيارات</th><th>الإجمالي</th><th>العمولة</th><th></th></tr>${rows}</table>`};
+function addDoc(){if(!val('dn').trim())return;S.doctors.push({id:uid(),name:val('dn').trim(),pct:+val('dp')||0});save();draw()}
+// ---------- accounts
+V.acc=()=>{const m=window.am||today().slice(0,7);const pays=[];S.visits.forEach(v=>(v.pays||[]).forEach(p=>{if(p.date.slice(0,7)==m)pays.push({date:p.date,amt:+p.amt,who:pat(v.pid).name,no:v.no})}));
+ const exp=S.expenses.filter(e=>e.date.slice(0,7)==m);const inc=pays.reduce((a,p)=>a+p.amt,0),ex=exp.reduce((a,e)=>a+ +e.amt,0);
+ const comm=S.doctors.reduce((a,d)=>a+S.visits.filter(v=>v.doctor==d.id&&v.date.slice(0,7)==m).reduce((x,v)=>x+total(v),0)*d.pct/100,0);
+ const cost=S.visits.filter(v=>v.date.slice(0,7)==m).reduce((a,v)=>a+v.items.reduce((x,i)=>x+(+(S.tests.find(t=>t.id==i.tid)||{}).cost||0),0),0);
+ return `<h3>الحسابات</h3><div class="bar"><label style="margin:0">الشهر</label><input type="month" style="max-width:160px" value="${m}" onchange="am=this.value;draw()"></div>
+ <div class="grid"><div class="stat">الإيراد المحصّل<b>${money(inc)}</b></div><div class="stat">المصروفات<b>${money(ex)}</b></div><div class="stat">عمولات الأطباء (مستحقة)<b>${money(comm)}</b></div><div class="stat">تكلفة التحاليل<b>${money(cost)}</b></div><div class="stat">صافي تقديري<b>${money(inc-ex-comm-cost)}</b></div></div><br>
+ <div class="card"><b>إضافة مصروف</b><div class="row"><div><input id="ed" type="date" value="${today()}"></div><div><input id="ee" placeholder="البند"></div><div><input id="ea" type="number" placeholder="المبلغ"></div><div><button onclick="addExp()">+ إضافة</button></div></div></div>
+ <div class="row"><div><h3>المصروفات</h3><table><tr><th>التاريخ</th><th>البند</th><th>المبلغ</th><th></th></tr>${exp.map(e=>`<tr><td>${e.date}</td><td>${esc(e.what)}</td><td>${money(e.amt)}</td><td><button class="sm r" onclick="del('expenses','${e.id}')">x</button></td></tr>`).join('')}</table></div>
+ <div><h3>المدفوعات</h3><table><tr><th>التاريخ</th><th>زيارة</th><th>المريض</th><th>المبلغ</th></tr>${pays.map(p=>`<tr><td>${p.date}</td><td>${p.no}</td><td>${esc(p.who)}</td><td>${money(p.amt)}</td></tr>`).join('')}</table></div></div>
+ <h3 style="margin-top:14px">مديونيات المرضى</h3><table><tr><th>زيارة</th><th>المريض</th><th>المتبقي</th><th></th></tr>${S.visits.filter(v=>due(v)>0).map(v=>`<tr><td>${v.no}</td><td>${esc(pat(v.pid).name)}</td><td class="warn">${money(due(v))}</td><td><button class="sm g" onclick="payM('${v.id}')">تحصيل</button></td></tr>`).join('')}</table>`};
+function addExp(){if(!(+val('ea')>0))return;S.expenses.push({id:uid(),date:val('ed'),what:val('ee'),amt:+val('ea')});save();draw()}
+// ---------- stock
+V.stock=()=>`<h3>المخزون</h3><div class="bar"><input id="sn" placeholder="اسم الصنف"><input id="sq" type="number" placeholder="الكمية" style="max-width:110px"><input id="su" placeholder="الوحدة" style="max-width:100px"><input id="sm" type="number" placeholder="حد أدنى" style="max-width:110px"><input id="se" type="date" title="تاريخ الصلاحية" style="max-width:150px"><button onclick="addStock()">+ صنف</button></div>
+<table><tr><th>الصنف</th><th>الكمية</th><th>الحد الأدنى</th><th>الصلاحية</th><th></th></tr>${S.stock.map(s=>`<tr><td>${esc(s.name)}</td><td class="${+s.qty<=+s.min?'warn':''}"><b>${s.qty}</b> ${esc(s.unit)}</td><td>${s.min}</td><td class="${s.exp&&s.exp<today()?'warn':''}">${s.exp||''}</td><td><button class="sm g" onclick="mv('${s.id}',1)">وارد</button><button class="sm" onclick="mv('${s.id}',-1)">صرف</button><button class="sm r" onclick="del('stock','${s.id}')">حذف</button></td></tr>`).join('')}</table>`;
+function addStock(){if(!val('sn').trim())return;S.stock.push({id:uid(),name:val('sn').trim(),qty:+val('sq')||0,unit:val('su'),min:+val('sm')||0,exp:val('se')});save();draw()}
+function mv(id,s){modal(`<h3>${s>0?'كمية الوارد':'كمية المصروف'}</h3><input id="mq" type="number" value="1"><p><button class="g" onclick="doMv('${id}',${s})">تأكيد</button><button class="s" onclick="closeM()">إلغاء</button></p>`)}
+function doMv(id,s){const n=+val('mq');if(!(n>0))return;const x=S.stock.find(a=>a.id==id);x.qty=+x.qty+s*n;if(x.qty<0)x.qty=0;save();closeM();draw()}
+// ---------- settings
+V.settings=()=>{const s=S.settings;return `<h3>الإعدادات</h3><div class="card"><div class="row"><div><label>اسم المعمل</label><input id="s_n" value="${esc(s.name)}"></div><div><label>تليفون</label><input id="s_p" value="${esc(s.phone)}"></div></div><label>العنوان</label><input id="s_a" value="${esc(s.address)}"><div class="row"><div><label>اسم المعتمِد (توقيع التقرير)</label><input id="s_s" value="${esc(s.signer)}"></div><div><label>رمز دخول ${(s.pinH||s.pin)?'(مفعّل - اكتب رمز جديد لتغييره)':'(اختياري)'}</label><input id="s_pin" type="password" autocomplete="off" placeholder="${(s.pinH||s.pin)?'اتركه فاضي لعدم التغيير':''}">${(s.pinH||s.pin)?'<button class="sm r" onclick="rmPin()">إزالة الرمز</button>':''}</div></div><label>نص أسفل التقرير</label><input id="s_f" value="${esc(s.footer)}"><p><button class="g" onclick="saveSet()">حفظ</button></p></div>
+<div class="card"><b>لوجو المعمل (يظهر في التقرير)</b><p><input type="file" accept="image/*" onchange="setLogo(this.files[0])" style="width:auto"> ${s.logo?'<button class="sm r" onclick="S.settings.logo=\'\';save();draw()">حذف اللوجو</button>':''}</p></div>
+<div class="card"><b>حفظ البيانات والنسخ الاحتياطية</b>${STORE_INFO.mode=='file'?`<p>البيانات محفوظة في ملف عادي على الكمبيوتر:<br><span style="direction:ltr;display:inline-block;background:#eef;padding:2px 6px">${esc(STORE_INFO.dir)}</span><br>${STORE_INFO.engine=='sqlite'?'قاعدة بيانات SQLite: ملف <b>labpro.db</b>':'ملف <b>data.json</b>'} هو البيانات الحالية، وفولدر <b>backups</b> فيه نسخة يومية (آخر 30 يوم) بتتعمل تلقائي. لو الملف الأساسي اتلف البرنامج بيسترجع لوحده من آخر نسخة سليمة.</p><button onclick="LP.openDir()">فتح فولدر البيانات</button> <button onclick="chDir()">تغيير مكان الحفظ</button> <button onclick="bkNow()">نسخة احتياطية الآن</button> <button onclick="bkList()">استرجاع من نسخة</button><div id="bkl"></div>`:'<p>تشغيل في المتصفح: البيانات محفوظة داخل المتصفح فقط. استخدم النسخة المثبتة (exe) للحفظ في ملف.</p>'}<p><button onclick="exportData()">تنزيل نسخة احتياطية (ملف)</button> <label style="display:inline">استرجاع من ملف: <input type="file" accept=".json" onchange="importData(this.files[0])" style="width:auto"></label></p></div>
+<div class="card"><b>سلة المحذوفات:</b> ${S.trash.length} عنصر <button class="sm s" onclick="restore()">استرجاع آخر محذوف</button></div>`};
+function setLogo(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.settings.logo=c.toDataURL('image/png');save();draw()};im.src=r.result};r.readAsDataURL(f)}
+function saveSet(){Object.assign(S.settings,{name:val('s_n'),phone:val('s_p'),address:val('s_a'),signer:val('s_s'),footer:val('s_f')});const np=val('s_pin');if(np){setPin(np).then(()=>{save();alert('تم حفظ الإعدادات وتغيير الرمز');draw()})}else{save();alert('تم');draw()}}
+async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function setPin(pin){const salt=uid()+uid();S.settings.pinS=salt;S.settings.pinH=await hashPin(pin,salt);delete S.settings.pin}
+function rmPin(){if(!confirm('إزالة رمز الدخول؟'))return;delete S.settings.pinH;delete S.settings.pinS;S.settings.pin='';save();draw()}
+async function chDir(){await flushAsync();const r=await LP.chooseDir();if(r.ok){alert('تم تغيير مكان الحفظ إلى: '+r.dir);location.reload()}else if(r.err)alert(r.err)}
+async function bkNow(){await flushAsync();const r=await LP.backupNow();alert(r.ok?'تم عمل نسخة احتياطية':'فشل: '+r.err)}
+async function bkList(){const i=await LP.info();$('#bkl').innerHTML='<p>'+(i.backups.length?i.backups.map(b=>`<button class="sm s" onclick="bkRestore('${esc(b.name)}')">${esc(b.name)} (${new Date(b.mtime).toLocaleString('en-GB')})</button> `).join(''):'لا توجد نسخ')+'</p>'}
+async function bkRestore(n){if(!/^labpro-[\w.-]+\.(db|json)$/.test(n))return;const d=await LP.readBackup(n);if(!d)return alert('النسخة غير سليمة');if(!confirm('هيستبدل البيانات الحالية بالنسخة '+n+' (بيتحفظ نسخة أمان من الحالية قبلها). متابعة؟'))return;try{const o=JSON.parse(d);if(!validData(o))throw 0;await flushAsync();await LP.safetyCopy();S=Object.assign(defaults(),o);_dirty=true;await flushAsync();alert('تم الاسترجاع');draw()}catch(e){alert('فشل الاسترجاع')}}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='labpro-backup-'+today()+'.json';a.click()}
+function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!validData(o))throw 0;if(!confirm('هيستبدل كل البيانات الحالية. متأكد؟'))return;S=Object.assign(defaults(),o);save();draw()}catch(e){alert('ملف غير صالح')}};r.readAsText(f)}
+function restore(){const t=S.trash.pop();if(!t)return;S[t.t].push(t.d);save();draw()}
+// ---------- printing
+function code39(t){const P={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
+ let x=0,out='';const s='*'+t.toUpperCase()+'*';for(const c of s){const p=P[c]||P['-'];for(let i=0;i<9;i++){const w=p[i]=='w'?3:1;if(i%2==0)out+=`<rect x="${x}" y="0" width="${w}" height="40"/>`;x+=w}x+=1}
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${x*1.2}" height="48" viewBox="0 0 ${x} 40" preserveAspectRatio="none">${out}</svg>`}
+const FONT_URL=new URL('src/fonts/Cairo.woff2',document.baseURI).href;
+function printHTML(body,css,dir){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write(`<!DOCTYPE html><html dir="${dir||'rtl'}"><head><meta charset="utf-8"><style>@font-face{font-family:'Cairo';src:url('${FONT_URL}') format('woff2');font-weight:400 700}body{font-family:Cairo,Tahoma,Arial;margin:0}${css||''}</style></head><body>${body}</body></html>`);d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},300)}
+function printLabels(id){const v=S.visits.find(x=>x.id==id),p=pat(v.pid);const n=Math.max(1,new Set(v.items.map(i=>(S.tests.find(t=>t.id==i.tid)||{}).sample||'')).size);
+ let h='';for(let k=0;k<n;k++)h+=`<div class="lb"><div>${esc(p.name)}</div>${code39(v.no)}<div>${v.no} | ${v.date}</div></div>`;
+ if(v.status==1){v.status=2;save()}printHTML(h,'.lb{width:50mm;padding:2mm;text-align:center;font-size:10px;page-break-after:always}.lb svg{display:block;margin:2px auto}@page{size:50mm 30mm;margin:0}')}
+function printReceipt(id){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),s=S.settings;
+ printHTML(`<div class="rc"><h3>${esc(s.name)}</h3><div>${esc(s.phone)}</div><hr>زيارة: ${v.no}<br>${v.date} ${v.time||''}<br>${esc(p.name)}<hr><table>${v.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${money(i.price)}</td></tr>`).join('')}</table><hr>خصم: ${money(v.discount)}<br>الإجمالي: <b>${money(total(v))}</b><br>المدفوع: ${money(paid(v))}<br>المتبقي: ${money(due(v))}</div>`,'.rc{width:72mm;padding:3mm;font-size:12px}table{width:100%}h3{margin:0;text-align:center}@page{margin:0}')}
+const bd=t=>`dir="${/[\u0600-\u06FF]/.test(t)?'rtl':'ltr'}" style="text-align:right"`;
+const bp=t=>`dir="${/[\u0600-\u06FF]/.test(t)?'rtl':'ltr'}"`;
+const secName=c=>{const m=/\(([^)]+)\)/.exec(c||'');return m?m[1]:(c||'Other Tests')};
+function printReport(id){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),s=S.settings;if(v.status<5&&v.status>=4){v.status=5;save()}
+ const ok=v.status>=4;const nowS=new Date();const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ const CD=cdsRun(v);const critL=new Map();CD.crit.forEach(c=>{if(c.leaf)critL.set(c.leaf,c.dir)});
+ const r=(l,ind)=>{const f=flag(l,p),rt=rangeTxt(l,p),cr=critL.get(l);return `<tr><td class="tn${ind?' ind':''}" ${bp(l.name)}>${esc(l.name)}</td><td class="rv ${f?'ab':''}${f=='A'?' cat':''}${cr?' cat':''}" ${bp(l.res)}>${esc(l.res).split('; ').join('<br>')}</td><td class="fg${cr?' crit':''}">${cr&&(cr=='H'||cr=='L')?cr+cr:(f?flagTxt(f):'')}</td><td class="un">${esc(l.unit)}</td><td class="rr" ${bp(rt)}>${esc(rt)}</td></tr>`};
+ const cmtRow=i=>{const c=(i.comment!==undefined?i.comment:autoCmt(i,p)).trim();return c?`<div class="cmt" ${bp(c)}><b>Comment:</b> ${esc(c)}</div>`:''};
+ const secs=[];const byCat={};
+ v.items.forEach(i=>{if(i.sub){const rows=i.sub.filter(x=>String(x.res||'').trim()!=='').map(x=>r(x,0)).join('');secs.push({t:i.name,rows,cm:cmtRow(i)})}
+  else{const k=secName(i.cat);if(!byCat[k]){byCat[k]={t:k,rows:'',cm:''};secs.push(byCat[k])}byCat[k].rows+=r(i,0);byCat[k].cm+=abPrint(i)+cmtRow(i)}});
+ const body=secs.map(x=>`<div class="sec"><div class="band">${esc(x.t)}</div><table class="rs"><thead><tr><th style="width:30%">Test</th><th style="width:24%">Result</th><th style="width:6%">Flag</th><th style="width:10%">Unit</th><th>Reference Range</th></tr></thead><tbody>${x.rows}</tbody></table>${x.cm}</div>`).join('');
+ const critBox=CD.crit.length?`<div class="critbox"><b>CRITICAL RESULT${CD.crit.length>1?'S':''}</b><ul>${CD.crit.map(c=>{const L=(v.crit||{})[c.id]||{};return `<li ${bp(c.txt)}>${esc(c.txt)}. ${L.who||L.when||L.by?'Notified: '+esc(L.who||'-')+(L.when?' at '+esc(L.when):'')+(L.by?' (by '+esc(L.by)+')':''):'Notification not documented.'}</li>`}).join('')}</ul></div>`:'';
+ const ipr=CD.interp.filter(it=>v.cds&&v.cds.inc[it.id]);const iprBox=ipr.length?`<div class="iprbox"><b>Interpretive comment</b> <i>(suggestion generated for review by the laboratory specialist or physician. Not a diagnosis.)</i>${ipr.map(it=>`<p ${bp(it.id)}>${esc(v.cds.txt[it.id]!==undefined?v.cds.txt[it.id]:cdsCompose(it))}</p>`).join('')}</div>`:'';
+ const ini=(s.name||'LAB').replace(/[^A-Za-z\u0600-\u06FF ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ const head=`<div class="hdr"><div class="logo">${s.logo?`<img src="${s.logo}">`:`<span>${esc(ini)}</span>`}</div><div class="lab"><div class="ln" ${bp(s.name)}>${esc(s.name)}</div><div class="la" ${bp(s.address)}>${esc(s.address)}</div><div class="la">${esc(s.phone)}</div></div><div class="ttl">LABORATORY<br>REPORT</div></div>
+ <div class="pbox"><div class="pg1"><div><i>Patient Name</i><b ${bp(p.name)}>${esc(p.name)}</b></div><div><i>Age / Sex</i><b>${esc(p.age)} ${{'سنة':'Years','شهر':'Months','يوم':'Days'}[p.unit]||''} / ${p.sex=='F'?'Female':'Male'}</b></div><div><i>Referring Physician</i><b ${bp(doc(v.doctor))}>${esc(doc(v.doctor))||'-'}</b></div><div><i>Visit / Accession No.</i><b>${v.no}</b></div><div><i>Collected</i><b>${v.date} ${v.time||''}</b></div><div><i>Reported</i><b>${ok?fmt(v.validAt?new Date(v.validAt):nowS):'Pending'}</b></div></div><div class="bc">${code39(v.no)}<div>${v.no}</div></div></div>`;
+ const foot=`<div class="sgn"><div class="sl"></div><div class="sn" ${bp(s.signer)}>${esc(s.signer)||'Authorized Signatory'}</div><div class="ss">${ok?'Electronically validated':'NOT VALIDATED - preliminary'}</div></div>${(CDS.ageY(pat(v.pid))!=null&&CDS.ageY(pat(v.pid))<18)?'<div class="ftx">Pediatric patient: age-banded reference ranges (Hb, HCT, MCV, WBC) are approximate general references. Interpret with the laboratory\'s own pediatric ranges.</div>':''}<div class="ftx" ${bp(s.footer)}>${esc(s.footer)}</div><div class="fe">End of report &nbsp;|&nbsp; Printed ${fmt(nowS)}</div>`;
+ const css='*{box-sizing:border-box}body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;font-size:11.5px;color:#1a1a1a;margin:0;direction:ltr;line-height:1.2}.pgt{width:100%;border-collapse:collapse}.pgt>thead>tr>td,.pgt>tfoot>tr>td,.pgt>tbody>tr>td{padding:0}'
+ +'.hdr{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b5394;padding-bottom:8px}.logo{width:64px;height:64px;border:2px solid #0b5394;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#eef4fa}.logo img{max-width:100%;max-height:100%}.logo span{font-size:24px;font-weight:700;color:#0b5394}.lab{flex:1}.ln{line-height:1.7;font-size:20px;font-weight:700;color:#0b5394}.la{font-size:11px;color:#444}.ttl{text-align:right;font-weight:700;color:#0b5394;letter-spacing:1px;font-size:13px;line-height:1.2}'
+ +'.pbox{display:flex;border:1px solid #9bb4cf;border-radius:4px;margin:8px 0 6px;background:#f6f9fc}.pg1{flex:1;display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:6px 14px;padding:8px 10px}.pg1 i{display:block;font-style:normal;font-size:9px;text-transform:uppercase;color:#6a7f96;letter-spacing:.5px}.pg1 b{font-size:12px}.bc{padding:6px 10px;border-left:1px solid #9bb4cf;text-align:center;font-size:10px}.bc svg{height:34px;display:block;margin:0 auto 2px}'
+ +'.critbox{border:2px solid #c00000;background:#fff4f4;padding:6px 10px;margin:8px 0;font-size:11px;break-inside:avoid}.critbox b{color:#c00000;letter-spacing:.5px}.critbox ul{margin:4px 0 0 16px;padding:0}.iprbox{margin-top:10px;border:1px solid #9bb4cf;background:#f6f9fc;padding:6px 10px;font-size:10.5px;break-inside:avoid}.iprbox p{margin:4px 0 0}.fg.crit{color:#c00000;font-weight:800}.abp{margin-top:6px;break-inside:avoid}.abh{font-weight:700;color:#0b5394;font-size:11px;margin-bottom:2px}.abt{width:100%;border-collapse:collapse}.abt th{background:#eef3f8;font-size:9px;text-align:left;padding:2px 6px;text-transform:uppercase;color:#27415e}.abt td{padding:2px 6px;border-bottom:1px solid #e3eaf1;font-size:11px}.abt .as{font-weight:700;width:9%;text-align:center}.abt .as.cat{color:#c00000}.abg2 td{background:#f3f6fa;font-weight:700;font-size:9.5px;color:#27415e;padding:2px 6px}.abk{font-size:9px;color:#666;margin-top:2px}.sec{margin-top:10px;break-inside:auto}.band{background:#0b5394;color:#fff;font-weight:700;padding:4px 8px;font-size:12px;break-after:avoid;border-radius:2px 2px 0 0}.rs{width:100%;border-collapse:collapse}.rs th{background:#dde8f3;color:#27415e;font-size:10px;text-transform:uppercase;text-align:left;padding:3px 8px;border-bottom:1px solid #9bb4cf}.rs td{padding:3.5px 8px;border-bottom:1px solid #e3eaf2;text-align:left}.rs tr{break-inside:avoid}.rs tbody tr:nth-child(even) td{background:#f8fafc}.tn.ind{padding-left:18px}.rv.ab{font-weight:700}.rv.cat{color:#c00000}.fg{color:#c00000;font-weight:700;font-size:13px;text-align:center!important}.un,.rr{color:#333}'
+ +'.cmt{margin-top:4px;padding:5px 8px;border-left:3px solid #0b5394;background:#f1f6fb;font-size:10.5px;font-style:italic;break-inside:avoid}.sgn{margin-top:14px;display:flex;flex-direction:column;align-items:flex-end}.sl{width:200px;border-top:1px solid #333}.sn{font-weight:700;margin-top:2px}.ss{font-size:9.5px;color:#555}.ftx{text-align:center;font-size:10px;color:#555;margin-top:6px;border-top:1px solid #c9d6e4;padding-top:4px}.fe{text-align:center;font-size:9px;color:#888;margin-top:2px}'
+ +'.ln,.la,.pg1 b,.cmt,.ftx{text-align:left}.ln,.la{unicode-bidi:plaintext}.wm{position:fixed;top:42%;left:12%;font-size:90px;font-weight:700;color:rgba(190,0,0,.08);transform:rotate(-25deg);z-index:0}'
+ +'@page{size:A4;margin:12mm 12mm 16mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:9px;color:#666}}';
+ printHTML(`${ok?'':'<div class="wm">UNVALIDATED</div>'}<table class="pgt"><thead><tr><td>${head}</td></tr></thead><tfoot><tr><td>${foot}</td></tr></tfoot><tbody><tr><td>${critBox}${body}${iprBox}${v.rnote?`<div class="cmt" ${bp(v.rnote)}><b>Notes:</b> ${esc(v.rnote)}</div>`:''}</td></tr></tbody></table>`,css,'ltr')}
+// ---------- start
+let _fails=0,_lockUntil=0;
+async function boot(){
+ if(STORE_INFO.bad&&!confirm('ملف البيانات غير صالح. هل تبدأ ببيانات فارغة؟ (النسخ الاحتياطية لسه موجودة في فولدر البيانات)'))return;
+ if(STORE_INFO.recovered)setTimeout(()=>alert('ملف البيانات الأساسي كان تالف، تم الاسترجاع تلقائيا من: '+STORE_INFO.recovered+'\nراجع آخر بيانات دخلتها.'),500);
+ if(STORE_INFO.migrated)save();
+ const st=S.settings;if(st.pin&&!st.pinH){await setPin(st.pin);save()}   // migrate plain PIN to a salted hash
+ if(st.pinH){$('#app').innerHTML='<div style="margin:80px auto;width:260px" class="card"><h3>رمز الدخول</h3><input id="pn" type="password" autocomplete="off" onkeydown="if(event.key==\'Enter\')chk()"><p><button onclick="chk()">دخول</button></p></div>';return}draw()}
+async function chk(){if(Date.now()<_lockUntil)return alert('محاولات كتير غلط. استنى '+Math.ceil((_lockUntil-Date.now())/1000)+' ثانية');
+ const h=await hashPin(val('pn'),S.settings.pinS);if(h===S.settings.pinH){_fails=0;$('#app').innerHTML='<div id="side"></div><div id="main"></div>';draw()}else{_fails++;if(_fails>=5){_lockUntil=Date.now()+30000*Math.min(_fails-4,10)}alert('رمز غلط')}}
+boot();
+</script></body></html>

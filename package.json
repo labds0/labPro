@@ -1,0 +1,16 @@
+{
+  "name": "labpro",
+  "version": "1.0.0",
+  "description": "LabPro - نظام إدارة المعمل",
+  "main": "main.js",
+  "author": "LabPro",
+  "scripts": {"start": "electron .", "dist": "electron-builder --win portable nsis --publish never"},
+  "devDependencies": {"electron": "^35.0.0", "electron-builder": "^25.1.8"},
+  "build": {
+    "appId": "com.labpro.app",
+    "productName": "LabPro",
+    "files": ["main.js", "preload.js", "storage.js", "src/**/*"],
+    "win": {"target": ["portable", "nsis"]},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
+  }
+}
