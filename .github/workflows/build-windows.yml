@@ -1,4 +1,4 @@
-name: بناء نسخة ويندوز
+name: Build Windows
 on: workflow_dispatch
 jobs:
   build:
