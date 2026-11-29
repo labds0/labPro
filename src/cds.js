@@ -120,7 +120,7 @@
     if (hb && rbc && mch && rbc.v > 0) { const c = hb.v * 10 / rbc.v; if (Math.abs(c - mch.v) > 2) A('warn', 'Reported MCH ' + mch.v + ' differs from calculated ' + r1(c) + ' (Hb x10 / RBC).', 'Check entry or repeat.'); }
     if (mcv && (mcv.v < 50 || mcv.v > 130)) A('warn', 'MCV ' + mcv.v + ' fL is outside the usual physiological limits.', 'Verify the result; repeat.');
     if (hb && (hb.v > 22 || hb.v < 2.5)) A('warn', 'Hemoglobin ' + hb.v + ' g/dL is almost incompatible with life or implausibly high. Verify patient and sample.', 'Repeat on a fresh sample.');
-    const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?', 'metamyelocytes?', 'myelocytes?', 'promyelocytes?', 'blasts?', 'atypical lymphocytes?'].map(n => pct(new RegExp('^' + n))).filter(Boolean);
+    const hasNT = pct(/^neutrophils$/); const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?', 'metamyelocytes?', 'myelocytes?', 'promyelocytes?', 'blasts?', 'atypical lymphocytes?'].filter(n => !(hasNT && n == 'bands?')).map(n => pct(new RegExp('^' + n))).filter(Boolean);
     if (pc.length >= 4) { const s = pc.reduce((a, x) => a + x.v, 0); if (Math.abs(s - 100) > 3) A('warn', 'Differential percentages add up to ' + r1(s) + ' instead of 100.', 'Check differential entry.'); }
     if (plt && plt.v < 100 && adult) A('warn', 'Platelets ' + plt.v + ' x10^3/uL. Exclude EDTA platelet clumping or satellitism and giant platelets before reporting.', 'Review the smear or re-run in a citrate tube.');
     if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' x10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');

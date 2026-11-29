@@ -9,10 +9,23 @@ let DIR = null, win = null, store = null;
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } }
 function writeCfg(c) { try { fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(c)); } catch (e) {} }
+function tryDir(d) { try { fs.mkdirSync(path.join(d, 'backups'), { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } }
+function copyDirSafe(src, dst) { try { fs.mkdirSync(dst, { recursive: true }); for (const f of fs.readdirSync(src)) { const s = path.join(src, f), t = path.join(dst, f); const st = fs.statSync(s); if (st.isDirectory()) copyDirSafe(s, t); else if (!fs.existsSync(t)) fs.copyFileSync(s, t); } } catch (e) {} }
 function pickDir() {
   const c = readCfg();
-  const cands = [c.dir, path.join(app.getPath('documents'), 'LabPro-Data'), path.join(app.getPath('userData'), 'data')].filter(Boolean);
-  for (const d of cands) { try { fs.mkdirSync(path.join(d, 'backups'), { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return d; } catch (e) {} }
+  if (c.dir && tryDir(c.dir)) return c.dir;          // an explicit choice always wins
+  const oldDir = path.join(app.getPath('documents'), 'LabPro-Data');
+  // Windows default: D:\LabPro when a D: drive exists and is writable (fallback: Documents, then userData)
+  if (process.platform === 'win32' && !c.dir && !c.noD) {
+    const d = 'D:\\LabPro';
+    if (fs.existsSync('D:\\') && tryDir(d)) {
+      // Existing data is copied (never moved or deleted) from the old Documents folder, only if D: has none yet.
+      try { if (fs.existsSync(oldDir) && !fs.existsSync(path.join(d, 'labpro.db')) && fs.readdirSync(d).filter(f => f !== 'backups').length === 0) copyDirSafe(oldDir, d); } catch (e) {}
+      writeCfg(Object.assign(readCfg(), { dir: d }));
+      return d;
+    }
+  }
+  for (const d of [oldDir, path.join(app.getPath('userData'), 'data')]) if (tryDir(d)) return d;
   throw new Error('no writable data folder');
 }
 function create() {
