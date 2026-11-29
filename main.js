@@ -35,9 +35,12 @@ ipcMain.handle('lp-save', (e, s) => store.save(s));
 ipcMain.on('lp-save-sync', (e, s) => { e.returnValue = store.save(s); });
 ipcMain.handle('lp-info', () => store.info());
 ipcMain.on('lp-refocus', () => { if (!win) return; try { win.blur(); win.focus(); win.webContents.focus(); } catch (e) {} });
+ipcMain.handle('lp-open-url', async (e, u) => { try { if (!/^https:\/\/wa\.me\/\d{8,15}\?text=[A-Za-z0-9%._~!*'()-]{0,4000}$/.test(String(u))) return { ok: false }; await shell.openExternal(String(u)); return { ok: true }; } catch (err) { return { ok: false }; } });
+ipcMain.handle('lp-qv-post', (e, base, key, p, body, method) => { if (typeof p !== 'string' || !/^\/api\/v1\/(report|profile|ping)$/.test(p)) return { ok: false, err: 'bad_path' }; return require('./qvnet').post(String(base), String(key), p, body, method === 'GET' ? 'GET' : 'POST'); });
 ipcMain.handle('lp-open', () => shell.openPath(DIR));
 ipcMain.handle('lp-backup-now', () => { try { store.dailyBackup(true); return { ok: true }; } catch (e) { return { ok: false, err: String(e) }; } });
 ipcMain.handle('lp-read-backup', (e, n) => store.readBackup(n));
+ipcMain.on('lp-quit', () => { try { store.close(); } catch (e) {} app.quit(); });
 ipcMain.handle('lp-safety-copy', () => store.safetyCopy());
 ipcMain.handle('lp-choose-dir', async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });

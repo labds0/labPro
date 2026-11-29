@@ -1,0 +1,143 @@
+// LabPro per-test report notes and staged reference text. DEMO CONTENT: general published references, to be reviewed by the laboratory specialist.
+// NOTES.get(leaf, flag, patient) -> array of note lines for the footnote block under the panel.
+// NOTES.ref(leaf, patient) -> array of extra reference lines (staged ranges) shown in the Reference Range column.
+(function(){
+const FAST8='The patient should be fasting for at least 8 hours before sampling.';
+const thy=['Biological factors that affect thyroid results: circadian rhythm (TSH is highest at night and early morning), high-fiber diet, autoimmune thyroiditis, stress, and non-thyroidal illness.','Drugs that interfere: lithium, amiodarone, glucocorticoids, dopamine, biotin supplements, and others.','Interpret together with the clinical condition. Method-specific reference intervals apply.'];
+const N=[
+ {re:/^tsh$|^free t[34]|^free thyroxine|^total t[34]$|^t3 uptake$/i,key:'thy',any:thy},
+ {re:/^tsh$/i,key:'tshp',any:['TSH decreases in the 1st and 2nd trimester of pregnancy. Use trimester-specific reference intervals in pregnancy.']},
+ {re:/^ferritin$/i,key:'fer0',any:['Method: chemiluminescent immunoassay (CLIA).'],
+   L:['Low ferritin: iron deficiency anemia, heavy menstrual bleeding, poor dietary intake, gastrointestinal blood loss, malabsorption (celiac disease, bariatric surgery).'],
+   H:['High ferritin (acute-phase reactant): inflammation or infection, liver disease, hemochromatosis or iron overload, autoimmune disease, hyperthyroidism, malignancy, repeated transfusions. Check transferrin saturation to separate iron overload from inflammation.']},
+ {re:/^prolactin$/i,key:'prl',any:['Physiological elevation: stress, sleep, exercise, nipple stimulation, meals, pregnancy and breastfeeding; drugs (antipsychotics, metoclopramide, antidepressants, opioids, estrogens).','Sampling: rest 30 minutes after waking, avoid breast manipulation before sampling.'],
+   H:['A raised value with few symptoms may be macroprolactin (biologically inactive). PEG precipitation (macroprolactin screen) is advised before further work-up. Consider pituitary imaging and TSH, renal and liver function if persistent.']},
+ {re:/^macroprolactin$/i,key:'mprl',any:['Macroprolactin is a complex of prolactin and IgG. Recovery below 40 percent after PEG precipitation suggests significant macroprolactinemia.']},
+ {re:/^albumin\/creatinine ratio|^microalbumin \(urine\)|^urine albumin/i,key:'uacr',any:['Albuminuria categories (KDIGO): A1 below 30 mg/g (normal to mildly increased), A2 30 to 300 mg/g (moderately increased, formerly microalbuminuria), A3 above 300 mg/g (severely increased, clinical albuminuria).','Use a first morning spot sample. Confirm with 2 of 3 samples within 3 to 6 months before labeling persistent albuminuria.'],
+   abn:['Transient increases: fever, vigorous exercise, urinary tract infection, menstruation, heart failure, marked hyperglycemia, uncontrolled hypertension. Causes of persistent albuminuria: diabetic kidney disease, hypertension, glomerular disease, obesity. Combine with eGFR for CKD staging.']},
+ {re:/^homa-ir$|^homa2|^homa-b$/i,key:'homa',any:[FAST8,'Classic HOMA-IR = fasting glucose (mg/dL) x fasting insulin (uIU/mL) / 405.','HOMA2 (Oxford model, Levy JC, Matthews DR, Hermans MP. Diabetes Care 1998;21:2191) is a computer model. HOMA2-IR, HOMA2-%S and HOMA2-%B here are APPROXIMATIONS from the classic formulas. For exact values use the Oxford HOMA2 calculator (dtu.ox.ac.uk/homacalculator).','HOMA2-%S: insulin sensitivity, 100% is the normal reference population; a lower value means more insulin resistance. HOMA2-%B: beta-cell function, 100% is the normal reference; a lower value means reduced function.','Cut-offs vary with assay, population and age. Interpret with the clinical picture; HOMA indices are not valid in patients on insulin or with glucose above about 300 mg/dL.']},
+ {re:/^insulin fasting$|^insulin 2h/i,key:'ins',any:[FAST8,'Insulin is affected by obesity, exogenous insulin (insulin antibodies cross-react in some assays), sulfonylureas, and hemolysis.']},
+ {re:/^glucose fasting|^fasting glucose/i,key:'fbs',any:['Fasting means no caloric intake for at least 8 hours. Delay in separating serum lowers glucose by about 5 to 7 percent per hour (use fluoride tube).','ADA: diabetes is diagnosed by a repeat fasting value of 126 mg/dL or more, or by another criterion on a separate day.']},
+ {re:/^hba1c$/i,key:'a1c',any:['Reflects average glycemia over about 2 to 3 months. Unreliable with hemoglobin variants, hemolysis, recent blood loss or transfusion, iron deficiency, and chronic kidney disease.']},
+ {re:/^vitamin d 25/i,key:'vitd',any:['Assay-dependent. Values are influenced by season, sun exposure, skin type, obesity, and supplementation.']},
+ {re:/^vitamin b12$/i,key:'b12',L:['Low B12: pernicious anemia, malabsorption, metformin, PPI, vegan diet. A borderline value should be confirmed with methylmalonic acid or homocysteine.']},
+ {re:/^cortisol am/i,key:'cort',any:['Collect between 7 and 9 AM. Cortisol has a diurnal rhythm and rises with stress, estrogens, and pregnancy. A dynamic test is needed to confirm excess or insufficiency.']},
+ {re:/^psa total$/i,key:'psa',any:['PSA can rise with prostatitis, urinary retention, recent ejaculation, cycling, catheterization or prostate manipulation; 5-alpha reductase inhibitors lower it by about 50 percent.']},
+ {re:/^fsh$|^lh$|^estradiol|^progesterone$/i,key:'gon',any:['Female results depend on the cycle phase. Sample on day 2 to 5 of the cycle for baseline FSH, LH and estradiol unless the clinician requests otherwise.']},
+ {re:/^testosterone total/i,key:'tes',any:['Sample in the morning (7 to 10 AM). Confirm a low value with a repeat fasting morning sample, and measure SHBG when needed.']},
+ {re:/^serum iron$|^tibc$|^transferrin saturation$/i,key:'iron',any:['Serum iron has a diurnal variation and is affected by recent iron intake. A morning fasting sample is preferred.']},
+ {re:/^triglycerides$/i,key:'tg',any:['A 10 to 12 hour fast is recommended for triglycerides and calculated LDL.']},
+ {re:/^potassium \(k\)$/i,key:'k',H:['Exclude hemolysis, delayed separation, and marked leukocytosis or thrombocytosis (pseudohyperkalemia) before acting on a raised value.']},
+ {re:/^creatinine$|^egfr/i,key:'crea',any:['eGFR is calculated by the CKD-EPI 2021 equation. It is not valid in acute kidney injury, pregnancy, extremes of muscle mass or body size. CKD needs persistence of 3 months or more.']},
+ {re:/^platelet/i,key:'plt',L:['A low automated platelet count should be confirmed on a blood smear to exclude EDTA-induced clumping (pseudothrombocytopenia).']},
+ {re:/^hemoglobin$/i,key:'hb',any:['Reference intervals vary with age, sex, pregnancy and altitude.']},
+ {re:/^wbc/i,key:'wbc',abn:['An abnormal count with flags from the analyzer should be correlated with a blood smear and the manual differential.']},
+ {re:/^esr/i,key:'esr',any:['ESR is a nonspecific marker; it rises with anemia, pregnancy and age, and is very low in polycythemia.']},
+ {re:/^crp|^hs-crp/i,key:'crp',any:['CRP is a nonspecific acute-phase marker. Rises within 6 to 8 hours of inflammation. hs-CRP: 1 to 3 mg/L is intermediate and above 3 mg/L high cardiovascular risk when the patient is clinically well.']},
+ {re:/^d-dimer$/i,key:'dd',H:['D-dimer is sensitive but not specific. It rises with age, pregnancy, surgery, cancer, infection. Use age-adjusted cut-offs for exclusion of venous thromboembolism.']},
+ {re:/^inr$|^prothrombin time/i,key:'inr',any:['Warfarin therapeutic INR is usually 2.0 to 3.0 (2.5 to 3.5 for mechanical mitral valves).']},
+ {re:/^troponin/i,key:'trop',H:['A raised troponin indicates myocardial injury. Diagnosis of infarction needs a rise or fall pattern on serial samples and clinical correlation.']},
+ {re:/^afp$|^cea$|^ca 125$|^ca 19-9$|^ca 15-3$/i,key:'tm',any:['Tumor markers are not diagnostic alone. Use for monitoring and with imaging and clinical findings. Smoking raises CEA; benign gynecological disease raises CA 125.']},
+ {re:/^beta-hcg|^pregnancy test serum/i,key:'hcg',any:['Interpret with gestational age and clinical findings. Very high values can give false-negative results (hook effect).']},
+ {re:/^hbsag$|^hcv ab$|^hiv /i,key:'sero',any:['A reactive screening result requires confirmation by a supplementary or molecular test before diagnosis.']},
+ {re:/^protein \(qualitative\)|^urine protein \(qualitative\)/i,key:'uprot',abn:['Dipstick protein detects mainly albumin and depends on urine concentration. Quantify by urine protein/creatinine ratio or albumin/creatinine ratio.']},
+ {re:/^nitrite$|^leukocyte esterase$/i,key:'unit',abn:['Nitrite and leukocyte esterase support urinary infection but do not replace urine culture. Confirm with culture before treatment.']},
+ {re:/^specific gravity|^urine specific gravity/i,key:'usg',any:['Specific gravity reflects urine concentration and varies with hydration and diuretics.']},
+ // ---- CBC
+ {re:/^hemoglobin$/i,key:'hbc',L:['Low hemoglobin: iron deficiency, thalassemia trait, chronic disease, B12 or folate deficiency, blood loss, hemolysis, marrow disorders. Interpret with MCV, RDW and ferritin.'],H:['High hemoglobin or hematocrit: dehydration, smoking, chronic hypoxia, high altitude, polycythemia. Confirm after rehydration.']},
+ {re:/^mcv$|^mch$|^mchc$/i,key:'mcvL',L:['Microcytosis or hypochromia: iron deficiency, thalassemia trait, anemia of chronic disease, sideroblastic anemia.'],H:['Macrocytosis: B12 or folate deficiency, liver disease, alcohol, hypothyroidism, drugs (hydroxyurea, methotrexate), reticulocytosis, myelodysplasia.']},
+ {re:/^rdw/i,key:'rdw',H:['Raised RDW (anisocytosis): iron deficiency, mixed or evolving nutritional deficiency, recent transfusion. A normal RDW with microcytosis favors thalassemia trait.']},
+ {re:/^wbc/i,key:'wbcH',H:['Leukocytosis: infection, inflammation, stress, corticosteroids, smoking, hematological malignancy. Use the differential.'],L:['Leukopenia: viral infection, drugs, autoimmune disease, B12 or folate deficiency, hypersplenism, marrow failure.']},
+ {re:/^neutrophils|^bands/i,key:'neu',H:['Neutrophilia (and bands): bacterial infection, inflammation, tissue injury, stress, corticosteroids, smoking. A left shift suggests acute bacterial infection.'],L:['Neutropenia: viral infection, drugs, autoimmune neutropenia, B12 or folate deficiency, marrow failure. The absolute count determines infection risk.']},
+ {re:/^lymphocytes/i,key:'lym',H:['Lymphocytosis: viral infection (EBV, CMV), pertussis, tuberculosis; persistent in older adults requires exclusion of a lymphoproliferative disorder.'],L:['Lymphopenia: acute illness, corticosteroids, HIV, autoimmune disease, marrow disorders.']},
+ {re:/^monocytes/i,key:'mon',H:['Monocytosis: chronic infection (tuberculosis, brucellosis), recovery from neutropenia, inflammatory disease.']},
+ {re:/^eosinophils/i,key:'eos',H:['Eosinophilia: allergy or asthma, parasitic infestation, drug reaction, skin disease. Persistent marked elevation needs further evaluation.']},
+ {re:/^basophils/i,key:'bas',H:['Basophilia: allergy, hypothyroidism, myeloproliferative neoplasm.']},
+ {re:/^blasts|^metamyelocytes|^myelocytes|^promyelocytes|^atypical lymphocytes|^nrbc/i,key:'imm',abn:['Immature or atypical cells in the peripheral blood require smear review by a hematologist or pathologist.']},
+ {re:/^mpv$/i,key:'mpv',H:['Raised MPV: younger, larger platelets (increased consumption or destruction, ITP).'],L:['Low MPV: reduced platelet production, marrow hypoplasia.']},
+ {re:/^platelet/i,key:'pltH',H:['Thrombocytosis: reactive (iron deficiency, infection, inflammation, post-splenectomy, malignancy) is more frequent than a primary disorder. Persistent elevation needs further assessment.']},
+ // ---- urine
+ {re:/^color$/i,pn:/urine/i,key:'usamp',any:['Midstream clean-catch sample, examined fresh within 2 hours. Dipstick results are semi-quantitative.']},
+ {re:/^protein$/i,pn:/urine/i,key:'uprot',abn:['Dipstick protein detects mainly albumin and depends on urine concentration. Quantify by urine protein/creatinine or albumin/creatinine ratio. Transient proteinuria occurs with fever, exercise, and urinary tract infection.']},
+ {re:/^glucose$/i,pn:/urine/i,key:'uglu',abn:['Glucosuria: diabetes mellitus, renal glucosuria, pregnancy, SGLT2 inhibitors. Correlate with blood glucose.']},
+ {re:/^ketones$/i,pn:/urine/i,key:'uket',abn:['Ketonuria: fasting, low-carbohydrate diet, vomiting, alcohol, diabetic ketoacidosis. Correlate with blood glucose.']},
+ {re:/^blood$/i,pn:/urine/i,key:'ublood',abn:['A positive dipstick for blood may reflect hematuria, hemoglobinuria or myoglobinuria. Confirm by microscopy; menstrual contamination should be excluded.']},
+ {re:/^bilirubin$|^urobilinogen$/i,pn:/urine/i,key:'ubili',abn:['Bilirubinuria indicates conjugated hyperbilirubinemia (hepatobiliary disease). Urobilinogen changes occur with hemolysis or liver disease.']},
+ {re:/^pus cells$|^pus cell type$/i,pn:/urine/i,key:'upus',abn:['Pyuria suggests urinary tract infection or inflammation; confirm by culture. Sterile pyuria: tuberculosis, stones, interstitial nephritis, sexually transmitted infection, recent antibiotics.']},
+ {re:/^rbcs$/i,pn:/urine/i,key:'urbc',abn:['Hematuria: stones, infection, glomerular disease, tumor, trauma, anticoagulants. Dysmorphic RBCs or red cell casts suggest a glomerular origin.']},
+ // ---- stool
+ {re:/^(ova|cysts|trophozoites|oocysts|larvae|other parasites)$/i,pn:/stool/i,key:'ocp',any:['Examine fresh (within 1 hour) for trophozoites. A single sample has limited sensitivity: repeat on 3 samples on alternate days.'],abn:['Species identification guides treatment. Entamoeba histolytica cannot be separated from non-pathogenic E. dispar by microscopy (stool antigen or PCR is specific).']},
+ {re:/^occult blood$/i,pn:/stool/i,key:'fob',abn:['Positive occult blood: GI bleeding (ulcer, polyps, colorectal cancer, hemorrhoids, inflammatory bowel disease, parasitic infection). Aspirin, NSAIDs and red meat interfere. Repeat on 3 samples and correlate clinically.']},
+ {re:/^pus cells$|^rbcs$/i,pn:/stool/i,key:'fpus',abn:['Fecal leukocytes or red cells suggest invasive or inflammatory diarrhea (bacterial, amoebic, inflammatory bowel disease). Correlate with stool culture.']},
+ {re:/^mucus$|^blood \(macroscopic\)$/i,pn:/stool/i,key:'fmuc',abn:['Visible mucus or blood: infection, inflammatory bowel disease, hemorrhoids, fissures, polyps. Correlate with occult blood and culture.']},
+ {re:/^(vegetable fibers|muscle fibers|starch granules|fat globules)$/i,pn:/stool/i,key:'fund',abn:['Undigested food or fat suggests malabsorption or rapid transit. Consider fecal elastase and fecal fat if persistent.']},
+ {re:/^yeast cells$/i,pn:/stool/i,key:'fyst',abn:['Yeast in stool is frequently a commensal. Significance depends on symptoms, antibiotic use and immune status.']},
+ {re:/^charcot-leyden crystals$/i,pn:/stool/i,key:'fcl',abn:['Charcot-Leyden crystals indicate eosinophilic inflammation, often parasitic infection or allergy.']},
+ {re:/^bacterial flora$/i,pn:/stool/i,key:'ffl',abn:['Altered flora is seen after antibiotics, in gastroenteritis and in dysbiosis. Clinical correlation is required.']},
+ // ---- semen
+ {re:/^abstinence period$/i,pn:/semen/i,key:'sem0',any:['Abstinence 2 to 7 days, complete collection, analysis within 1 hour of ejaculation. Reference limits: WHO laboratory manual, 6th edition (2021).']},
+ {re:/^sperm concentration$|^total sperm count$|^progressive motility|^total motility|^normal forms/i,pn:/semen/i,key:'sem1',L:['Abnormal semen parameters should be confirmed on a repeat sample after 2 to 3 months (spermatogenic cycle about 74 days). Consider varicocele, infection, hormonal assessment (FSH, LH, testosterone) and genetic testing in severe oligozoospermia.']},
+ {re:/^semen volume$/i,pn:/semen/i,key:'sem2',L:['Low volume: incomplete collection, ejaculatory duct obstruction, retrograde ejaculation, hypogonadism.']},
+ {re:/^vitality/i,pn:/semen/i,key:'sem3',L:['Reduced vitality with low motility suggests necrozoospermia; confirm with a repeat sample.']},
+ // ---- liver
+ {re:/^alt|^ast/i,pn:/liver/i,key:'trn',H:['Raised transaminases: viral hepatitis, fatty liver disease, alcohol, drugs, autoimmune hepatitis. AST higher than ALT suggests alcohol or advanced fibrosis; muscle injury also raises AST.']},
+ {re:/^alp$/i,pn:/liver/i,key:'alp',H:['Raised ALP: cholestasis or biliary obstruction, bone disease, pregnancy, growth. A concurrent raised GGT supports a hepatic origin.']},
+ {re:/^ggt$/i,key:'ggt',H:['Raised GGT: alcohol, enzyme-inducing drugs, cholestasis, fatty liver disease.']},
+ {re:/^bilirubin (total|direct|indirect)$/i,key:'bil',H:['Raised bilirubin: use the direct fraction to separate unconjugated (hemolysis, Gilbert syndrome) from conjugated (hepatocellular disease, biliary obstruction) causes.']},
+ {re:/^albumin$/i,pn:/liver|kidney|chem/i,key:'albL',L:['Low albumin: chronic liver disease, nephrotic syndrome, malnutrition, protein-losing enteropathy, inflammation.']},
+ // ---- kidney and chemistry
+ {re:/^urea$|^bun$/i,key:'urea',H:['Raised urea: prerenal causes (dehydration, gastrointestinal bleeding, high protein intake), renal impairment, obstruction. Interpret with creatinine.']},
+ {re:/^creatinine$/i,key:'crH',H:['Raised creatinine: reduced GFR, dehydration, large muscle mass, creatine supplements, drugs (trimethoprim, cimetidine). Confirm and stage by eGFR.']},
+ {re:/^uric acid$/i,key:'ua',H:['Hyperuricemia: gout, urate stones, CKD, diuretics, alcohol, metabolic syndrome, high cell turnover. Treatment is indicated only in symptomatic or high-risk patients.']},
+ {re:/^sodium( \(na\))?$/i,key:'na',L:['Hyponatremia: classify by serum osmolality and volume status. Consider diuretics, SIADH, adrenal or thyroid insufficiency, and pseudohyponatremia.'],H:['Hypernatremia: water deficit (dehydration, diabetes insipidus) or sodium excess.']},
+ {re:/^potassium( \(k\))?$/i,key:'kL',L:['Hypokalemia: diuretics, vomiting or diarrhea, hypomagnesemia, hyperaldosteronism. Obtain an ECG if severe.']},
+ {re:/^bicarbonate/i,key:'hco3',L:['Low bicarbonate: metabolic acidosis (diabetic ketoacidosis, renal failure, diarrhea, lactic acidosis).'],H:['Raised bicarbonate: metabolic alkalosis (vomiting, diuretics) or compensation for chronic respiratory acidosis.']},
+ {re:/^calcium total$/i,key:'ca',H:['Hypercalcemia: primary hyperparathyroidism, malignancy, vitamin D excess. Correct for albumin and measure PTH.'],L:['Hypocalcemia: low albumin (correct the value), vitamin D deficiency, hypoparathyroidism, CKD, hypomagnesemia.']},
+ {re:/^amylase$|^lipase$/i,key:'pan',H:['Raised pancreatic enzymes: acute pancreatitis (lipase is more specific), also renal failure, bowel obstruction and salivary disease.']},
+ {re:/^ck total$/i,key:'ck',H:['Raised CK: muscle injury, strenuous exercise, statins, rhabdomyolysis, hypothyroidism.']},
+ {re:/^cholesterol total$|^ldl/i,key:'ldl',H:['Treatment targets depend on the overall cardiovascular risk and are set by the clinician. Exclude secondary causes: hypothyroidism, nephrotic syndrome, cholestasis, drugs.']},
+ {re:/^hdl/i,key:'hdl',L:['Low HDL: obesity, smoking, physical inactivity, insulin resistance, hypertriglyceridemia.']},
+ {re:/^glucose 2h|^glucose random/i,key:'pp',any:['Post-prandial sample timed from the start of the meal. ADA: random glucose of 200 mg/dL or more with symptoms is diagnostic of diabetes.']},
+ // ---- coagulation
+ {re:/^pt$|^prothrombin time$|^inr$|^pt concentration$/i,pn:/coag/i,key:'coag0',any:['Citrate tube filled to the mark, analyzed within 4 hours. Avoid sampling from a heparinized line.'],H:['Prolonged PT or raised INR: warfarin, vitamin K deficiency, liver disease, DIC, factor VII deficiency.']},
+ {re:/^aptt$/i,key:'aptt',H:['Prolonged aPTT: heparin, hemophilia (factor VIII or IX), von Willebrand disease, lupus anticoagulant, factor deficiency. A mixing study separates deficiency from inhibitor.']},
+ {re:/^fibrinogen$/i,key:'fib',L:['Low fibrinogen: DIC, liver disease, consumption, hereditary hypofibrinogenemia.'],H:['Raised fibrinogen: acute-phase response, pregnancy, inflammation.']},
+ // ---- serology
+ {re:/^hbsag$/i,key:'hbs',abn:['Reactive HBsAg indicates hepatitis B infection (acute or chronic). Confirm and assess with anti-HBc IgM, HBeAg, HBV DNA and liver tests.']},
+ {re:/^hcv ab$/i,key:'hcv',abn:['Anti-HCV indicates past or current infection. Confirm with HCV RNA PCR. Antibodies may be absent in the early window period.']},
+ {re:/^hiv 1\/2/i,key:'hiv',abn:['A reactive screening test requires confirmation by the laboratory algorithm. The window period of fourth-generation assays is about 2 to 6 weeks.']},
+ {re:/^vdrl$/i,key:'vdrl',abn:['A reactive non-treponemal test requires confirmation by a treponemal test (TPHA or FTA-ABS). False positives occur in pregnancy, autoimmune disease and acute infections.']},
+ {re:/^salmonella typhi|^paratyphi/i,key:'widal',any:['The Widal test has limited specificity. Interpret with the clinical picture, vaccination history and local endemic titres. A rising titre on paired samples 1 to 2 weeks apart is more informative. Blood culture is the confirmatory test.']},
+ {re:/igm$/i,pn:/torch/i,key:'torch',abn:['IgM positivity may persist or cross-react. Confirm with IgG avidity or a repeat sample and interpret with gestational age and clinical findings.']},
+ // ---- CSF
+ {re:/^cell count$|^protein$|^glucose$|^neutrophils$|^lymphocytes$/i,pn:/csf/i,key:'csf',abn:['CSF patterns: neutrophilic pleocytosis with high protein and low glucose suggests bacterial meningitis; lymphocytic pleocytosis with normal glucose suggests viral meningitis; low glucose with lymphocytosis suggests tuberculous or fungal infection. Compare with paired serum glucose.']},
+ {re:/^appearance$|^color$/i,pn:/csf/i,key:'csfa',abn:['Turbid CSF suggests infection. Xanthochromia suggests subarachnoid hemorrhage or marked hyperbilirubinemia.']},
+ // ---- hormones and others
+ {re:/^progesterone$/i,key:'prog',any:['Mid-luteal progesterone (about day 21 of a 28-day cycle) confirms ovulation.']},
+ {re:/^testosterone total/i,key:'tesf',H:['In women a raised testosterone suggests polycystic ovary syndrome, hyperandrogenism or an androgen-secreting tumor when markedly raised. Correlate with SHBG, DHEA-S and 17-OH progesterone.']},
+ {re:/culture/i,key:'cul',any:['Interpret culture results with the clinical picture. Samples collected after antibiotic treatment may give false-negative results. Susceptibility is reported according to the laboratory-adopted breakpoints (CLSI or EUCAST).']},
+ {re:/urine culture/i,key:'ucul',any:['Significant bacteriuria is generally 10^5 CFU/mL or more in a clean-catch midstream sample. Lower counts may be significant in symptomatic patients or catheter samples.']}
+];
+const R=[
+ {re:/^tsh$/i,L:['Pregnancy (ATA): 1st trimester 0.1 - 2.5 | 2nd 0.2 - 3.0 | 3rd 0.3 - 3.0 uIU/mL']},
+ {re:/^prolactin$/i,L:['Pregnancy, ng/mL: 1st trimester 36 - 213 | 2nd 110 - 330 | 3rd 137 - 372']},
+ {re:/^glucose fasting|^fasting glucose/i,L:['Normal below 100 | Prediabetes 100 - 125 | Diabetes 126 or above (mg/dL)']},
+ {re:/^glucose 2h|^glucose random/i,L:['Diabetes: 200 or above with symptoms (mg/dL)']},
+ {re:/^hba1c$/i,L:['Normal below 5.7 | Prediabetes 5.7 - 6.4 | Diabetes 6.5 or above (%)']},
+ {re:/^homa-ir$/i,L:['Below 1.0 optimal | 1.0 - 1.9 early insulin resistance | Above 2.9 significant insulin resistance']},
+ {re:/^homa2-ir$/i,L:['Up to about 1.7 within expected range | Above 1.7 insulin resistance (approximate)']},
+ {re:/^homa2-%s$/i,L:['100% = normal reference | Below 50% marked insulin resistance (approximate)']},
+ {re:/^homa2-%b$/i,L:['100% = normal reference (approximate)']},
+ {re:/^albumin\/creatinine ratio|^urine albumin/i,L:['Normal below 30 | Microalbuminuria 30 - 300 | Clinical albuminuria above 300 (mg/g)','CKD albuminuria category: A1 below 30 | A2 30 - 300 | A3 above 300']},
+ {re:/^vitamin d 25/i,L:['Deficiency below 20 | Insufficiency 20 - 29 | Sufficiency 30 - 100 (ng/mL)']},
+ {re:/^egfr/i,L:['G1 90 or above | G2 60 - 89 | G3a 45 - 59 | G3b 30 - 44 | G4 15 - 29 | G5 below 15 (mL/min/1.73m2)']},
+ {re:/^cholesterol total$/i,L:['Desirable below 200 | Borderline 200 - 239 | High 240 or above (mg/dL)']},
+ {re:/^ldl/i,L:['Optimal below 100 | Near optimal 100 - 129 | Borderline 130 - 159 | High 160 - 189 | Very high 190 or above (mg/dL)']},
+ {re:/^hdl/i,L:['Low below 40 | High 60 or above (protective) (mg/dL)']},
+ {re:/^triglycerides$/i,L:['Normal below 150 | Borderline 150 - 199 | High 200 - 499 | Very high 500 or above (mg/dL)']}
+];
+const nm=l=>String(l&&l.name||'');
+function get(l,f,p,pn){const n=nm(l),o=[];N.forEach(e=>{if(!e.re.test(n)||(e.pn&&!e.pn.test(pn||'')))return;if(e.any)o.push(...e.any);if(e.L&&f=='L')o.push(...e.L);if(e.H&&(f=='H'||f=='HH'))o.push(...e.H);if(e.abn&&f)o.push(...e.abn)});return o}
+function ref(l,p){const n=nm(l),o=[];R.forEach(e=>{if(e.re.test(n))o.push(...e.L)});return o}
+window.NOTES={get,ref};
+})();

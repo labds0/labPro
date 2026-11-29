@@ -126,17 +126,6 @@
     if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' x10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');
     const nr = g1(/^nrbc$/i);
     if (nr && nr.v >= 1 && wbc) A('warn', 'NRBC ' + nr.v + ' per 100 WBC. Automated WBC counts include NRBC. Corrected WBC = WBC x 100 / (100 + NRBC) = ' + r2(wbc.v * 100 / (100 + nr.v)) + ' x10^3/uL.', 'Report the corrected WBC per lab policy.');
-    L.forEach(l => {   // delta checks
-      const n = N(l.res); if (n == null) return;
-      DELTA.forEach(d => {
-        if (!d[0].test(l.name)) return;
-        const h = hist(l.name); if (!h || h.v == null) return;
-        if (d[3] && h.days != null && h.days > d[3]) return;
-        const ch = Math.abs(n - h.v), rel = h.v ? ch / Math.abs(h.v) : 0;
-        if (ch >= d[1] && (d[2] == null || rel >= d[2] || ch >= d[1] * 3)) A('warn', 'Delta check: ' + l.name + ' changed from ' + h.v + ' (' + h.date + ') to ' + n + '. Large change since the previous result.', 'Verify patient/sample identity, then repeat if there is no clinical explanation.');
-      });
-    });
-
     // ---------- 3. pattern suggestions (technician-only by default)
     const I = (id, title, text, suggest, repeat) => out.interp.push({ id, title, text, suggest, repeat });
     const fl = k => (k ? flag(k.l, p) : '');

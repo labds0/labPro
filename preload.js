@@ -6,9 +6,12 @@ contextBridge.exposeInMainWorld('LP', {
   save: s => ipcRenderer.invoke('lp-save', s),
   saveSync: s => ipcRenderer.sendSync('lp-save-sync', s),
   info: () => ipcRenderer.invoke('lp-info'),
+  openUrl: u => ipcRenderer.invoke('lp-open-url', u),
+  qvPost: (b, k, p, body, m) => ipcRenderer.invoke('lp-qv-post', b, k, p, body, m),
   openDir: () => ipcRenderer.invoke('lp-open'),
   chooseDir: () => ipcRenderer.invoke('lp-choose-dir'),
   backupNow: () => ipcRenderer.invoke('lp-backup-now'),
   readBackup: n => ipcRenderer.invoke('lp-read-backup', n),
-  safetyCopy: () => ipcRenderer.invoke('lp-safety-copy')
+  safetyCopy: () => ipcRenderer.invoke('lp-safety-copy'),
+  quit: () => ipcRenderer.send('lp-quit')
 });

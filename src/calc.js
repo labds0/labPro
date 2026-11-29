@@ -12,6 +12,7 @@
     una: [/^urine sodium \((spot|conc\.)\)$/i], uk: [/^urine potassium \((spot|conc\.)\)$/i], uurea: [/^urine urea \((spot|conc\.)\)$/i, /mg\/dl/i], uua: [/^urine uric acid \(conc\.\)$/i], uph: [/^urine phosphorus \(conc\.\)$/i], vol: [/^urine volume 24h$/i]
   };
   U.psaf=[/^psa free$/i];U.psat=[/^psa total$/i];U.cd4=[/^cd4 count$/i];U.cd8=[/^cd8 count$/i];U.ret=[/^reticulocyte count$/i];U.hct=[/^hct$|^hematocrit/i];
+  U.wbc=[/^wbc( count)?$/i];U.neu=[/^neutrophils( \(segmented\))?$/i];U.lym=[/^lymphocytes$/i];U.mon=[/^monocytes$/i];U.eos=[/^eosinophils$/i];U.bas=[/^basophils$/i];U.band=[/^bands$/i];
   U.sconc=[/^sperm concentration$/i];U.svol=[/^semen volume$/i,/ml/i];U.spr=[/^progressive motility \(pr\)$/i];U.snp=[/^non-progressive motility \(np\)$/i];
   const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.4667 : null;
   const R = (re, inp, dp, f, note) => ({ re, inp, dp, f, note });
@@ -27,6 +28,15 @@
     R(/^tibc$/i, ['fe', 'uibc'], 0, g => g.fe + g.uibc, 'TIBC = serum iron + UIBC. ug/dL'),
     R(/^uibc$/i, ['fe', 'tibc'], 0, g => g.tibc - g.fe, 'UIBC = TIBC - serum iron. ug/dL'),
     R(/^homa-ir$/i, ['gluF', 'ins'], 2, g => g.gluF * g.ins / 405, 'HOMA-IR = fasting glucose (mg/dL) x fasting insulin (uIU/mL) / 405'),
+    R(/^neutrophils absolute$/i, ['wbc', 'neu'], 2, g => g.wbc * g.neu / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^lymphocytes absolute$/i, ['wbc', 'lym'], 2, g => g.wbc * g.lym / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^monocytes absolute$/i, ['wbc', 'mon'], 2, g => g.wbc * g.mon / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^eosinophils absolute$/i, ['wbc', 'eos'], 2, g => g.wbc * g.eos / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^basophils absolute$/i, ['wbc', 'bas'], 2, g => g.wbc * g.bas / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^bands absolute$/i, ['wbc', 'band'], 2, g => g.wbc * g.band / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^homa2-ir$/i, ['gluF', 'ins'], 2, g => 0.5 * g.gluF * g.ins / 405, 'HOMA2-IR (APPROXIMATE) = 0.5 x classic HOMA-IR. Not the Oxford HOMA2 computer model. Use the Oxford HOMA2 calculator for exact values'),
+    R(/^homa2-%s$/i, ['gluF', 'ins'], 0, g => g.gluF * g.ins > 0 ? 100 / (0.5 * g.gluF * g.ins / 405) : null, 'HOMA2-%S (APPROXIMATE) = 100 / HOMA2-IR (approximate). Not the Oxford HOMA2 computer model'),
+    R(/^homa2-%b$/i, ['gluF', 'ins'], 0, g => g.gluF > 63 ? 360 * g.ins / (g.gluF - 63) : null, 'HOMA2-%B (APPROXIMATE) = classic HOMA-B formula 360 x insulin / (glucose - 63). Not the Oxford HOMA2 computer model. Invalid if glucose <= 63'),
     R(/^homa-b$/i, ['gluF', 'ins'], 0, g => g.gluF > 63 ? 360 * g.ins / (g.gluF - 63) : null, 'HOMA-B % = 360 x fasting insulin (uIU/mL) / (fasting glucose mg/dL - 63). Invalid if glucose <= 63'),
     R(/^quicki$/i, ['gluF', 'ins'], 3, g => 1 / (Math.log10(g.ins) + Math.log10(g.gluF)), 'QUICKI = 1 / (log10 insulin uIU/mL + log10 glucose mg/dL)'),
     R(/^estimated average glucose/i, ['a1c'], 0, g => 28.7 * g.a1c - 46.7, 'eAG (mg/dL) = 28.7 x HbA1c% - 46.7 (ADAG)'),

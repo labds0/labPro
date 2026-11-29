@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 let SQL = null; try { SQL = require('node:sqlite'); } catch (e) { SQL = null; }
-const COLL = ['tests', 'patients', 'visits', 'doctors', 'expenses', 'stock'];
+const COLL = ['tests', 'patients', 'visits', 'doctors', 'expenses', 'stock', 'audit'];
 const dayStr = d => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const okObj = o => o && Array.isArray(o.visits) && Array.isArray(o.tests);
 
