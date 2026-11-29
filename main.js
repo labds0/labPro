@@ -73,7 +73,7 @@ ipcMain.handle('lp-choose-dir', async () => {
 ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   let w = null, tmp = null;
   try {
-    const name = String((job && job.name) || 'Report.pdf').replace(/[^A-Za-z0-9._-]/g, '_');
+    const name = String((job && job.name) || 'Report.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
     const r = process.env.LABPRO_PDF_TEST ? { filePath: process.env.LABPRO_PDF_TEST } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
     tmp = path.join(app.getPath('temp'), 'labpro-' + Date.now() + '.html');
