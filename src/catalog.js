@@ -19,30 +19,29 @@ GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^
 };
 window.CATALOG_RAW=`
 #هيماتولوجي (Hematology)|EDTA
-CBC>>Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;x10^3/uL;4-11
-CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;x10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;x10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;x10^3/uL;4-11|Neutrophils;%;40-75|Neutrophils (Segmented);%;40-75|Bands;%;0-5|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Metamyelocytes;%;0-0|Myelocytes;%;0-0|Promyelocytes;%;0-0|Blasts;%;0-0|Atypical Lymphocytes;%;0-0|NRBC;/100 WBC;0-0|Neutrophils Absolute;x10^3/uL;1.8-7.7|Bands Absolute;x10^3/uL;0-0.7|Lymphocytes Absolute;x10^3/uL;1-4.8|Monocytes Absolute;x10^3/uL;0.2-1|Eosinophils Absolute;x10^3/uL;0-0.5|Basophils Absolute;x10^3/uL;0-0.2
-Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Immature Granulocytes;%;0-0.6|Neutrophils Absolute;x10^3/uL;1.8-7.7|Lymphocytes Absolute;x10^3/uL;1-4.8|Monocytes Absolute;x10^3/uL;0.2-1|Eosinophils Absolute;x10^3/uL;0-0.5|Basophils Absolute;x10^3/uL;0-0.2|Blasts;%;o:Absent/Present
+CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;10^3/uL;4-11|Neutrophils;%;40-75|Neutrophils Absolute;10^3/uL;1.8-7.7|Neutrophils (Segmented);%;40-75|Bands;%;0-5|Bands Absolute;10^3/uL;0-0.7|Lymphocytes;%;20-45|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes;%;2-10|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils;%;1-6|Eosinophils Absolute;10^3/uL;0-0.5|Basophils;%;0-1|Basophils Absolute;10^3/uL;0-0.2|Metamyelocytes;%;0-0|Myelocytes;%;0-0|Promyelocytes;%;0-0|Blasts;%;0-0|Atypical Lymphocytes;%;0-0|NRBC;/100 WBC;0-0
+Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Immature Granulocytes;%;0-0.6|Neutrophils Absolute;10^3/uL;1.8-7.7|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils Absolute;10^3/uL;0-0.5|Basophils Absolute;10^3/uL;0-0.2|Blasts;%;o:Absent/Present
 Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.;h=Polycythemia: correlate clinically.
-RBC Count;x10^6/uL;4.5-5.9/4.1-5.1
+RBC Count;10^6/uL;4.5-5.9/4.1-5.1
 Hematocrit (HCT);%;40-52/36-46
 MCV;fL;80-100;l=Microcytosis.;h=Macrocytosis: consider B12/folate deficiency.
 MCH;pg;27-33
 MCHC;g/dL;32-36
 RDW-CV;%;11.5-14.5
 RDW-SD;fL;39-46
-WBC Count;x10^3/uL;4-11;h=Leukocytosis.;l=Leukopenia.
-Platelet Count;x10^3/uL;150-450;l=Thrombocytopenia: confirm on smear.;h=Thrombocytosis.
+WBC Count;10^3/uL;4-11;h=Leukocytosis.;l=Leukopenia.
+Platelet Count;10^3/uL;150-450;l=Thrombocytopenia: confirm on smear.;h=Thrombocytosis.
 MPV;fL;7.5-11.5
 PDW;fL;9-17
-Neutrophils Absolute;x10^3/uL;1.8-7.7
-Lymphocytes Absolute;x10^3/uL;1-4.8
-Monocytes Absolute;x10^3/uL;0.2-1
-Eosinophils Absolute;x10^3/uL;0-0.5
-Basophils Absolute;x10^3/uL;0-0.2
+Neutrophils Absolute;10^3/uL;1.8-7.7
+Lymphocytes Absolute;10^3/uL;1-4.8
+Monocytes Absolute;10^3/uL;0.2-1
+Eosinophils Absolute;10^3/uL;0-0.5
+Basophils Absolute;10^3/uL;0-0.2
 Absolute Neutrophil Count (ANC);/uL;1500-8000;l=Neutropenia: risk of infection.
 Reticulocyte Count;%;0.5-2.5
-Reticulocyte Absolute;x10^9/L;25-100
-Corrected Reticulocyte Count;%;0.5-2
+Reticulocyte Absolute;10^9/L;25-100
+Corrected Reticulocyte Count>>Reticulocyte Count;%;0.5-2.5|Hematocrit (HCT);%;40-52/36-46|Corrected Reticulocyte Count;%;0.5-2
 ESR (1st hour);mm/hr;0-15/0-20;h=Non-specific marker of inflammation.
 ESR (Westergren);mm/hr;0-15/0-20
 Blood Film Examination (CP);;t:Normocytic normochromic RBCs, normal WBC and platelet morphology
@@ -68,15 +67,15 @@ Direct Coombs Test;;o:Negative/Positive
 Indirect Coombs Test;;o:Negative/Positive
 Cold Agglutinins;;o:Negative/Positive
 Eosinophil Count (Direct);/uL;50-400
-Total Leucocytic Count (Manual);x10^3/uL;4-11
+Total Leucocytic Count (Manual);10^3/uL;4-11
 Sickling Test;;o:Negative/Positive
 Hemoglobin A1c Glycated;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% consistent with diabetes.
 #التجلط (Coagulation)|Citrate
-Prothrombin Time (PT);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.
-INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
-PT Concentration;%;70-120
-aPTT;sec;25-35;h=Prolonged aPTT: heparin, factor deficiency or inhibitor.
-Thrombin Time (TT);sec;14-19
+Prothrombin Time (PT)>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120|PT Ratio;;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
+INR>>PT (Patient);sec;11-13.5|PT Control (Normal);sec;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
+PT Concentration>>PT (Patient);sec;11-13.5|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120
+aPTT>>aPTT (Patient);sec;25-35;h=Prolonged aPTT: heparin, factor deficiency or inhibitor.|aPTT Control (Normal);sec;t:Report|aPTT Ratio;;0.8-1.2
+Thrombin Time (TT)>>TT (Patient);sec;14-19|TT Control (Normal);sec;t:Report|TT Ratio;;t:Report
 Fibrinogen;mg/dL;200-400
 D-Dimer;ng/mL FEU;0-500;h=Raised D-dimer is non-specific. Normal value helps exclude VTE.
 Bleeding Time;min;2-7
@@ -100,7 +99,7 @@ Factor V Leiden Mutation;;o:Not detected/Heterozygous/Homozygous
 Prothrombin G20210A Mutation;;o:Not detected/Heterozygous/Homozygous
 Mixing Study PT/aPTT;;t:Corrects / Does not correct
 Heparin Anti-Xa;IU/mL;0.3-0.7
-Coagulation Profile>>PT;sec;11-13.5|INR;;0.8-1.2|aPTT;sec;25-35|Fibrinogen;mg/dL;200-400
+Coagulation Profile>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120|PT Ratio;;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.|aPTT (Patient);sec;25-35|aPTT Control (Normal);sec;t:Report|aPTT Ratio;;0.8-1.2|Fibrinogen;mg/dL;200-400
 #الكيمياء الحيوية العامة (Chemistry)|Serum
 Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.
 Glucose Random (RBS);mg/dL;70-140;h=>=200 with symptoms suggests diabetes.
@@ -109,24 +108,24 @@ OGTT 75g>>Fasting;mg/dL;70-100|1 hour;mg/dL;<180|2 hour;mg/dL;<140
 GCT 50g (1 hour);mg/dL;<140
 GTT 100g Pregnancy>>Fasting;mg/dL;<95|1 hour;mg/dL;<180|2 hour;mg/dL;<155|3 hour;mg/dL;<140
 HbA1c;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% diabetes.
-Estimated Average Glucose (eAG);mg/dL;70-126
+Estimated Average Glucose (eAG)>>HbA1c;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% diabetes.|Estimated Average Glucose (eAG);mg/dL;70-126
 Fructosamine;umol/L;205-285
 Urea;mg/dL;15-45
 BUN;mg/dL;7-21
 Creatinine;mg/dL;0.7-1.3/0.6-1.1;h=Raised creatinine: correlate with eGFR.
-eGFR (CKD-EPI);mL/min/1.73m2;>90;l=Reduced eGFR: stage CKD per KDIGO if persistent >3 months.
+eGFR (CKD-EPI)>>Creatinine;mg/dL;0.7-1.3/0.6-1.1;h=Raised creatinine: correlate with eGFR.|eGFR (CKD-EPI);mL/min/1.73m2;>90;l=Reduced eGFR: suggests chronic kidney disease if persistent for more than 3 months.
 Uric Acid;mg/dL;3.5-7.2/2.6-6;h=Hyperuricemia: risk of gout.
 Cystatin C;mg/L;0.5-1.0
 Total Protein;g/dL;6.4-8.3
 Albumin;g/dL;3.5-5.2;l=Hypoalbuminemia.
-Globulin;g/dL;2-3.5
-A/G Ratio;;1.1-2.2
+Globulin>>Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2;l=Hypoalbuminemia.|Globulin;g/dL;2-3.5
+A/G Ratio>>Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2;l=Hypoalbuminemia.|A/G Ratio;;1.1-2.2
 Bilirubin Total;mg/dL;0.1-1.2;h=Hyperbilirubinemia: check direct fraction.
 Bilirubin Direct;mg/dL;0-0.3
-Bilirubin Indirect;mg/dL;0.1-0.9
+Bilirubin Indirect>>Bilirubin Total;mg/dL;0.1-1.2;h=Hyperbilirubinemia: check direct fraction.|Bilirubin Direct;mg/dL;0-0.3|Bilirubin Indirect;mg/dL;0.1-0.9
 ALT (SGPT);U/L;0-41/0-33
 AST (SGOT);U/L;0-40/0-32
-AST/ALT Ratio;;0.7-1.4
+AST/ALT Ratio>>AST (SGOT);U/L;0-40/0-32|ALT (SGPT);U/L;0-41/0-33|AST/ALT Ratio;;0.7-1.4
 ALP;U/L;40-129/35-104
 GGT;U/L;8-61/5-36
 LDH;U/L;135-225
@@ -149,11 +148,11 @@ Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.
 Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis.
 HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.
 LDL Cholesterol (Direct);mg/dL;<130
-LDL Cholesterol (Calculated);mg/dL;<130
+LDL Cholesterol (Calculated)>>Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis.|LDL Cholesterol (Calculated);mg/dL;<130
 VLDL Cholesterol;mg/dL;<30
-Cholesterol/HDL Ratio;;<5
-LDL/HDL Ratio;;<3.5
-Non-HDL Cholesterol;mg/dL;<160
+Cholesterol/HDL Ratio>>Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|Cholesterol/HDL Ratio;;<5
+LDL/HDL Ratio>>LDL Cholesterol (Direct);mg/dL;<130|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|LDL/HDL Ratio;;<3.5
+Non-HDL Cholesterol>>Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|Non-HDL Cholesterol;mg/dL;<160
 Apolipoprotein A1;mg/dL;105-205
 Apolipoprotein B;mg/dL;55-140
 Lipoprotein (a);mg/dL;<30
@@ -170,7 +169,7 @@ Phosphorus;mg/dL;2.5-4.5
 Magnesium;mg/dL;1.7-2.2
 Zinc;ug/dL;70-120
 Copper;ug/dL;70-140/80-155
-Anion Gap;mmol/L;8-16
+Anion Gap>>Sodium (Na);mmol/L;135-145|Chloride (Cl);mmol/L;98-107|Bicarbonate (HCO3);mmol/L;22-29|Anion Gap;mmol/L;8-16
 Serum Osmolality;mOsm/kg;275-295
 Lithium;mmol/L;0.6-1.2
 Selenium;ug/L;70-150
@@ -218,7 +217,7 @@ HOMA-IR>>Glucose Fasting (FBS);mg/dL;70-100|Insulin Fasting;uIU/mL;2.6-24.9|HOMA
 Anti-GAD Antibodies;U/mL;<5
 Islet Cell Antibodies;;o:Negative/Positive
 Microalbumin (Urine);mg/L;<20
-Albumin/Creatinine Ratio (Urine);mg/g;<30
+Albumin/Creatinine Ratio (Urine)>>Microalbumin (Urine);mg/L;<20|Urine Creatinine (Spot);mg/dL;t:Report|Albumin/Creatinine Ratio (Urine);mg/g;<30
 Ketones (Blood) Beta-Hydroxybutyrate;mmol/L;<0.6
 Glucagon;pg/mL;50-150
 #الغدة الدرقية (Thyroid)|Serum
@@ -234,7 +233,7 @@ Anti-Thyroglobulin;IU/mL;0-115
 TSH Receptor Antibodies (TRAb);IU/L;<1.75
 Thyroglobulin;ng/mL;1.4-78
 Calcitonin;pg/mL;<10
-Thyroid Profile>>TSH;uIU/mL;0.27-4.2|Free T3;pg/mL;2-4.4|Free T4;ng/dL;0.93-1.7
+Thyroid Profile>>TSH;uIU/mL;0.27-4.2|Total T3;ng/dL;80-200|Total T4;ug/dL;5.1-14.1|Free T3;pg/mL;2-4.4|Free T4;ng/dL;0.93-1.7
 #هرمونات (Hormones)|Serum
 Cortisol AM;ug/dL;6.2-19.4
 Cortisol PM;ug/dL;2.3-11.9
@@ -277,7 +276,7 @@ Infertility Profile Male>>FSH;mIU/mL;1.5-12.4|LH;mIU/mL;1.7-8.6|Testosterone;ng/
 #دلالات الأورام (Tumor Markers)|Serum
 PSA Total;ng/mL;0-4;h=Raised PSA: correlate with age, prostatitis and DRE.
 PSA Free;ng/mL;0-1
-Free/Total PSA Ratio;%;>25
+Free/Total PSA Ratio>>PSA Free;ng/mL;0-1|PSA Total;ng/mL;0-4;h=Raised PSA: correlate with age, prostatitis and DRE.|Free/Total PSA Ratio;%;>25
 CEA;ng/mL;0-5;h=Raised CEA: smokers may have mild elevation.
 AFP;ng/mL;0-8
 CA 125;U/mL;0-35
@@ -301,7 +300,7 @@ Immunofixation Electrophoresis;;t:No monoclonal band detected
 Free Light Chains Kappa;mg/L;3.3-19.4
 Free Light Chains Lambda;mg/L;5.7-26.3
 Kappa/Lambda Ratio;;0.26-1.65
-Immunoglobulins>>IgG;mg/dL;700-1600|IgA;mg/dL;70-400|IgM;mg/dL;40-230
+Immunoglobulins>>IgG;mg/dL;700-1600|IgA;mg/dL;70-400|IgM;mg/dL;40-230|IgE Total;IU/mL;0-100
 IgG;mg/dL;700-1600
 IgA;mg/dL;70-400
 IgM;mg/dL;40-230
@@ -405,7 +404,7 @@ Rubella IgG;IU/mL;>10
 Toxoplasma IgM;;o:Negative/Positive
 Toxoplasma IgG;IU/mL;<1
 Toxoplasma IgG Avidity;%;t:High avidity excludes recent infection
-TORCH Screen>>Toxoplasma IgM;;o:Negative/Positive|Rubella IgM;;o:Negative/Positive|CMV IgM;;o:Negative/Positive|HSV IgM;;o:Negative/Positive
+TORCH Screen>>Toxoplasma IgG;;o:Negative/Positive|Toxoplasma IgM;;o:Negative/Positive|Rubella IgG;;o:Negative/Positive|Rubella IgM;;o:Negative/Positive|CMV IgG;;o:Negative/Positive|CMV IgM;;o:Negative/Positive|HSV IgG;;o:Negative/Positive|HSV IgM;;o:Negative/Positive
 Measles IgG;;o:Negative/Positive
 Mumps IgG;;o:Negative/Positive
 Parvovirus B19 IgM;;o:Negative/Positive
@@ -420,7 +419,7 @@ COVID-19 IgG (Spike);AU/mL;<50
 COVID-19 IgM;;o:Negative/Positive
 Influenza A/B Rapid Antigen;;o:Negative/Influenza A/Influenza B
 RSV Rapid Antigen;;o:Negative/Positive
-Widal Test>>Salmonella typhi O;;o:Negative/1:20/1:40/1:80/1:160/1:320|Salmonella typhi H;;o:Negative/1:20/1:40/1:80/1:160/1:320|Paratyphi AH;;o:Negative/1:20/1:40/1:80/1:160|Paratyphi BH;;o:Negative/1:20/1:40/1:80/1:160;c=Interpret with clinical picture; titers >=1:160 are significant.
+Widal Test>>Salmonella typhi O;;o:Negative/1:20/1:40/1:80/1:160/1:320|Salmonella typhi H;;o:Negative/1:20/1:40/1:80/1:160/1:320|Paratyphi AO;;o:Negative/1:20/1:40/1:80/1:160|Paratyphi AH;;o:Negative/1:20/1:40/1:80/1:160|Paratyphi BO;;o:Negative/1:20/1:40/1:80/1:160|Paratyphi BH;;o:Negative/1:20/1:40/1:80/1:160;c=Interpret with clinical picture; titers >=1:160 are significant.
 Typhoid IgM Rapid;;o:Negative/Positive
 Brucella Agglutination (Standard Tube);;o:Negative/1:40/1:80/1:160/1:320/1:640;c=Titer >=1:160 is significant.
 Brucella IgM;;o:Negative/Positive
@@ -478,7 +477,7 @@ Urine Specific Gravity;;1.005-1.030
 Urine pH;;4.5-8
 Urine Occult Blood;;o:Negative/Positive
 Urine Protein 24h;mg/24h;<150
-Urine Protein/Creatinine Ratio;mg/g;<200
+Urine Protein/Creatinine Ratio>>Urine Protein (Spot);mg/dL;t:Report|Urine Creatinine (Spot);mg/dL;t:Report|Urine Protein/Creatinine Ratio;mg/g;<200
 Urine Creatinine 24h;g/24h;0.8-2.0
 Creatinine Clearance;mL/min;85-125
 Urine Urea 24h;g/24h;12-20
@@ -693,7 +692,7 @@ Neopterin;nmol/L;<10
 IGFBP-3;ug/mL;2.5-5.5
 Zonulin;ng/mL;<50
 Ethylene Glycol;mg/dL;<10
-Osmolal Gap;mOsm/kg;<10
+Osmolal Gap>>Serum Osmolality;mOsm/kg;275-295|Sodium (Na);mmol/L;135-145|Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.|Urea;mg/dL;15-45|Osmolal Gap;mOsm/kg;<10
 Cord Blood Bilirubin;mg/dL;<2
 Neonatal Bilirubin Total;mg/dL;<12
 Neonatal Bilirubin Direct;mg/dL;<0.6
@@ -718,19 +717,19 @@ Urine Chloride;mmol/L;t:Report
 Urine Creatinine (Spot);mg/dL;t:Report
 Urine Sodium (Spot);mmol/L;t:Report
 Urine Potassium (Spot);mmol/L;t:Report
-Urine Calcium/Creatinine Ratio;mg/mg;<0.2
+Urine Calcium/Creatinine Ratio>>Urine Calcium (Spot);mg/dL;t:Report|Urine Creatinine (Spot);mg/dL;t:Report|Urine Calcium/Creatinine Ratio;mg/mg;<0.2
 Urine Catecholamines (24h);ug/24h;t:Report
 #الحسابات التلقائية (Calculated Parameters - demo)|Serum
-HOMA-B;%;t:Report
-QUICKI;;t:Report
-FIB-4 Index;;<1.3
-APRI;;<0.5
-Free Androgen Index;%;t:Report
-Calcium Corrected (for Albumin);mg/dL;8.6-10.2
-TG/HDL Ratio;;<2
-BUN/Creatinine Ratio;;10-20
-Osmolality (Calculated);mOsm/kg;275-295
-FeUrea;%;t:Report
+HOMA-B>>Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.|Insulin Fasting;uIU/mL;2.6-24.9|HOMA-B;%;t:Report
+QUICKI>>Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.|Insulin Fasting;uIU/mL;2.6-24.9|QUICKI;;t:Report
+FIB-4 Index>>AST (SGOT);U/L;0-40/0-32|ALT (SGPT);U/L;0-41/0-33|Platelet Count;10^3/uL;150-450;l=Thrombocytopenia: confirm on smear.;h=Thrombocytosis.|FIB-4 Index;;<1.3
+APRI>>AST (SGOT);U/L;0-40/0-32|Platelet Count;10^3/uL;150-450;l=Thrombocytopenia: confirm on smear.;h=Thrombocytosis.|APRI;;<0.5
+Free Androgen Index>>Testosterone Total;ng/dL;249-836/8-60|SHBG;nmol/L;18-54/32-128|Free Androgen Index;%;t:Report
+Calcium Corrected (for Albumin)>>Calcium Total;mg/dL;8.6-10.2|Albumin;g/dL;3.5-5.2;l=Hypoalbuminemia.|Calcium Corrected (for Albumin);mg/dL;8.6-10.2
+TG/HDL Ratio>>Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|TG/HDL Ratio;;<2
+BUN/Creatinine Ratio>>Creatinine;mg/dL;0.7-1.3/0.6-1.1;h=Raised creatinine: correlate with eGFR.|Urea;mg/dL;15-45|BUN/Creatinine Ratio;;10-20
+Osmolality (Calculated)>>Sodium (Na);mmol/L;135-145|Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.|Urea;mg/dL;15-45|Osmolality (Calculated);mOsm/kg;275-295
+FeUrea>>Urine Urea (Spot);mg/dL;t:Report|Creatinine;mg/dL;0.7-1.3/0.6-1.1;h=Raised creatinine: correlate with eGFR.|Urea;mg/dL;15-45|Urine Creatinine (Spot);mg/dL;t:Report|FeUrea;%;t:Report
 Urine Albumin (Spot);mg/L;t:Report
 Urine Protein (Spot);mg/dL;t:Report
 Urine Calcium (Spot);mg/dL;t:Report
@@ -769,6 +768,6 @@ Hepatitis B Profile>>HBsAg;;o:Negative/Positive|Anti-HBs;mIU/mL;>10|HBeAg;;o:Neg
 PCOS Profile>>LH;mIU/mL;t:Report|FSH;mIU/mL;t:Report|Prolactin;ng/mL;4-23|Testosterone Total;ng/dL;15-70|DHEA-S;ug/dL;t:Report|AMH;ng/mL;t:Report
 Bone Profile>>Calcium;mg/dL;8.6-10.2|Phosphorus;mg/dL;2.5-4.5|Alkaline Phosphatase (ALP);U/L;40-129|Vitamin D 25-OH;ng/mL;30-100|PTH (Intact);pg/mL;15-65
 Arthritis Profile>>Rheumatoid Factor (RF);IU/mL;<14|Anti-CCP;U/mL;<17|ASO Titre;IU/mL;<200|CRP;mg/L;<5|Uric Acid;mg/dL;3.5-7.2|ESR (1st hour);mm/hr;0-20
-Pre-Operative Profile>>Hemoglobin;g/dL;13-17/12-15.5|Platelets;x10^3/uL;150-450|PT;sec;11-14|INR;;0.8-1.2|aPTT;sec;25-35|Creatinine;mg/dL;0.7-1.3|Random Blood Glucose;mg/dL;<140|HBsAg;;o:Negative/Positive|HCV Antibody;;o:Negative/Positive|HIV Ag/Ab (4th Generation);;o:Non-reactive/Reactive
+Pre-Operative Profile>>Hemoglobin;g/dL;13-17/12-15.5|Platelets;10^3/uL;150-450|PT;sec;11-14|INR;;0.8-1.2|aPTT;sec;25-35|Creatinine;mg/dL;0.7-1.3|Random Blood Glucose;mg/dL;<140|HBsAg;;o:Negative/Positive|HCV Antibody;;o:Negative/Positive|HIV Ag/Ab (4th Generation);;o:Non-reactive/Reactive
 Antenatal Profile>>Hemoglobin;g/dL;11-14|Blood Group ABO;;t:Report|Rh Factor;;o:Positive/Negative|Random Blood Glucose;mg/dL;<140|HBsAg;;o:Negative/Positive|HCV Antibody;;o:Negative/Positive|Rubella IgG;IU/mL;>10|Urine Complete Analysis;;t:Report
 `;

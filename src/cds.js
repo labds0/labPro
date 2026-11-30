@@ -109,7 +109,7 @@
     const pct = re => get(re, /%/);
     const absOf = (re) => { const a = get(re, /10\^3|10\^9/i); if (a) return a.v; const q = pct(re); return q && wbc ? wbc.v * q.v / 100 : null; };
     const neutA = absOf(/^neutrophils?/i), lymA = absOf(/^lymphocytes?/i), monoA = absOf(/^monocytes?/i), eosA = absOf(/^eosinophils?/i);
-    if (adult && neutA != null && neutA < 0.5 && !out.crit.some(c => c.id == 'ANC')) out.crit.push({ id: 'ANC', leaf: null, dir: 'L', txt: 'Absolute neutrophil count ' + r2(neutA) + ' x10^3/uL (computed, critical below 0.5)' });
+    if (adult && neutA != null && neutA < 0.5 && !out.crit.some(c => c.id == 'ANC')) out.crit.push({ id: 'ANC', leaf: null, dir: 'L', txt: 'Absolute neutrophil count ' + r2(neutA) + ' 10^3/uL (computed, critical below 0.5)' });
 
     // ---------- 2. consistency, plausibility, delta
     const A = (lvl, txt, rep) => out.alerts.push({ lvl, txt, rep: rep || '' });
@@ -122,10 +122,10 @@
     if (hb && (hb.v > 22 || hb.v < 2.5)) A('warn', 'Hemoglobin ' + hb.v + ' g/dL is almost incompatible with life or implausibly high. Verify patient and sample.', 'Repeat on a fresh sample.');
     const hasNT = pct(/^neutrophils$/); const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?', 'metamyelocytes?', 'myelocytes?', 'promyelocytes?', 'blasts?', 'atypical lymphocytes?'].filter(n => !(hasNT && n == 'bands?')).map(n => pct(new RegExp('^' + n))).filter(Boolean);
     if (pc.length >= 4) { const s = pc.reduce((a, x) => a + x.v, 0); if (Math.abs(s - 100) > 3) A('warn', 'Differential percentages add up to ' + r1(s) + ' instead of 100.', 'Check differential entry.'); }
-    if (plt && plt.v < 100 && adult) A('warn', 'Platelets ' + plt.v + ' x10^3/uL. Exclude EDTA platelet clumping or satellitism and giant platelets before reporting.', 'Review the smear or re-run in a citrate tube.');
-    if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' x10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');
+    if (plt && plt.v < 100 && adult) A('warn', 'Platelets ' + plt.v + ' 10^3/uL. Exclude EDTA platelet clumping or satellitism and giant platelets before reporting.', 'Review the smear or re-run in a citrate tube.');
+    if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' 10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');
     const nr = g1(/^nrbc$/i);
-    if (nr && nr.v >= 1 && wbc) A('warn', 'NRBC ' + nr.v + ' per 100 WBC. Automated WBC counts include NRBC. Corrected WBC = WBC x 100 / (100 + NRBC) = ' + r2(wbc.v * 100 / (100 + nr.v)) + ' x10^3/uL.', 'Report the corrected WBC per lab policy.');
+    if (nr && nr.v >= 1 && wbc) A('warn', 'NRBC ' + nr.v + ' per 100 WBC. Automated WBC counts include NRBC. Corrected WBC = WBC x 100 / (100 + NRBC) = ' + r2(wbc.v * 100 / (100 + nr.v)) + ' 10^3/uL.', 'Report the corrected WBC per lab policy.');
     // ---------- 3. pattern suggestions (technician-only by default)
     const I = (id, title, text, suggest, repeat) => out.interp.push({ id, title, text, suggest, repeat });
     const fl = k => (k ? flag(k.l, p) : '');
@@ -150,13 +150,13 @@
     else if (cy == 2) I('cbc-bicyto', 'Bicytopenia pattern', 'Two cell lines are reduced.', ['Peripheral blood smear', 'Reticulocyte count', 'Vitamin B12 and folate'], 'Repeat recommended to confirm.');
     if (wbc && fl(wbc) == 'H') {
       const parts = [];
-      if (adult && neutA != null && neutA > 7.5) parts.push('neutrophilia (absolute ' + r1(neutA) + ' x10^3/uL), usually from bacterial infection, inflammation, stress, or steroids' + (wbc.v >= 15 ? '. At this level a left shift or toxic changes are possible: review the smear for bands, toxic granulation and Dohle bodies' : ''));
-      if (adult && lymA != null && lymA > 4) parts.push('lymphocytosis (absolute ' + r1(lymA) + ' x10^3/uL): viral infection, pertussis, or a lymphoproliferative disorder if persistent. Look for atypical lymphocytes on the smear');
-      if (monoA != null && monoA > 1) parts.push('monocytosis (absolute ' + r1(monoA) + ' x10^3/uL)');
-      if (eosA != null && eosA > 0.5) parts.push('eosinophilia (absolute ' + r1(eosA) + ' x10^3/uL): allergy, parasitic infection, or drugs');
+      if (adult && neutA != null && neutA > 7.5) parts.push('neutrophilia (absolute ' + r1(neutA) + ' 10^3/uL), usually from bacterial infection, inflammation, stress, or steroids' + (wbc.v >= 15 ? '. At this level a left shift or toxic changes are possible: review the smear for bands, toxic granulation and Dohle bodies' : ''));
+      if (adult && lymA != null && lymA > 4) parts.push('lymphocytosis (absolute ' + r1(lymA) + ' 10^3/uL): viral infection, pertussis, or a lymphoproliferative disorder if persistent. Look for atypical lymphocytes on the smear');
+      if (monoA != null && monoA > 1) parts.push('monocytosis (absolute ' + r1(monoA) + ' 10^3/uL)');
+      if (eosA != null && eosA > 0.5) parts.push('eosinophilia (absolute ' + r1(eosA) + ' 10^3/uL): allergy, parasitic infection, or drugs');
       I('cbc-leuko', 'Leukocytosis' + (parts.length ? '' : ' (no differential entered)'), (parts.length ? parts.join('. ') + '.' : 'Enter the differential to classify.'), ['Peripheral blood smear', 'CRP', (eosA != null && eosA > 0.5) ? 'Stool examination for parasites' : 'Clinical correlation'], wbc.v > 30 ? 'Repeat recommended.' : 'Repeat not required unless unexplained or persistent.');
     }
-    if (wbc && fl(wbc) == 'L') I('cbc-leuko-low', 'Leukopenia' + (neutA != null && neutA < 1.5 ? ' with neutropenia (absolute ' + r2(neutA) + ' x10^3/uL)' : ''), 'Causes include viral infection, drugs, autoimmune disease, marrow disorders, and nutritional deficiency. Constitutional (benign ethnic) neutropenia is common in some populations.', ['Peripheral blood smear', 'Repeat CBC with differential in 1 to 2 weeks if mild', 'Vitamin B12 and folate'], neutA != null && neutA < 1 ? 'Repeat recommended soon.' : 'Repeat recommended to confirm.');
+    if (wbc && fl(wbc) == 'L') I('cbc-leuko-low', 'Leukopenia' + (neutA != null && neutA < 1.5 ? ' with neutropenia (absolute ' + r2(neutA) + ' 10^3/uL)' : ''), 'Causes include viral infection, drugs, autoimmune disease, marrow disorders, and nutritional deficiency. Constitutional (benign ethnic) neutropenia is common in some populations.', ['Peripheral blood smear', 'Repeat CBC with differential in 1 to 2 weeks if mild', 'Vitamin B12 and folate'], neutA != null && neutA < 1 ? 'Repeat recommended soon.' : 'Repeat recommended to confirm.');
     if (plt && fl(plt) == 'L') I('cbc-thrombo', 'Thrombocytopenia', 'Exclude pseudothrombocytopenia (EDTA clumping) first. True causes include immune thrombocytopenia, infections (including viral), liver disease and splenomegaly, drugs, and marrow disorders.', ['Smear review for clumps or giant platelets', 'Repeat in a citrate tube', 'Liver tests, hepatitis serology', 'Medication history'], plt.v < 50 ? 'Repeat urgently and notify the physician.' : 'Repeat recommended to confirm.');
     if (plt && fl(plt) == 'H') I('cbc-thrombocytosis', 'Thrombocytosis', 'Most often reactive (iron deficiency, infection or inflammation, after surgery or splenectomy). Persistent unexplained thrombocytosis needs hematology review.', ['Ferritin and iron studies', 'CRP', 'Repeat CBC in a few weeks'], 'Repeat recommended.');
     if (rdw && fl(rdw) == 'H' && mcv && !mi && !ma && !anemia) I('cbc-rdw', 'Raised RDW with normal MCV and Hb', 'Can be an early sign of iron, B12 or folate deficiency or of a mixed picture.', ['Ferritin', 'Vitamin B12 and folate', 'Peripheral blood smear'], 'No repeat needed.');

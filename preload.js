@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('LP', {
   savePDF: (html, job) => ipcRenderer.invoke('lp-save-pdf', html, job),
+  printers: () => ipcRenderer.invoke('lp-printers'),
+  pickDir: () => ipcRenderer.invoke('lp-pick-dir'),
+  printTo: (html, p, k) => ipcRenderer.invoke('lp-print-to', html, p, k),
   refocus: () => ipcRenderer.send('lp-refocus'),
   load: () => ipcRenderer.sendSync('lp-load'),
   save: s => ipcRenderer.invoke('lp-save', s),

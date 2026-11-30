@@ -129,12 +129,12 @@ function build(v,p,i,ctx){
  if(has(/creatinine|urea|^bun|egfr|cystatin|uric acid/i)&&!/urine|clearance/i.test(i.name)){
   const S=[],cr=M(/^creatinine$/i,/mg\/dl/i),eg=M(/^egfr/i),ur=M(/^urea$/i),bun=M(/^bun$/i),ua=M(/^uric acid/i,/mg\/dl/i),acr=G(/albumin\/creatinine ratio/i);
   const egfr=eg?eg.v:null;
-  if(egfr!=null&&egfr<90){const st=egfr>=60?'G2':egfr>=45?'G3a':egfr>=30?'G3b':egfr>=15?'G4':'G5';
-   S.push('The reduced eGFR corresponds to KDIGO category '+st+'. CKD requires reduced GFR or markers of kidney damage for more than 3 months, so a single result cannot establish chronicity.'+(egfr<60?' Confirm on a repeat sample and assess albuminuria (urine albumin/creatinine ratio) and urinalysis.':' Category G2 alone does not indicate CKD without other markers of kidney damage.'));}
+  if(egfr!=null&&egfr<90){const st=egfr>=60?'mildly decreased':egfr>=45?'mildly to moderately decreased':egfr>=30?'moderately to severely decreased':egfr>=15?'severely decreased':'kidney failure';
+   S.push('The eGFR is in the '+st+' range (KDIGO). CKD requires reduced GFR or markers of kidney damage for more than 3 months, so a single result cannot establish chronicity.'+(egfr<60?' Confirm on a repeat sample and assess albuminuria (urine albumin/creatinine ratio) and urinalysis.':' A mildly decreased eGFR alone does not indicate CKD without other markers of kidney damage.'));}
   if(F(cr)=='H'&&(egfr==null||egfr>=90))S.push('The raised creatinine depends on muscle mass and should be put into context by eGFR. Pre-renal causes (dehydration, hypotension, heart failure) and nephrotoxic or interfering drugs should be excluded.');
   if(F(cr)=='H'){const b=bun?bun.v:ur?ur.v/2.14:null;if(b!=null&&cr.v>0){const ratio=b/cr.v;if(ratio>20)S.push('The urea/creatinine relationship suggests a pre-renal component (volume depletion, heart failure, gastrointestinal bleeding, high protein catabolism).');else if(ratio<10)S.push('A low urea relative to creatinine can reflect low protein intake, liver disease or intrinsic renal disease.')}}
   if(F(ua)=='H')S.push('Hyperuricemia is a risk factor for gout and urate stones, and is associated with renal impairment, diuretics, alcohol and metabolic syndrome. Treatment is reserved for symptomatic or high-risk patients.');
-  if(acr&&acr.v>=30)S.push('Albuminuria is present ('+(acr.v>300?'severely':'moderately')+' increased category by KDIGO).');
+  if(acr&&acr.v>=30)S.push('Albuminuria is present ('+(acr.v>300?'severely':'moderately')+' increased range by KDIGO).');
   add('Clinical Chemistry (Renal)',S);
  }
  if(has(/^(sodium|potassium|chloride|bicarbonate|calcium|phosph|magnesium)/i)){

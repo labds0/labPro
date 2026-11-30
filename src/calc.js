@@ -15,8 +15,14 @@
   U.wbc=[/^wbc( count)?$/i];U.neu=[/^neutrophils$/i];U.lym=[/^lymphocytes$/i];U.mon=[/^monocytes$/i];U.eos=[/^eosinophils$/i];U.bas=[/^basophils$/i];U.band=[/^bands$/i];
   U.sconc=[/^sperm concentration$/i];U.svol=[/^semen volume$/i,/ml/i];U.spr=[/^progressive motility \(pr\)$/i];U.snp=[/^non-progressive motility \(np\)$/i];
   const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.4667 : null;
+  U.ptp=[/^pt \(patient\)$/i];U.ptc=[/^pt control/i];U.isi=[/^isi$/i];U.ap=[/^aptt \(patient\)$/i];U.apc=[/^aptt control/i];U.ttp=[/^tt \(patient\)$/i];U.ttc=[/^tt control/i];
   const R = (re, inp, dp, f, note) => ({ re, inp, dp, f, note });
   const FORMS = [
+    R(/^pt ratio$/i, ['ptp', 'ptc'], 2, g => g.ptp / g.ptc, 'PT ratio = patient PT / control PT'),
+    R(/^inr$/i, ['ptp', 'ptc', 'isi'], 2, g => Math.pow(g.ptp / g.ptc, g.isi), 'INR = (patient PT / control PT) ^ ISI. ISI belongs to the thromboplastin lot'),
+    R(/^pt concentration$/i, ['ptp', 'ptc'], 0, g => g.ptc / g.ptp * 100, 'PT concentration % (approximate) = control PT / patient PT x 100. Use the reagent calibration curve if the lab prefers it'),
+    R(/^aptt ratio$/i, ['ap', 'apc'], 2, g => g.ap / g.apc, 'aPTT ratio = patient aPTT / control aPTT'),
+    R(/^tt ratio$/i, ['ttp', 'ttc'], 2, g => g.ttp / g.ttc, 'TT ratio = patient TT / control TT'),
     R(/^egfr/i, ['cr'], 0, (g, c) => { if (c.age == null || c.age < 18) return null; const k = c.sex == 'F' ? 0.7 : 0.9, a = c.sex == 'F' ? -0.241 : -0.302, q = g.cr / k; return 142 * Math.pow(Math.min(q, 1), a) * Math.pow(Math.max(q, 1), -1.2) * Math.pow(0.9938, c.age) * (c.sex == 'F' ? 1.012 : 1); }, 'eGFR CKD-EPI 2021 (creatinine, race-free): 142 x min(Scr/k,1)^a x max(Scr/k,1)^-1.200 x 0.9938^age x 1.012 if female. Adults only. mL/min/1.73 m2'),
     R(/^ldl( \(calculated\)| cholesterol \(calculated\))$/i, ['tc', 'hdl', 'tg'], 0, (g, c) => { if (g.tg < 400) return g.tc - g.hdl - g.tg / 5; if (g.tg <= 800) { const nh = g.tc - g.hdl; return g.tc / 0.948 - g.hdl / 0.971 - (g.tg / 8.56 + g.tg * nh / 2140 - g.tg * g.tg / 16100) - 9.44; } return null; }, 'LDL = TC - HDL - TG/5 (Friedewald, valid only when TG < 400 mg/dL). For TG 400 to 800 the Sampson (NIH) equation is used instead. Above 800: not calculated, use direct LDL. mg/dL'),
     R(/^vldl/i, ['tg'], 0, g => g.tg < 400 ? g.tg / 5 : null, 'VLDL = TG / 5 (valid only when TG < 400 mg/dL). mg/dL'),
@@ -28,12 +34,12 @@
     R(/^tibc$/i, ['fe', 'uibc'], 0, g => g.fe + g.uibc, 'TIBC = serum iron + UIBC. ug/dL'),
     R(/^uibc$/i, ['fe', 'tibc'], 0, g => g.tibc - g.fe, 'UIBC = TIBC - serum iron. ug/dL'),
     R(/^homa-ir$/i, ['gluF', 'ins'], 2, g => g.gluF * g.ins / 405, 'HOMA-IR = fasting glucose (mg/dL) x fasting insulin (uIU/mL) / 405'),
-    R(/^neutrophils absolute$/i, ['wbc', 'neu'], 2, g => g.wbc * g.neu / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
-    R(/^lymphocytes absolute$/i, ['wbc', 'lym'], 2, g => g.wbc * g.lym / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
-    R(/^monocytes absolute$/i, ['wbc', 'mon'], 2, g => g.wbc * g.mon / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
-    R(/^eosinophils absolute$/i, ['wbc', 'eos'], 2, g => g.wbc * g.eos / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
-    R(/^basophils absolute$/i, ['wbc', 'bas'], 2, g => g.wbc * g.bas / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
-    R(/^bands absolute$/i, ['wbc', 'band'], 2, g => g.wbc * g.band / 100, 'Absolute count = WBC x percentage / 100. x10^3/uL'),
+    R(/^neutrophils absolute$/i, ['wbc', 'neu'], 2, g => g.wbc * g.neu / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
+    R(/^lymphocytes absolute$/i, ['wbc', 'lym'], 2, g => g.wbc * g.lym / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
+    R(/^monocytes absolute$/i, ['wbc', 'mon'], 2, g => g.wbc * g.mon / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
+    R(/^eosinophils absolute$/i, ['wbc', 'eos'], 2, g => g.wbc * g.eos / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
+    R(/^basophils absolute$/i, ['wbc', 'bas'], 2, g => g.wbc * g.bas / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
+    R(/^bands absolute$/i, ['wbc', 'band'], 2, g => g.wbc * g.band / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
     R(/^homa2-ir$/i, ['gluF', 'ins'], 2, g => 0.5 * g.gluF * g.ins / 405, 'HOMA2-IR (APPROXIMATE) = 0.5 x classic HOMA-IR. Not the Oxford HOMA2 computer model. Use the Oxford HOMA2 calculator for exact values'),
     R(/^homa2-%s$/i, ['gluF', 'ins'], 0, g => g.gluF * g.ins > 0 ? 100 / (0.5 * g.gluF * g.ins / 405) : null, 'HOMA2-%S (APPROXIMATE) = 100 / HOMA2-IR (approximate). Not the Oxford HOMA2 computer model'),
     R(/^homa2-%b$/i, ['gluF', 'ins'], 0, g => g.gluF > 63 ? 360 * g.ins / (g.gluF - 63) : null, 'HOMA2-%B (APPROXIMATE) = classic HOMA-B formula 360 x insulin / (glucose - 63). Not the Oxford HOMA2 computer model. Invalid if glucose <= 63'),
@@ -49,8 +55,8 @@
     R(/^globulin$/i, ['tp', 'alb'], 1, g => g.tp - g.alb, 'Globulin = total protein - albumin. g/dL'),
     R(/^a\/g ratio$/i, ['tp', 'alb'], 2, g => g.tp - g.alb > 0 ? g.alb / (g.tp - g.alb) : null, 'A/G ratio = albumin / (total protein - albumin)'),
     R(/^bilirubin indirect$/i, ['bt', 'bd'], 2, g => g.bt - g.bd, 'Indirect bilirubin = total - direct. mg/dL'),
-    R(/^fib-4/i, ['ast', 'alt', 'plt'], 2, (g, c) => c.age >= 18 && g.alt > 0 ? c.age * g.ast / (g.plt * Math.sqrt(g.alt)) : null, 'FIB-4 = age x AST / (platelets x10^9/L x sqrt(ALT)). Adults. Below 1.3 low risk, above 2.67 high risk of advanced fibrosis (ages 35-65)'),
-    R(/^apri$/i, ['ast', 'plt'], 2, (g, c) => c.astUln ? (g.ast / c.astUln) / g.plt * 100 : null, 'APRI = (AST / AST upper limit of normal) / platelets (x10^9/L) x 100'),
+    R(/^fib-4/i, ['ast', 'alt', 'plt'], 2, (g, c) => c.age >= 18 && g.alt > 0 ? c.age * g.ast / (g.plt * Math.sqrt(g.alt)) : null, 'FIB-4 = age x AST / (platelets 10^9/L x sqrt(ALT)). Adults. Below 1.3 low risk, above 2.67 high risk of advanced fibrosis (ages 35-65)'),
+    R(/^apri$/i, ['ast', 'plt'], 2, (g, c) => c.astUln ? (g.ast / c.astUln) / g.plt * 100 : null, 'APRI = (AST / AST upper limit of normal) / platelets (10^9/L) x 100'),
     R(/^free androgen index/i, ['tt', 'shbg'], 1, g => (g.tt * 0.0347) / g.shbg * 100, 'FAI = total testosterone (nmol/L, = ng/dL x 0.0347) / SHBG (nmol/L) x 100'),
     R(/^albumin\/creatinine ratio \(urine\)$/i, ['ualb', 'ucr'], 1, g => g.ualb * 100 / g.ucr, 'ACR (mg/g) = urine albumin (mg/L) x 100 / urine creatinine (mg/dL)'),
     R(/^urine protein\/creatinine ratio$/i, ['uprot', 'ucr'], 0, g => g.uprot / g.ucr * 1000, 'PCR (mg/g) = urine protein (mg/dL) / urine creatinine (mg/dL) x 1000'),
@@ -99,5 +105,5 @@
       });
     }
   }
-  window.CALC = { run, spec, FORMS, NUM };
+  window.CALC = { run, spec, FORMS, NUM, U };
 })();

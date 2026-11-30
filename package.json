@@ -9,7 +9,8 @@
   "build": {
     "appId": "com.labpro.app",
     "productName": "LabPro",
-    "files": ["main.js", "preload.js", "storage.js", "qvnet.js", "src/**/*"],
+    "files": ["icon.png", "main.js", "preload.js", "storage.js", "qvnet.js", "src/**/*"],
+    "icon": "icon.png",
     "win": {"target": ["portable", "nsis"]},
     "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
   }

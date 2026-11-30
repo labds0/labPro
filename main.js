@@ -31,10 +31,11 @@ function pickDir() {
 function create() {
   DIR = pickDir(); store = createStore(DIR);
   win = new BrowserWindow({
-    width: 1280, height: 800, title: 'LabPro', autoHideMenuBar: true, show: false,
+    width: 1280, height: 800, title: 'LabPro', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
   });
   Menu.setApplicationMenu(null);
+  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.control && i.shift && i.key.toLowerCase() === 'i') win.webContents.toggleDevTools(); });
   win.once('ready-to-show', () => win.show());
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -48,7 +49,7 @@ ipcMain.handle('lp-save', (e, s) => store.save(s));
 ipcMain.on('lp-save-sync', (e, s) => { e.returnValue = store.save(s); });
 ipcMain.handle('lp-info', () => store.info());
 ipcMain.on('lp-refocus', () => { if (!win) return; try { win.blur(); win.focus(); win.webContents.focus(); } catch (e) {} });
-ipcMain.handle('lp-open-url', async (e, u) => { try { if (!/^https:\/\/wa\.me\/\d{8,15}\?text=[A-Za-z0-9%._~!*'()-]{0,4000}$/.test(String(u))) return { ok: false }; await shell.openExternal(String(u)); return { ok: true }; } catch (err) { return { ok: false }; } });
+ipcMain.handle('lp-open-url', async (e, u) => { try { if (!/^(https:\/\/wa\.me\/\d{8,15}\?text=[A-Za-z0-9%._~!*'()-]{0,4000}|mailto:[A-Za-z0-9._%+@-]{3,200}\?subject=[A-Za-z0-9%._~!*'()-]{0,600}&body=[A-Za-z0-9%._~!*'()-]{0,6000}|sms:\+\d{8,15}\?body=[A-Za-z0-9%._~!*'()-]{0,2000})$/.test(String(u))) return { ok: false }; await shell.openExternal(String(u)); return { ok: true }; } catch (err) { return { ok: false }; } });
 ipcMain.handle('lp-qv-post', (e, base, key, p, body, method) => { if (typeof p !== 'string' || !/^\/api\/v1\/(report|profile|ping)$/.test(p)) return { ok: false, err: 'bad_path' }; return require('./qvnet').post(String(base), String(key), p, body, method === 'GET' ? 'GET' : 'POST'); });
 ipcMain.handle('lp-open', () => shell.openPath(DIR));
 ipcMain.handle('lp-backup-now', () => { try { store.dailyBackup(true); return { ok: true }; } catch (e) { return { ok: false, err: String(e) }; } });
@@ -70,11 +71,30 @@ ipcMain.handle('lp-choose-dir', async () => {
     return { ok: true, dir: nd };
   } catch (e) { return { ok: false, err: String(e) }; }
 });
+ipcMain.handle('lp-printers', async () => { try { return (await win.webContents.getPrintersAsync()).map(p => ({ name: p.name, def: !!p.isDefault })); } catch (e) { return []; } });
+ipcMain.handle('lp-pick-dir', async () => { const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] }); return (r.canceled || !r.filePaths[0]) ? { ok: false } : { ok: true, dir: r.filePaths[0] }; });
+ipcMain.handle('lp-print-to', async (e, html, printer, purp) => {
+  let w = null, tmp = null;
+  try {
+    tmp = path.join(app.getPath('temp'), 'labpro-p-' + Date.now() + '.html'); fs.writeFileSync(tmp, String(html));
+    w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+    await w.loadFile(tmp); await new Promise(r2 => setTimeout(r2, 400));
+    const po = Object.assign({ silent: true, deviceName: String(printer), printBackground: true }, (purp === 'rep' || purp === 'card' || purp === 'env') ? { pageSize: 'A4' } : {});
+    return await new Promise(res => w.webContents.print(po, (ok, why) => res(ok ? { ok: true } : { ok: false, err: String(why || '') })));
+  } catch (err) { return { ok: false, err: String(err) }; }
+  finally { setTimeout(() => { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} }, 3000); }
+});
 ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   let w = null, tmp = null;
   try {
     const name = String((job && job.name) || 'Report.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
-    const r = process.env.LABPRO_PDF_TEST ? { filePath: process.env.LABPRO_PDF_TEST } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    let r;
+    if (job && job.dir && !process.env.LABPRO_PDF_TEST) {
+      fs.mkdirSync(job.dir, { recursive: true });
+      let fp = path.join(job.dir, name), n = 1; const base = fp.replace(/\.pdf$/i, '');
+      while (fs.existsSync(fp)) { n++; fp = base + ' ' + n + '.pdf'; }
+      r = { filePath: fp };
+    } else r = process.env.LABPRO_PDF_TEST ? { filePath: process.env.LABPRO_PDF_TEST } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
     tmp = path.join(app.getPath('temp'), 'labpro-' + Date.now() + '.html');
     fs.writeFileSync(tmp, String(html));
@@ -87,7 +107,16 @@ ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   } catch (err) { return { ok: false, err: String(err) }; }
   finally { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} try { win && win.webContents.focus(); } catch (e) {} }
 });
-app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(false)); create(); });
+app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(p === 'serial'));
+  session.defaultSession.setPermissionCheckHandler((wc, p) => p === 'serial');
+  session.defaultSession.setDevicePermissionHandler(d => d.deviceType === 'serial');
+  session.defaultSession.on('select-serial-port', (e, ports, wc, cb) => {
+    e.preventDefault();
+    if (!ports.length) return cb('');
+    if (ports.length === 1) return cb(ports[0].portId);
+    const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ports.map(p => (p.displayName || p.portName || p.portId) + ' (' + (p.portName || '') + ')').concat(['Cancel']), cancelId: ports.length, message: 'Select serial port' });
+    cb(r < ports.length ? ports[r].portId : '');
+  }); create(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('before-quit', () => { try { store && store.close(); } catch (e) {} });
 app.on('window-all-closed', () => app.quit());
