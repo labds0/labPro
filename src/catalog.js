@@ -24,20 +24,8 @@ Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eos
 Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.;h=Polycythemia: correlate clinically.
 RBC Count;10^6/uL;4.5-5.9/4.1-5.1
 Hematocrit (HCT);%;40-52/36-46
-MCV;fL;80-100;l=Microcytosis.;h=Macrocytosis: consider B12/folate deficiency.
-MCH;pg;27-33
-MCHC;g/dL;32-36
-RDW-CV;%;11.5-14.5
-RDW-SD;fL;39-46
 WBC Count;10^3/uL;4-11;h=Leukocytosis.;l=Leukopenia.
 Platelet Count;10^3/uL;150-450;l=Thrombocytopenia: confirm on smear.;h=Thrombocytosis.
-MPV;fL;7.5-11.5
-PDW;fL;9-17
-Neutrophils Absolute;10^3/uL;1.8-7.7
-Lymphocytes Absolute;10^3/uL;1-4.8
-Monocytes Absolute;10^3/uL;0.2-1
-Eosinophils Absolute;10^3/uL;0-0.5
-Basophils Absolute;10^3/uL;0-0.2
 Absolute Neutrophil Count (ANC);/uL;1500-8000;l=Neutropenia: risk of infection.
 Reticulocyte Count;%;0.5-2.5
 Reticulocyte Absolute;10^9/L;25-100
@@ -70,10 +58,8 @@ Eosinophil Count (Direct);/uL;50-400
 Total Leucocytic Count (Manual);10^3/uL;4-11
 Sickling Test;;o:Negative/Positive
 #التجلط (Coagulation)|Citrate
-Prothrombin Time (PT)>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120|PT Ratio;;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
-INR>>PT (Patient);sec;11-13.5|PT Control (Normal);sec;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
-PT Concentration>>PT (Patient);sec;11-13.5|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120
-aPTT>>aPTT (Patient);sec;25-35;h=Prolonged aPTT: heparin, factor deficiency or inhibitor.|aPTT Control (Normal);sec;t:Report|aPTT Ratio;;0.8-1.2
+Prothrombin Time (PT)>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;|PT Concentration;%;70-120|PT Ratio;;|ISI;;|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
+aPTT>>aPTT (Patient);sec;25-35;h=Prolonged aPTT: heparin, factor deficiency or inhibitor.|aPTT Control (Normal);sec;|aPTT Ratio;;0.8-1.2
 Thrombin Time (TT)>>TT (Patient);sec;14-19|TT Control (Normal);sec;t:Report|TT Ratio;;t:Report
 Fibrinogen;mg/dL;200-400
 D-Dimer;ng/mL FEU;0-500;h=Raised D-dimer is non-specific. Normal value helps exclude VTE.
@@ -98,7 +84,7 @@ Factor V Leiden Mutation;;o:Not detected/Heterozygous/Homozygous
 Prothrombin G20210A Mutation;;o:Not detected/Heterozygous/Homozygous
 Mixing Study PT/aPTT;;t:Corrects / Does not correct
 Heparin Anti-Xa;IU/mL;0.3-0.7
-Coagulation Profile>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120|PT Ratio;;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.|aPTT (Patient);sec;25-35|aPTT Control (Normal);sec;t:Report|aPTT Ratio;;0.8-1.2|Fibrinogen;mg/dL;200-400
+Coagulation Profile>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;|PT Concentration;%;70-120|PT Ratio;;|ISI;;|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.|aPTT (Patient);sec;25-35|aPTT Control (Normal);sec;|aPTT Ratio;;0.8-1.2|Fibrinogen;mg/dL;200-400
 #الكيمياء الحيوية العامة (Chemistry)|Serum
 Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.
 Glucose Random (RBS);mg/dL;70-140;h=>=200 with symptoms suggests diabetes.
@@ -148,7 +134,6 @@ Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis
 HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.
 LDL Cholesterol (Direct);mg/dL;<130
 LDL Cholesterol (Calculated)>>Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|Triglycerides;mg/dL;<150;h=Fasting sample recommended. >500 risk of pancreatitis.|LDL Cholesterol (Calculated);mg/dL;<130
-VLDL Cholesterol;mg/dL;<30
 Cholesterol/HDL Ratio>>Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|Cholesterol/HDL Ratio;;<5
 LDL/HDL Ratio>>LDL Cholesterol (Direct);mg/dL;<130|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|LDL/HDL Ratio;;<3.5
 Non-HDL Cholesterol>>Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.|HDL Cholesterol;mg/dL;>40;l=Low HDL: cardiovascular risk factor.|Non-HDL Cholesterol;mg/dL;<160
@@ -178,8 +163,6 @@ Arterial Blood Gases>>pH;;7.35-7.45|pCO2;mmHg;35-45|pO2;mmHg;80-100|HCO3;mmol/L;
 #الحديد والفيتامينات (Iron and Vitamins)|Serum
 Serum Iron;ug/dL;65-175/50-170
 TIBC;ug/dL;250-450
-Transferrin Saturation;%;20-50
-UIBC;ug/dL;110-370
 Ferritin;ng/mL;30-400/13-150;l=Low ferritin: iron deficiency.;h=Raised ferritin: iron overload or inflammation.
 Transferrin;mg/dL;200-360
 Soluble Transferrin Receptor;mg/L;1.9-4.4

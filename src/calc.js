@@ -14,13 +14,28 @@
   U.psaf=[/^psa free$/i];U.psat=[/^psa total$/i];U.cd4=[/^cd4 count$/i];U.cd8=[/^cd8 count$/i];U.ret=[/^reticulocyte count$/i];U.hct=[/^hct$|^hematocrit/i];
   U.wbc=[/^wbc( count)?$/i];U.neu=[/^neutrophils$/i];U.lym=[/^lymphocytes$/i];U.mon=[/^monocytes$/i];U.eos=[/^eosinophils$/i];U.bas=[/^basophils$/i];U.band=[/^bands$/i];U.seg=[/^neutrophils \(segmented\)$/i];
   U.sconc=[/^sperm concentration$/i];U.svol=[/^semen volume$/i,/ml/i];U.spr=[/^progressive motility \(pr\)$/i];U.snp=[/^non-progressive motility \(np\)$/i];
+  // PT concentration: uses the lab's own calibration curve when entered (log-log interpolation between points), otherwise the approximate control/patient x 100.
+  const ptConc = g => {
+    let cv = '';
+    try { cv = ((typeof S !== 'undefined' && S && S.settings && S.settings.coag) || {}).curve || ''; } catch (e) {}
+    const pts = String(cv).split(/\n|;/).map(x => x.trim().split(/[:=,\s]+/).map(Number)).filter(a => a.length >= 2 && a[0] > 0 && a[1] > 0).sort((a, b) => a[0] - b[0]);
+    if (pts.length >= 2) {
+      const t = g.ptp;
+      if (t < pts[0][0] || t > pts[pts.length - 1][0]) return null;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (t >= a[0] && t <= b[0]) { const f = (Math.log(t) - Math.log(a[0])) / (Math.log(b[0]) - Math.log(a[0])); return Math.exp(Math.log(a[1]) + f * (Math.log(b[1]) - Math.log(a[1]))); }
+      }
+    }
+    return g.ptc / g.ptp * 100;
+  };
   const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.4667 : null;
   U.ptp=[/^pt \(patient\)$/i];U.ptc=[/^pt control/i];U.isi=[/^isi$/i];U.ap=[/^aptt \(patient\)$/i];U.apc=[/^aptt control/i];U.ttp=[/^tt \(patient\)$/i];U.ttc=[/^tt control/i];
   const R = (re, inp, dp, f, note) => ({ re, inp, dp, f, note });
   const FORMS = [
     R(/^pt ratio$/i, ['ptp', 'ptc'], 2, g => g.ptp / g.ptc, 'PT ratio = patient PT / control PT'),
     R(/^inr$/i, ['ptp', 'ptc', 'isi'], 2, g => Math.pow(g.ptp / g.ptc, g.isi), 'INR = (patient PT / control PT) ^ ISI. ISI belongs to the thromboplastin lot'),
-    R(/^pt concentration$/i, ['ptp', 'ptc'], 0, g => g.ptc / g.ptp * 100, 'PT concentration % (approximate) = control PT / patient PT x 100. Use the reagent calibration curve if the lab prefers it'),
+    R(/^pt concentration$/i, ['ptp', 'ptc'], 0, g => ptConc(g), 'PT concentration % (approximate) = control PT / patient PT x 100. Use the reagent calibration curve if the lab prefers it'),
     R(/^aptt ratio$/i, ['ap', 'apc'], 2, g => g.ap / g.apc, 'aPTT ratio = patient aPTT / control aPTT'),
     R(/^tt ratio$/i, ['ttp', 'ttc'], 2, g => g.ttp / g.ttc, 'TT ratio = patient TT / control TT'),
     R(/^egfr/i, ['cr'], 0, (g, c) => { if (c.age == null || c.age < 18) return null; const k = c.sex == 'F' ? 0.7 : 0.9, a = c.sex == 'F' ? -0.241 : -0.302, q = g.cr / k; return 142 * Math.pow(Math.min(q, 1), a) * Math.pow(Math.max(q, 1), -1.2) * Math.pow(0.9938, c.age) * (c.sex == 'F' ? 1.012 : 1); }, 'eGFR CKD-EPI 2021 (creatinine, race-free): 142 x min(Scr/k,1)^a x max(Scr/k,1)^-1.200 x 0.9938^age x 1.012 if female. Adults only. mL/min/1.73 m2'),
