@@ -54,6 +54,11 @@ function vcBlock(v,ks,ok){if(!ok||window._cssOnly||S.settings.vqOn===false)retur
  if(!svg)svg=QR.svg(pay,'19mm');
  const txt=on?`<b>Report verification</b><br>Scan the QR code, or open the web address printed below, to confirm that this report was issued by this laboratory and has not been changed. The page shows no results and no personal data.<br><span class="vc">${esc(qvUrl(c.code).replace(/^https?:\/\//,''))}</span>`:`<b>Report verification</b><br>Code: <span class="vc">${vcFmt(c.code)}</span><br>Issued ${ds}. To confirm this report, give the code to the issuing laboratory. The code contains no patient data.`;
  return `<div class="vq">${svg}<div class="vt">${txt}</div></div>`}
+function vcMini(v,ks,ok){if(!ok||window._cssOnly||S.settings.vqOn===false)return'';let c;try{c=vcIssue(v,ks)}catch(e){return''}
+ let on=false,svg='';if(typeof qvOn=='function'&&qvOn()){try{svg=QR.svg(qvUrl(c.code),'12mm');on=true}catch(e){svg=''}}
+ if(!svg)svg=QR.svg('LABPRO:'+vcFmt(c.code),'12mm');
+ const t=on?esc(qvUrl(c.code).replace(/^https?:\/\//,'')):vcFmt(c.code);
+ return `<div class="pqr">${svg}<div class="pqt"><b>Scan to verify this report</b><br><span class="vc">${t}</span></div></div>`}
 const VCT={ok:['#1b5e20','#e8f5e9','صالح','الكود صادر من هذا المعمل، ونتائج التقرير الحالية في النظام مطابقة لما صدر وقت الإصدار.'],
  chg:['#b71c1c','#ffebee','النتائج تغيّرت بعد الإصدار','الكود صادر من هذا المعمل، لكن النتائج الحالية لا تطابق ما صدر (تعديل أو إعادة فتح). راجع سجل التدقيق.'],
  sup:['#8a5a00','#fff3e0','كود قديم','تم إصدار كود أحدث لنفس التقرير بعد تعديل. التقرير المطبوع بهذا الكود لا يطابق النسخة الحالية.'],

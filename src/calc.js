@@ -12,7 +12,7 @@
     una: [/^urine sodium \((spot|conc\.)\)$/i], uk: [/^urine potassium \((spot|conc\.)\)$/i], uurea: [/^urine urea \((spot|conc\.)\)$/i, /mg\/dl/i], uua: [/^urine uric acid \(conc\.\)$/i], uph: [/^urine phosphorus \(conc\.\)$/i], vol: [/^urine volume 24h$/i]
   };
   U.psaf=[/^psa free$/i];U.psat=[/^psa total$/i];U.cd4=[/^cd4 count$/i];U.cd8=[/^cd8 count$/i];U.ret=[/^reticulocyte count$/i];U.hct=[/^hct$|^hematocrit/i];
-  U.wbc=[/^wbc( count)?$/i];U.neu=[/^neutrophils$/i];U.lym=[/^lymphocytes$/i];U.mon=[/^monocytes$/i];U.eos=[/^eosinophils$/i];U.bas=[/^basophils$/i];U.band=[/^bands$/i];
+  U.wbc=[/^wbc( count)?$/i];U.neu=[/^neutrophils$/i];U.lym=[/^lymphocytes$/i];U.mon=[/^monocytes$/i];U.eos=[/^eosinophils$/i];U.bas=[/^basophils$/i];U.band=[/^bands$/i];U.seg=[/^neutrophils \(segmented\)$/i];
   U.sconc=[/^sperm concentration$/i];U.svol=[/^semen volume$/i,/ml/i];U.spr=[/^progressive motility \(pr\)$/i];U.snp=[/^non-progressive motility \(np\)$/i];
   const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.4667 : null;
   U.ptp=[/^pt \(patient\)$/i];U.ptc=[/^pt control/i];U.isi=[/^isi$/i];U.ap=[/^aptt \(patient\)$/i];U.apc=[/^aptt control/i];U.ttp=[/^tt \(patient\)$/i];U.ttc=[/^tt control/i];
@@ -39,6 +39,7 @@
     R(/^monocytes absolute$/i, ['wbc', 'mon'], 2, g => g.wbc * g.mon / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
     R(/^eosinophils absolute$/i, ['wbc', 'eos'], 2, g => g.wbc * g.eos / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
     R(/^basophils absolute$/i, ['wbc', 'bas'], 2, g => g.wbc * g.bas / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
+    R(/^neutrophils \(segmented\) absolute$/i, ['wbc', 'seg'], 2, g => g.wbc * g.seg / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
     R(/^bands absolute$/i, ['wbc', 'band'], 2, g => g.wbc * g.band / 100, 'Absolute count = WBC x percentage / 100. 10^3/uL'),
     R(/^homa2-ir$/i, ['gluF', 'ins'], 2, g => 0.5 * g.gluF * g.ins / 405, 'HOMA2-IR (APPROXIMATE) = 0.5 x classic HOMA-IR. Not the Oxford HOMA2 computer model. Use the Oxford HOMA2 calculator for exact values'),
     R(/^homa2-%s$/i, ['gluF', 'ins'], 0, g => g.gluF * g.ins > 0 ? 100 / (0.5 * g.gluF * g.ins / 405) : null, 'HOMA2-%S (APPROXIMATE) = 100 / HOMA2-IR (approximate). Not the Oxford HOMA2 computer model'),

@@ -19,7 +19,7 @@ GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^
 };
 window.CATALOG_RAW=`
 #هيماتولوجي (Hematology)|EDTA
-CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;10^3/uL;4-11|Neutrophils;%;40-75|Neutrophils Absolute;10^3/uL;1.8-7.7|Neutrophils (Segmented);%;40-75|Bands;%;0-5|Bands Absolute;10^3/uL;0-0.7|Lymphocytes;%;20-45|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes;%;2-10|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils;%;1-6|Eosinophils Absolute;10^3/uL;0-0.5|Basophils;%;0-1|Basophils Absolute;10^3/uL;0-0.2|Metamyelocytes;%;0-0|Myelocytes;%;0-0|Promyelocytes;%;0-0|Blasts;%;0-0|Atypical Lymphocytes;%;0-0|NRBC;/100 WBC;0-0
+CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;10^3/uL;4-11|Neutrophils;%;40-75|Neutrophils (Segmented);%;40-75|Bands;%;0-5|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Metamyelocytes;%;0-0|Myelocytes;%;0-0|Promyelocytes;%;0-0|Blasts;%;0-0|Atypical Lymphocytes;%;0-0|NRBC;/100 WBC;0-0|Neutrophils Absolute;10^3/uL;1.8-7.7|Neutrophils (Segmented) Absolute;10^3/uL;1.8-7.0|Bands Absolute;10^3/uL;0-0.7|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils Absolute;10^3/uL;0-0.5|Basophils Absolute;10^3/uL;0-0.2|Plasma Cells;%;0-0|Platelet Estimate;;o:Adequate/Decreased/Increased|Platelet Clumps;;o:Nil/Present|Anisocytosis;;o:None/Mild/Moderate/Marked|Hypochromia;;o:None/Mild/Moderate/Marked|Microcytosis;;o:None/Mild/Moderate/Marked|Macrocytosis;;o:None/Mild/Moderate/Marked|Poikilocytosis;;o:None/Mild/Moderate/Marked|Polychromasia;;o:None/Mild/Moderate/Marked|Other RBC Changes;;m:None/Target cells/Sickle cells/Rouleaux/Spherocytes/Schistocytes/Teardrop cells/Elliptocytes/Basophilic stippling~$QTY@1|Malaria Parasites;;o:Not seen/Seen|Toxic Granulation;;o:None/Present|Vacuolation;;o:None/Present|Dohle Bodies;;o:None/Present|Hypersegmentation;;o:None/Present|Smudge Cells;;o:None/Few/Many
 Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Immature Granulocytes;%;0-0.6|Neutrophils Absolute;10^3/uL;1.8-7.7|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils Absolute;10^3/uL;0-0.5|Basophils Absolute;10^3/uL;0-0.2|Blasts;%;o:Absent/Present
 Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.;h=Polycythemia: correlate clinically.
 RBC Count;10^6/uL;4.5-5.9/4.1-5.1
@@ -42,8 +42,8 @@ Absolute Neutrophil Count (ANC);/uL;1500-8000;l=Neutropenia: risk of infection.
 Reticulocyte Count;%;0.5-2.5
 Reticulocyte Absolute;10^9/L;25-100
 Corrected Reticulocyte Count>>Reticulocyte Count;%;0.5-2.5|Hematocrit (HCT);%;40-52/36-46|Corrected Reticulocyte Count;%;0.5-2
-ESR (1st hour);mm/hr;0-15/0-20;h=Non-specific marker of inflammation.
 ESR (Westergren);mm/hr;0-15/0-20
+ESR (1st and 2nd hour)>>ESR 1st hour;mm/hr;0-15/0-20;h=Non-specific marker of inflammation.|ESR 2nd hour;mm/hr;t:Report
 Blood Film Examination (CP);;t:Normocytic normochromic RBCs, normal WBC and platelet morphology
 Peripheral Blood Smear Comment;;t:Normal morphology
 Blood Group ABO;;o:A/B/AB/O
@@ -69,7 +69,6 @@ Cold Agglutinins;;o:Negative/Positive
 Eosinophil Count (Direct);/uL;50-400
 Total Leucocytic Count (Manual);10^3/uL;4-11
 Sickling Test;;o:Negative/Positive
-Hemoglobin A1c Glycated;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% consistent with diabetes.
 #التجلط (Coagulation)|Citrate
 Prothrombin Time (PT)>>PT (Patient);sec;11-13.5;h=Prolonged PT: warfarin therapy, liver disease or vitamin K deficiency.|PT Control (Normal);sec;t:Report|PT Concentration;%;70-120|PT Ratio;;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
 INR>>PT (Patient);sec;11-13.5|PT Control (Normal);sec;t:Report|ISI;;t:Report|INR;;0.8-1.2;h=Therapeutic range on warfarin is usually 2.0-3.0.
@@ -498,7 +497,7 @@ Urine Drug Screen (Multi-panel)>>Amphetamines;;o:Negative/Positive|Cannabis (THC
 Urine Culture and Sensitivity;;m:No growth/$ORG~$GROW@1;c=Significant bacteriuria >=10^5 CFU/mL.
 Urine Cytology;;t:Negative for malignant cells
 #البراز (Stool)|Stool
-Stool Complete Examination>>Color;;o:$SCOL@3|Consistency;;o:Formed/Semi-formed/Soft/Pasty/Loose/Watery/Hard/Mucoid@3|Odor;;o:Normal/Offensive/Foul|Reaction;;m:Acidic/Neutral/Alkaline~$PH@3|Mucus;;m:Absent/Present~Few/Moderate/Many@1|Blood (Macroscopic);;m:Absent/Present~Streaks/Mixed/Frank@1|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Vegetable Fibers;;o:Nil/Few/Moderate/Many|Muscle Fibers;;o:Nil/Few/Moderate/Many|Starch Granules;;o:Nil/Few/Moderate/Many|Fat Globules;;o:Nil/Few/Moderate/Many|Ova;;m:Not seen/Ascaris lumbricoides/Trichuris trichiura/Enterobius vermicularis/Hymenolepis nana/Taenia species/Ancylostoma duodenale/Schistosoma mansoni/Schistosoma haematobium/Fasciola~$QTY@1|Cysts;;m:Not seen/Entamoeba histolytica/dispar/Entamoeba coli/Giardia lamblia/Endolimax nana/Iodamoeba butschlii~$QTY@1|Trophozoites;;m:Not seen/Entamoeba histolytica/Giardia lamblia/Entamoeba coli/Trichomonas hominis/Dientamoeba fragilis~$QTY@1|Oocysts;;m:Not seen/Cryptosporidium/Cyclospora/Isospora belli~$QTY@1|Larvae;;m:Not seen/Strongyloides stercoralis/Hookworm~$QTY@1|Other Parasites;;m:Not seen/Blastocystis hominis/Adult worm (macroscopic)~$QTY@1|Yeast Cells;;m:Nil/Budding yeast~$QTY@1|Charcot-Leyden Crystals;;m:Nil/Present~$QTY@1|Bacterial Flora;;o:Normal/Increased/Decreased|Occult Blood;;o:Negative/Positive
+Stool Complete Examination>>Color;;o:$SCOL@3|Consistency;;o:Formed/Semi-formed/Soft/Pasty/Loose/Watery/Hard/Mucoid@3|Odor;;o:Normal/Offensive/Foul|Reaction;;m:Acidic/Neutral/Alkaline~$PH@3|Mucus;;m:Absent/Present~Few/Moderate/Many@1|Blood (Macroscopic);;m:Absent/Present~Streaks/Mixed/Frank@1|Pus Cells;/HPF;c:0-5|RBCs;/HPF;c:0-2|Vegetable Fibers;;o:Nil/Few/Moderate/Many|Muscle Fibers;;o:Nil/Few/Moderate/Many|Starch Granules;;o:Nil/Few/Moderate/Many|Fat Globules;;o:Nil/Few/Moderate/Many|Ova;;m:Not seen/Ascaris lumbricoides/Trichuris trichiura/Enterobius vermicularis/Hymenolepis nana/Taenia species/Ancylostoma duodenale/Schistosoma mansoni/Schistosoma haematobium/Fasciola~$QTY@1|Cysts;;m:Not seen/Entamoeba histolytica/dispar/Entamoeba coli/Giardia lamblia/Endolimax nana/Iodamoeba butschlii~$QTY@1|Trophozoites;;m:Not seen/Entamoeba histolytica/Giardia lamblia/Entamoeba coli/Trichomonas hominis/Dientamoeba fragilis~$QTY@1|Oocysts;;m:Not seen/Cryptosporidium/Cyclospora/Isospora belli~$QTY@1|Larvae;;m:Not seen/Strongyloides stercoralis/Hookworm~$QTY@1|Other Parasites;;m:Not seen/Blastocystis hominis/Adult worm (macroscopic)~$QTY@1|Yeast Cells;;m:Nil/Budding yeast~$QTY@1|Charcot-Leyden Crystals;;m:Nil/Present~$QTY@1|Bacterial Flora;;o:Normal/Increased/Decreased
 Stool Occult Blood (FOBT);;o:Negative/Positive
 Stool FIT (Immunochemical);;o:Negative/Positive
 Stool Reducing Substances;;o:Negative/Positive
@@ -740,23 +739,15 @@ Complement C3;mg/dL;90-180
 Complement C4;mg/dL;10-40
 Anti-HBc Total;;o:Negative/Positive
 Anti-HBc IgM;;o:Negative/Positive
-HIV Ag/Ab (4th Generation);;o:Non-reactive/Reactive
 Varicella Zoster IgG;;o:Negative/Positive
 Varicella Zoster IgM;;o:Negative/Positive
 Syphilis TPHA;;o:Non-reactive/Reactive
-Mycoplasma pneumoniae IgM;;o:Negative/Positive
 Schistosoma Antibody;;o:Negative/Positive
 Entamoeba histolytica Antibody;;o:Negative/Positive
-ASO Titre;IU/mL;<200
 Coombs Test Direct;;o:Negative/Positive
 Coombs Test Indirect;;o:Negative/Positive
 TB Quantiferon;;o:Negative/Positive/Indeterminate
-Urine Pregnancy Test;;o:Negative/Positive
-24h Urine Protein;mg/24h;<150
 Urine Electrolytes (Na, K, Cl);mmol/L;t:Report
-Urine Cortisol (Free, 24h);ug/24h;4-50
-Urine Metanephrines (24h);ug/24h;t:Report
-TSH Receptor Antibody (TRAb);IU/L;<1.75
 Anti-Sperm Antibody (Serum);;o:Negative/Positive
 Fluid LDH;U/L;t:Report
 Fluid Protein;g/dL;t:Report
