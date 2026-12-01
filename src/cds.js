@@ -46,17 +46,17 @@
   function clinAlerts(C, p, names) {
     const out = []; if (!C) return out; const txt = ((C.meds || '') + ' ' + (C.cond || '')).toLowerCase(), FG = C.flags || [], has = k => CLIN_KW[k].test(txt) || FG.includes(k) || (k == 'dm' && FG.includes('ins')), T = re => names.some(n => re.test(n));
     if (p.sex == 'F' && C.preg == 'yes') out.push('حامل: المديات المرجعية للحامل بتختلف (هيموجلوبين، كرياتينين، TSH، ALP). المديات المطبوعة للبالغين غير الحوامل.');
-    if (C.fast == 'no' && T(/glucose fasting|fbs|triglycer|lipid|insulin/i)) out.push('المريض مش صائم وفي تحاليل محتاجة صيام (سكر صائم / دهون / إنسولين). يفضل إعادة التحليل بعد صيام 8-12 ساعة.');
-    if (has('biotin') && T(/tsh|t3|t4|troponin|psa|ferritin|vitamin|hcg|cortisol|prolactin|insulin|b12|folate|fsh|^lh|estradiol|testosterone|pth/i)) out.push('بيتناول بيوتين: بيعمل تداخل في تحاليل المناعة (هرمونات، تروبونين، فيتامينات). الأفضل إيقافه 48-72 ساعة قبل السحب.');
-    if (has('iron') && T(/iron|ferritin|tibc/i)) out.push('بيتناول حديد: الحديد في الدم بيرتفع بعد الأقراص. الأفضل إيقافه 48 ساعة قبل تحليل الحديد.');
-    if (has('levo') && T(/tsh|t4/i)) out.push('بياخد ثيروكسين: السحب قبل جرعة الصبح أفضل لتحاليل الغدة.');
-    if (has('warf') && !T(/^pt|inr|prothrombin/i)) out.push('على وارفارين / مسيّل: مفيش INR في التحاليل المختارة.');
-    if (has('hep') && !T(/aptt|ptt/i)) out.push('على هيبارين: مفيش aPTT في التحاليل المختارة.');
-    if ((has('metf') || has('ckd')) && !T(/creatinine|kidney|kft|urea/i)) out.push('ميتفورمين / مرض كلوي: ممكن يحتاج كرياتينين أو وظائف كلى.');
-    if (has('dm') && !T(/hba1c|a1c/i)) out.push('مريض سكر: HbA1c مش مختار (لو مش عامله حديثا).');
-    if (has('statin') && !T(/alt|sgpt|liver|lft/i)) out.push('بياخد ستاتين: ممكن يحتاج وظائف كبد.');
-    if (has('diur') && !T(/electrolyte|potassium|sodium/i)) out.push('بياخد مدر بول: ممكن يحتاج صوديوم وبوتاسيوم.');
-    if (has('chemo') && !T(/^cbc/i)) out.push('علاج كيماوي/إشعاعي: مفيش صورة دم في التحاليل المختارة.');
+    if (C.fast == 'no' && T(/glucose fasting|fbs|triglycer|lipid|insulin/i)) out.push('المريض غير صائم وفي تحاليل محتاجة صيام (سكر صائم / دهون / إنسولين). يفضل إعادة التحليل بعد صيام 8-12 ساعة.');
+    if (has('biotin') && T(/tsh|t3|t4|troponin|psa|ferritin|vitamin|hcg|cortisol|prolactin|insulin|b12|folate|fsh|^lh|estradiol|testosterone|pth/i)) out.push('يتناول بيوتين: يسبب تداخلًا في تحاليل المناعة (هرمونات، تروبونين، فيتامينات). الأفضل إيقافه 48-72 ساعة قبل السحب.');
+    if (has('iron') && T(/iron|ferritin|tibc/i)) out.push('يتناول حديد: يرتفع الحديد في الدم بعد الأقراص. الأفضل إيقافه 48 ساعة قبل تحليل الحديد.');
+    if (has('levo') && T(/tsh|t4/i)) out.push('يتناول ثيروكسين: السحب قبل جرعة الصبح أفضل لتحاليل الغدة.');
+    if (has('warf') && !T(/^pt|inr|prothrombin/i)) out.push('على وارفارين / مسيّل: لا يوجد INR في التحاليل المختارة.');
+    if (has('hep') && !T(/aptt|ptt/i)) out.push('على هيبارين: لا يوجد aPTT في التحاليل المختارة.');
+    if ((has('metf') || has('ckd')) && !T(/creatinine|kidney|kft|urea/i)) out.push('ميتفورمين / مرض كلوي: قد يحتاج إلى كرياتينين أو وظائف كلى.');
+    if (has('dm') && !T(/hba1c|a1c/i)) out.push('مريض سكر: HbA1c غير مختار (إن لم يُجرَ حديثًا).');
+    if (has('statin') && !T(/alt|sgpt|liver|lft/i)) out.push('يتناول ستاتين: قد يحتاج إلى وظائف كبد.');
+    if (has('diur') && !T(/electrolyte|potassium|sodium/i)) out.push('يتناول مدر بول: قد يحتاج إلى صوديوم وبوتاسيوم.');
+    if (has('chemo') && !T(/^cbc/i)) out.push('علاج كيماوي/إشعاعي: لا توجد صورة دم في التحاليل المختارة.');
     return out;
   }
   function leaves(v) { const o = []; v.items.forEach(i => (i.sub || [i]).forEach(l => o.push(l))); return o; }
@@ -370,7 +370,7 @@
     [/^inr$|^aptt$|^fibrinogen$/i, '*', [A_('verify','راجع تعبئة أنبوب Citrate وتلوث العينة بالهيبارين','Check citrate tube fill volume and heparin contamination'), A_('repeat','أعد القياس','Re-run'), A_('recall','اطلب عينة جديدة لو الأنبوب غير مناسب','Recall for a new sample if the tube is unsuitable')]],
     [/^troponin|ammonia/i, '*', [A_('verify','راجع طريقة نقل العينة والتوقيت','Check sample handling and timing'), A_('repeat','أعد القياس','Re-run')]],
     [/^blasts$|^anc$/i, '*', [A_('verify','مراجعة الـ blood film بواسطة الأخصائي المسؤول','Film review by the senior specialist'), A_('repeat','أعد CBC','Repeat CBC')]],
-    [/malaria|culture|troponin i rapid/i, '*', [A_('verify','تأكيد بقارئ تاني أو طريقة تانية','Confirm with a second reader or method'), A_('repeat','أعد الفحص','Repeat the test')]]
+    [/malaria|culture|troponin i rapid/i, '*', [A_('verify','تأكيد بقارئ آخر أو بطريقة أخرى','Confirm with a second reader or method'), A_('repeat','أعد الفحص','Repeat the test')]]
   ];
   function critActions(c) {
     const nm = String(c.id || ''), d = c.dir || '*';

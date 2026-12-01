@@ -21,7 +21,7 @@ async function anConnect(){if(!navigator.serial){AN.msg='الاتصال التس
 async function anStop(){AN.run=false;try{await AN.rd.cancel();AN.rd.releaseLock();await AN.port.close()}catch(x){}AN.msg='تم الإيقاف';anRedraw()}
 function anSaveRaw(){if(!AN.raw)return alert('لا توجد بيانات');const b=new Blob([AN.raw],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='analyzer-capture-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt';document.body.appendChild(a);a.click();a.remove()}
 function anPasteGo(){AN.sub='rev';advRedraw();setTimeout(()=>{const e=$('#an_paste');if(e)e.value=AN.raw},50)}
-function anMapAdd(){const c=($('#an_mc').value||'').trim().toUpperCase(),n=($('#an_mn').value||'').trim();if(!c||!n)return alert('اكتب كود الجهاز واسم التحليل');const L=anMap();const o=L.find(x=>x.code==c);if(o){o.name=n;o.unit=$('#an_mu').value.trim()}else L.push({code:c,name:n,unit:$('#an_mu').value.trim()});save();advRedraw()}
+function anMapAdd(){const c=($('#an_mc').value||'').trim().toUpperCase(),n=($('#an_mn').value||'').trim();if(!c||!n)return alert('أدخل كود الجهاز واسم التحليل');const L=anMap();const o=L.find(x=>x.code==c);if(o){o.name=n;o.unit=$('#an_mu').value.trim()}else L.push({code:c,name:n,unit:$('#an_mu').value.trim()});save();advRedraw()}
 function anMapDel(i){anMap().splice(i,1);save();advRedraw()}
 function anMapDef(){const L=anMap();AN_DEF.forEach(d=>{if(!L.some(x=>x.code==d[0]))L.push({code:d[0],name:d[1],unit:d[2]})});save();advRedraw()}
 function anPat(pid){const a=anS(),p=String(pid).trim();if(!p)return null;let v=null;
