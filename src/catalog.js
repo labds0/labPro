@@ -7,6 +7,7 @@ APP:'Clear/Slightly turbid/Turbid/Hazy/Cloudy/Bloody/Milky',
 FAPP:'Pale yellow/Straw yellow/Clear/Slightly turbid/Turbid/Bloody/Purulent/Milky/Xanthochromic',
 SCOL:'Brown/Dark brown/Yellow/Greenish/Green/Black/Red/Clay colored/Pale yellow/Orange',
 DIP:'Negative/Trace/+1/+2/+3/+4',
+DIPNS:'Negative/Trace/+1/+2/+3/+4/No sample received',
 PH:'pH 5.0/pH 5.5/pH 6.0/pH 6.5/pH 7.0/pH 7.5/pH 8.0/pH 8.5/pH 9.0/Slightly/Moderately/Markedly',
 QTY:'Few/Moderate/Many/Loaded/+1/+2/+3/+4',
 CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many',
@@ -126,7 +127,7 @@ Ceruloplasmin;mg/dL;20-60
 Alpha-1 Antitrypsin;mg/dL;90-200
 Acid Phosphatase Total;U/L;0-6.5
 Prostatic Acid Phosphatase;U/L;0-3.5
-Liver Function Tests (LFT)>>ALT;U/L;0-41/0-33|AST;U/L;0-40/0-32|ALP;U/L;40-129/35-104|GGT;U/L;8-61/5-36|Bilirubin Total;mg/dL;0.1-1.2|Bilirubin Direct;mg/dL;0-0.3|Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2|Globulin;g/dL;2-3.5|A/G Ratio;;1.1-2.2|Bilirubin Indirect;mg/dL;0.1-0.9
+Liver Function Tests (LFT)>>ALT;U/L;0-41/0-33|AST;U/L;0-40/0-32|ALP;U/L;40-129/35-104|GGT;U/L;8-61/5-36|Bilirubin Total;mg/dL;0.1-1.2|Bilirubin Direct;mg/dL;0-0.3|Total Protein;g/dL;6.4-8.3|Albumin;g/dL;3.5-5.2|Globulin;g/dL;2-3.5|A/G Ratio;;1.1-2.2|Bilirubin Indirect;mg/dL;0.1-0.9|AST/ALT Ratio;;0.7-1.4
 Kidney Function Tests (KFT)>>Urea;mg/dL;15-45|Creatinine;mg/dL;0.7-1.3/0.6-1.1|Uric Acid;mg/dL;3.5-7.2/2.6-6|Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1|BUN;mg/dL;7-21|BUN/Creatinine Ratio;;10-20|eGFR (CKD-EPI);mL/min/1.73m2;>90
 Lipid Profile>>Cholesterol Total;mg/dL;<200|Triglycerides;mg/dL;<150|HDL;mg/dL;>40|LDL (calculated);mg/dL;<130|VLDL;mg/dL;<30|Non-HDL Cholesterol;mg/dL;<160|Cholesterol/HDL Ratio;;<5|LDL/HDL Ratio;;<3.5|TG/HDL Ratio;;<2
 Cholesterol Total;mg/dL;<200;h=Desirable <200; borderline 200-239; high >=240.
@@ -146,7 +147,7 @@ Sodium (Na);mmol/L;135-145
 Potassium (K);mmol/L;3.5-5.1;h=Check for hemolysis before reporting hyperkalemia.
 Chloride (Cl);mmol/L;98-107
 Bicarbonate (HCO3);mmol/L;22-29
-Electrolytes Panel>>Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1|Chloride;mmol/L;98-107|Bicarbonate;mmol/L;22-29
+Electrolytes Panel>>Sodium;mmol/L;135-145|Potassium;mmol/L;3.5-5.1|Chloride;mmol/L;98-107|Bicarbonate;mmol/L;22-29|Anion Gap;mmol/L;8-16
 Calcium Total;mg/dL;8.6-10.2
 Calcium Ionized;mmol/L;1.12-1.32
 Phosphorus;mg/dL;2.5-4.5
@@ -195,7 +196,8 @@ Digoxin Level;ng/mL;0.8-2
 Insulin Fasting;uIU/mL;2.6-24.9
 Insulin 2h PP;uIU/mL;<100
 C-Peptide;ng/mL;0.8-3.5
-HOMA-IR>>Glucose Fasting (FBS);mg/dL;70-100|Insulin Fasting;uIU/mL;2.6-24.9|HOMA-IR;;0-1.9|HOMA2-IR;;0-1.7|HOMA2-%S;%;50-999|HOMA2-%B;%;50-150
+Sugar Panel>>Glucose Fasting (FBS);mg/dL;70-100;h=100-125 impaired fasting glucose; >=126 suggests diabetes (confirm on repeat).;l=Hypoglycemia.|Urine Glucose - Fasting;;o:$DIPNS|Urine Acetone - Fasting;;o:$DIPNS|Glucose Random (RBS);mg/dL;70-140;h=>=200 with symptoms suggests diabetes.|Urine Glucose - Random;;o:$DIPNS|Urine Acetone - Random;;o:$DIPNS|Glucose 2h Postprandial (2hPP);mg/dL;70-140|Urine Glucose - 2hPP;;o:$DIPNS|Urine Acetone - 2hPP;;o:$DIPNS|HbA1c;%;4-5.6;h=5.7-6.4% prediabetes; >=6.5% diabetes.|Estimated Average Glucose (eAG);mg/dL;70-126
+HOMA-IR>>Glucose Fasting (FBS);mg/dL;70-100|Insulin Fasting;uIU/mL;2.6-24.9|HOMA-IR;;0-1.9|HOMA2-IR;;0-1.7|HOMA2-%S;%;50-999|HOMA2-%B;%;50-150|HOMA-B;%;t:Report|QUICKI;;t:Report
 Anti-GAD Antibodies;U/mL;<5
 Islet Cell Antibodies;;o:Negative/Positive
 Microalbumin (Urine);mg/L;<20
@@ -736,12 +738,12 @@ Fluid LDH;U/L;t:Report
 Fluid Protein;g/dL;t:Report
 Bone Marrow Aspiration Report;;t:Report
 Biopsy Histopathology Report;;t:Report
-Anemia Profile>>Hemoglobin;g/dL;13-17/12-15.5|MCV;fL;80-100|Ferritin;ng/mL;30-400/13-150|Serum Iron;ug/dL;65-175/50-170|TIBC;ug/dL;250-450|Vitamin B12;pg/mL;197-771|Folate (Serum);ng/mL;3.9-26.8|Reticulocyte Count;%;0.5-2.5
+Anemia Profile>>Hemoglobin;g/dL;13-17/12-15.5|MCV;fL;80-100|Ferritin;ng/mL;30-400/13-150|Serum Iron;ug/dL;65-175/50-170|TIBC;ug/dL;250-450|UIBC;ug/dL;110-370|Transferrin Saturation;%;20-50|Vitamin B12;pg/mL;197-771|Folate (Serum);ng/mL;3.9-26.8|Reticulocyte Count;%;0.5-2.5
 Celiac Profile>>Tissue Transglutaminase IgA;U/mL;<20|Anti-Endomysial IgA;;o:Negative/Positive|Anti-Gliadin IgG (Deamidated);U/mL;<20|Total IgA;mg/dL;70-400
 Hepatitis B Profile>>HBsAg;;o:Negative/Positive|Anti-HBs;mIU/mL;>10|HBeAg;;o:Negative/Positive|Anti-HBe;;o:Negative/Positive|Anti-HBc Total;;o:Negative/Positive|Anti-HBc IgM;;o:Negative/Positive
 PCOS Profile>>LH;mIU/mL;t:Report|FSH;mIU/mL;t:Report|Prolactin;ng/mL;4-23|Testosterone Total;ng/dL;15-70|DHEA-S;ug/dL;t:Report|AMH;ng/mL;t:Report
 Bone Profile>>Calcium;mg/dL;8.6-10.2|Phosphorus;mg/dL;2.5-4.5|Alkaline Phosphatase (ALP);U/L;40-129|Vitamin D 25-OH;ng/mL;30-100|PTH (Intact);pg/mL;15-65
 Arthritis Profile>>Rheumatoid Factor (RF);IU/mL;<14|Anti-CCP;U/mL;<17|ASO Titre;IU/mL;<200|CRP;mg/L;<5|Uric Acid;mg/dL;3.5-7.2|ESR (1st hour);mm/hr;0-20
-Pre-Operative Profile>>Hemoglobin;g/dL;13-17/12-15.5|Platelets;10^3/uL;150-450|PT;sec;11-14|INR;;0.8-1.2|aPTT;sec;25-35|Creatinine;mg/dL;0.7-1.3|Random Blood Glucose;mg/dL;<140|HBsAg;;o:Negative/Positive|HCV Antibody;;o:Negative/Positive|HIV Ag/Ab (4th Generation);;o:Non-reactive/Reactive
+Pre-Operative Profile>>Hemoglobin;g/dL;13-17/12-15.5|Platelets;10^3/uL;150-450|PT;sec;11-14|INR;;0.8-1.2|aPTT;sec;25-35|Creatinine;mg/dL;0.7-1.3|eGFR (CKD-EPI);mL/min/1.73m2;>90|Random Blood Glucose;mg/dL;<140|HBsAg;;o:Negative/Positive|HCV Antibody;;o:Negative/Positive|HIV Ag/Ab (4th Generation);;o:Non-reactive/Reactive
 Antenatal Profile>>Hemoglobin;g/dL;11-14|Blood Group ABO;;t:Report|Rh Factor;;o:Positive/Negative|Random Blood Glucose;mg/dL;<140|HBsAg;;o:Negative/Positive|HCV Antibody;;o:Negative/Positive|Rubella IgG;IU/mL;>10|Urine Complete Analysis;;t:Report
 `;
