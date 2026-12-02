@@ -1,6 +1,7 @@
 // LabPro verification service core. Web-standard (Request/Response/crypto.subtle), runs on Node 18+ and on Cloudflare Workers.
-// Stores only: report code, lab name, issue date, an HMAC digest of the results (keyed with a secret that never leaves the lab) and status.
-// No patient name, no results, no visit number, no patient phone numbers.
+// Stores: report code, lab name, issue date, an HMAC digest of the results (keyed with a secret that never leaves the lab), status,
+// and (optional) the printed report ENCRYPTED by the lab app (AES-GCM). The decryption key is only in the printed QR (after #) and never reaches this server.
+// Encrypted copies expire after 90 days and are deleted when the report is amended or withdrawn.
 const AL = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const chk = s => { let a = 0; for (const ch of s) a = (a * 31 + AL.indexOf(ch) + 1) % 1021; return AL[a % 32] + AL[Math.floor(a / 32) % 32]; };
 const codeOk = c => typeof c === 'string' && /^[2-9A-HJ-NP-Z]{12}$/.test(c) && chk(c.slice(0, 10)) === c.slice(10);
@@ -14,7 +15,7 @@ const lines = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, n).map(x => lim(
 // ---- patient page
 const CSS = `*{box-sizing:border-box}body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef3f8;color:#16222e;line-height:1.7}.w{max-width:520px;margin:0 auto;padding:16px 14px 28px}.hd{text-align:center;padding:18px 8px 10px}.hd h1{font-size:21px;margin:0;color:#0b3c6f}.hd small{color:#5a6b7c;font-size:13px}.card{background:#fff;border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 2px 10px #0b3c6f14}.st{display:flex;gap:12px;align-items:flex-start}.st .ic{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}.st h2{margin:0;font-size:17px}.st p{margin:2px 0 0;font-size:14px}.ok{border-right:6px solid #2e7d32}.ok .ic{background:#e8f5e9}.ok h2{color:#1b5e20}.am{border-right:6px solid #e69500}.am .ic{background:#fff3e0}.am h2{color:#8a5a00}.nf{border-right:6px solid #7b8794}.nf .ic{background:#eceff1}.nf h2{color:#37474f}.meta{margin-top:10px;font-size:13.5px;color:#374a5c;border-top:1px solid #e3eaf1;padding-top:8px}.meta b{color:#16222e}h3{margin:0 0 6px;font-size:15px;color:#0b3c6f}.lb{font-size:12.5px;color:#5a6b7c;margin-top:8px}ul{margin:2px 0 0;padding:0 18px}li{font-size:14px}a.tel{color:#0b3c6f;font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block}.qa{background:#f1f7f3;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}.ft{font-size:12px;color:#5a6b7c;margin-top:14px;text-align:center;line-height:1.7}`;
 const SVG = { ok: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', am: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c77700" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>', nf: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#546e7a" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>' };
-function page(kind, lab, rep) {
+function page(kind, lab, rep, hasCopy) {
   const T = { ok: ['تقرير صادر من المعمل ولم يتعدل', 'هذا التقرير صادر من المعمل المذكور أعلاه، ولم تتغير نتائجه المسجلة بعد الإصدار.'], am: ['تم تعديل التقرير بعد الإصدار', 'هذا التقرير عُدّل أو استُبدل بنسخة أحدث بعد إصداره. يرجى مراجعة المعمل للحصول على النسخة الحالية.'], nf: ['الكود غير موجود', 'لم نعثر على تقرير بهذا الكود. تأكد من الكود المطبوع على التقرير أو تواصل مع المعمل.'] }[kind];
   const cls = { ok: 'ok', am: 'am', nf: 'nf' }[kind];
   let meta = '';
@@ -25,11 +26,21 @@ function page(kind, lab, rep) {
     const ph = (p.phones || []).map(x => { const d = x.replace(/[^\d+]/g, ''); return d.length >= 5 ? `<a class="tel" href="tel:${esc(d)}">${esc(x)}</a>` : esc(x); });
     prof = `<div class="card"><h3>عن المعمل</h3>${p.about ? `<div>${esc(p.about).replace(/\n/g, '<br>')}</div>` : ''}${p.manager ? `<div class="lb">مدير المعمل</div><div><b>${esc(p.manager)}</b>${p.quals ? `<br><span style="font-size:13.5px;color:#374a5c">${esc(p.quals)}</span>` : ''}</div>` : ''}${(p.members || []).length ? `<div class="lb">العضويات والجمعيات</div><ul>${p.members.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${p.qa ? `<div class="qa"><b>ضمان الجودة</b><br>${esc(p.qa).replace(/\n/g, '<br>')}</div>` : ''}${ph.length ? `<div class="lb">للتواصل</div><div>${ph.join(' &nbsp;|&nbsp; ')}</div>` : ''}<div class="lb" style="margin-top:10px">المعلومات التعريفية أعلاه مقدمة من المعمل وهو المسؤول عن صحتها.</div></div>`;
   }
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>التحقق من التقرير</title><style>@font-face{font-family:Cairo;src:url(/font.woff2) format("woff2");font-weight:400 700;font-display:swap}${CSS}</style></head><body><div class="w"><div class="hd"><h1>${esc(kind === 'nf' ? 'التحقق من تقرير معمل' : (lab ? lab.name : ''))}</h1><small>صفحة التحقق من التقرير</small></div><div class="card st ${cls}"><div class="ic">${SVG[kind]}</div><div><h2>${T[0]}</h2><p>${T[1]}</p>${meta}</div></div>${prof}<div class="ft">هذه الصفحة تؤكد فقط صدور التقرير من المعمل وعدم تعديل نتائجه بعد الإصدار. لا تعرض أي نتائج أو بيانات شخصية.</div></div></body></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>التحقق من التقرير</title><style>@font-face{font-family:Cairo;src:url(/font.woff2) format("woff2");font-weight:400 700;font-display:swap}${CSS}</style></head><body><div class="w"><div class="hd"><h1>${esc(kind === 'nf' ? 'التحقق من تقرير معمل' : (lab ? lab.name : ''))}</h1><small>صفحة التحقق من التقرير</small></div><div class="card st ${cls}"><div class="ic">${SVG[kind]}</div><div><h2>${T[0]}</h2><p>${T[1]}</p>${meta}</div></div>${hasCopy ? '<div id="vmsg" class="lb" style="text-align:center;margin-top:12px">جارٍ فتح نسخة التقرير...</div></div><div id="rep" style="padding:8px 0 20px"></div><div class="w"><script src="/viewer.js"></script>' : ''}${prof}<div class="ft">${hasCopy ? 'هذه الصفحة تعرض نسخة مطابقة للتقرير الصادر من المعمل، وتُفتح فقط لمن معه رمز QR المطبوع على التقرير. تنتهي صلاحية النسخة بعد 90 يومًا.' : 'هذه الصفحة تؤكد فقط صدور التقرير من المعمل وعدم تعديل نتائجه بعد الإصدار.'}</div></div></body></html>`;
 }
 
+
+const VIEWER = `(async()=>{const q=s=>document.querySelector(s),c=(location.pathname.match(/\\/v\\/([^\\/]+)/)||[])[1],k=location.hash.replace(/^#/,'');const msg=t=>{const e=q('#vmsg');if(e)e.textContent=t};
+if(!q('#rep'))return;if(!k){msg('لعرض نسخة التقرير امسح رمز QR المطبوع على التقرير بالكاميرا.');return}
+try{const r=await fetch('/c/'+encodeURIComponent(c),{cache:'no-store'});if(!r.ok){msg('تعذر تحميل نسخة التقرير.');return}const j=await r.json(),b=Uint8Array.from(atob(j.ct),x=>x.charCodeAt(0));
+const pad=k.replace(/-/g,'+').replace(/_/g,'/'),kb=Uint8Array.from(atob(pad+'='.repeat((4-pad.length%4)%4)),x=>x.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
+if(pt[0]===1){const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(pt.slice(1));w.close();pt=new Uint8Array(await new Response(ds.readable).arrayBuffer())}else pt=pt.slice(1);
+let h=new TextDecoder().decode(pt);const add='<style>html,body{height:auto!important;min-height:0!important;margin:0!important;background:#fff!important}body{padding:8mm 12mm!important}.pgt{height:auto!important}.pgt>tfoot,.pgt>thead{display:table-row-group!important}body{display:flex!important;flex-direction:column}.pqf{position:static!important;margin-top:10px;order:99}.wm{position:static!important}</style>';
+h=h.replace('</head>',add+'</head>');const W=794,wr=document.createElement('div');wr.style.cssText='margin:0 auto;overflow:hidden;background:#fff;box-shadow:0 2px 12px #0003';const f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.style.cssText='width:'+W+'px;border:0;background:#fff;display:block';const fit=()=>{const sc=Math.min(1,(document.documentElement.clientWidth-16)/W);wr.style.width=(W*sc)+'px';f.style.width=(W*sc)+'px';try{const d=f.contentDocument.documentElement;d.style.zoom=sc;const hh=d.scrollHeight+4;f.style.height=hh+'px';wr.style.height=hh+'px'}catch(e){}};f.onload=fit;addEventListener('resize',fit);wr.appendChild(f);f.srcdoc=h;q('#rep').appendChild(wr);msg('')}
+catch(e){msg('تعذر فتح النسخة. تأكد أنك مسحت رمز QR الأصلي كاملاً.')}})();`;
 const stOf = r => (r.sup || r.h0 !== r.h1) ? 'amended' : 'valid';
-const HTMLH = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" };
+const HTMLH = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" };
 const J = (code, o, extra) => new Response(JSON.stringify(o), { status: code, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }, extra || {}) });
 const TOO = () => page('nf', null, null).replace('الكود غير موجود', 'محاولات كثيرة').replace('لم نعثر على تقرير بهذا الكود. تأكد من الكود المطبوع على التقرير أو تواصل مع المعمل.', 'تم تجاوز عدد المحاولات المسموح. حاول مرة أخرى بعد قليل.');
 // store: {get(key)->obj|null, put(key,obj)}. opts: {ip, font:()=>Uint8Array|null}
@@ -38,22 +49,30 @@ async function handle(req, store, opts) {
   const ip = opts.ip || '?', u = new URL(req.url), url = u.pathname;
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization,Content-Type', 'Access-Control-Allow-Methods': 'GET,POST' } });
   if (url === '/font.woff2') { const b = opts.font && opts.font(); return b ? new Response(b, { headers: { 'Content-Type': 'font/woff2', 'Cache-Control': 'public,max-age=86400' } }) : new Response(null, { status: 404 }); }
+  if (url === '/viewer.js') return new Response(VIEWER, { headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' } });
+  const mc = /^\/c\/([^\/]{1,40})$/.exec(url);
+  if (mc && req.method === 'GET') {
+    if (hit(ip, 'look', 30, 600e3)) return J(429, { error: 'rate' }, { 'Access-Control-Allow-Origin': 'null' });
+    const code = decodeURIComponent(mc[1]).toUpperCase(), r = codeOk(code) ? await store.get('r:' + code) : null;
+    if (!r || !r.ct || stOf(r) !== 'valid' || (r.exp && r.exp < Date.now())) { if (hit(ip, 'miss', 8, 600e3)) return J(429, { error: 'rate' }); return J(404, { error: 'nf' }); }
+    return J(200, { ct: r.ct });
+  }
   const m = /^\/v\/([^\/]{1,40})$/.exec(url);
   if (m && req.method === 'GET') {
     if (hit(ip, 'look', 30, 600e3)) return new Response(TOO(), { status: 429, headers: Object.assign({ 'Retry-After': '600' }, HTMLH) });
     const code = decodeURIComponent(m[1]).toUpperCase(), r = codeOk(code) ? await store.get('r:' + code) : null;
-    if (!r) { const over = hit(ip, 'miss', 8, 600e3); return new Response(over ? TOO() : page('nf', null, null), { status: over ? 429 : 404, headers: HTMLH }); }
+    if (!r || (r.exp && r.exp < Date.now())) { const over = hit(ip, 'miss', 8, 600e3); return new Response(over ? TOO() : page('nf', null, null), { status: over ? 429 : 404, headers: HTMLH }); }
     const lab = await store.get('l:' + r.lab);
-    return new Response(page(stOf(r) === 'valid' ? 'ok' : 'am', { name: r.labName || (lab && lab.name) || '', profile: lab && lab.profile }, r), { status: 200, headers: HTMLH });
+    return new Response(page(stOf(r) === 'valid' ? 'ok' : 'am', { name: r.labName || (lab && lab.name) || '', profile: lab && lab.profile }, r, !!r.ct && stOf(r) === 'valid'), { status: 200, headers: HTMLH });
   }
   if (url.startsWith('/api/v1/')) {
     if (hit(ip, 'api', 300, 600e3)) return J(429, { error: 'rate' });
-    const mm = /^Bearer (lk_[0-9a-f]{48})$/.exec(req.headers.get('authorization') || '');
+    const mm = /^Bearer ([\x21-\x7e]{24,128})$/.exec(req.headers.get('authorization') || '');
     const lab = mm ? await store.get('k:' + await sha(mm[1])) : null;
     if (!lab) return hit(ip, 'authfail', 10, 600e3) ? J(429, { error: 'rate' }) : J(401, { error: 'auth' });
     if (url === '/api/v1/ping' && req.method === 'GET') return J(200, { ok: true, lab: lab.name });
     if (req.method !== 'POST') return J(405, { error: 'method' });
-    const raw = await req.text(); if (raw.length > 60000) return J(413, { error: 'size' });
+    const raw = await req.text(); if (raw.length > (url === '/api/v1/report' ? 4000000 : 60000)) return J(413, { error: 'size' });
     let b; try { b = JSON.parse(raw || '{}'); } catch (e) { return J(400, { error: 'json' }); }
     if (url === '/api/v1/report') {
       const code = String(b.code || '').toUpperCase();
@@ -62,9 +81,16 @@ async function handle(req, store, opts) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.issued || ''))) return J(400, { error: 'date' });
       let r = await store.get('r:' + code);
       if (r && r.lab !== lab.id) return J(409, { error: 'exists' });
-      if (!r) r = { lab: lab.id, labName: lim(b.labName || lab.name, 120), issued: b.issued, h0: b.h, h1: b.h, sup: !!b.sup, t: Date.now() };
+      let ct = null;
+      if (b.ct != null) { if (typeof b.ct !== 'string' || !/^[A-Za-z0-9+\/=]{40,}$/.test(b.ct) || b.ct.length > 3500000) return J(400, { error: 'ct' }); ct = b.ct; }
+      const ttl = 90 * 86400;
+      if (!r) r = { lab: lab.id, labName: lim(b.labName || lab.name, 120), issued: b.issued, h0: b.h, h1: b.h, sup: !!b.sup, t: Date.now(), exp: Date.now() + ttl * 1000 };
       else { r.h1 = b.h; if (b.sup) r.sup = true; if (b.labName) r.labName = lim(b.labName, 120); r.t = Date.now(); }
-      await store.put('r:' + code, r); return J(200, { ok: true, status: stOf(r) });
+      if (b.wd) { r.ct = null; r.wd = true; r.sup = true; }                       // withdraw: remove the copy and mark the code as superseded
+      else if (ct && !r.sup && r.h0 === r.h1) r.ct = ct;                          // keep a copy only while the report is valid
+      if (stOf(r) !== 'valid') r.ct = null;                                       // amended or superseded: no data is kept
+      const left = Math.max(60, Math.floor(((r.exp || (Date.now() + ttl * 1000)) - Date.now()) / 1000));
+      await store.put('r:' + code, r, left); return J(200, { ok: true, status: stOf(r), copy: !!r.ct });
     }
     if (url === '/api/v1/profile') {
       const l = (await store.get('l:' + lab.id)) || { name: lab.name };
