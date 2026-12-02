@@ -1,13 +1,45 @@
-name: Build Windows
-on: workflow_dispatch
+name: بناء ونشر نسخة ويندوز
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "رقم الإصدار (مثال 1.0.5). لو سبته فاضي هيستخدم رقم package.json. لازم يكون نفس رقمه أو أكبر، ومينفعش يكون منشور قبل كده"
+        required: false
+        default: ""
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: فحص رقم الإصدار
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INV: ${{ github.event.inputs.version }}
+        run: |
+          NEWV=$(node -e 'const c=require("./package.json").version,i=(process.env.INV||"").trim();console.log(i||c)')
+          echo "NEWV=$NEWV" >> "$GITHUB_ENV"
+          export NEWV
+          node -e '
+          const cur=require("./package.json").version, nv=process.env.NEWV.trim();
+          const ok=s=>/^\d+\.\d+\.\d+$/.test(s);
+          if(!ok(nv)){console.error("رقم الإصدار لازم يكون بالشكل 1.2.3 : "+nv);process.exit(1)}
+          const a=nv.split(".").map(Number), b=cur.split(".").map(Number);
+          let c=0;for(let i=0;i<3;i++){if(a[i]!==b[i]){c=a[i]>b[i]?1:-1;break}}
+          if(c<0){console.error("الإصدار "+nv+" أقل من الحالي في package.json ("+cur+")");process.exit(1)}
+          console.log("current="+cur+" new="+nv+(c?" (higher, will be applied)":" (same as package.json, ok)"));
+          '
+          if git ls-remote --exit-code --tags origin "refs/tags/v$NEWV" >/dev/null 2>&1; then echo "الإصدار v$NEWV موجود قبل كده (tag). اختار رقم أكبر."; exit 1; fi
+          if gh release view "v$NEWV" >/dev/null 2>&1; then echo "الـ Release v$NEWV موجود قبل كده. اختار رقم أكبر."; exit 1; fi
       - run: npm install
-      - run: npm run dist
-      - uses: actions/upload-artifact@v4
-        with: { name: LabPro-Windows, path: dist/*.exe }
+      - name: ضبط الإصدار
+        run: npm version "$NEWV" --no-git-tag-version --allow-same-version
+      - run: npx electron-builder --win nsis portable --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
