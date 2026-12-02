@@ -30,13 +30,14 @@ function pickDir() {
 }
 function create() {
   DIR = pickDir(); store = createStore(DIR);
+  const wa = require('electron').screen.getPrimaryDisplay().workArea;
   win = new BrowserWindow({
-    width: 1280, height: 800, title: 'LabPro', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, show: false,
+    x: wa.x, y: wa.y, width: wa.width, height: wa.height, title: 'LabPro', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
   });
   Menu.setApplicationMenu(null);
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.control && i.shift && i.key.toLowerCase() === 'i') win.webContents.toggleDevTools(); });
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { try { win.maximize(); } catch (e) {} win.show(); });
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   // Windows: keyboard focus can stay lost after native dialogs or when the window is re-activated. Always hand it back to the page.
@@ -107,6 +108,25 @@ ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   } catch (err) { return { ok: false, err: String(err) }; }
   finally { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} try { win && win.webContents.focus(); } catch (e) {} }
 });
+// ---- auto-update (installer build only; GitHub Releases of labds0/labPro). Any failure or no internet = silent.
+let autoUpdater = null; try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
+function setupUpdates(){
+  if(!autoUpdater||!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return;   // installer builds only
+  autoUpdater.autoDownload=false; autoUpdater.autoInstallOnAppQuit=false;
+  autoUpdater.on('update-available', async i=>{
+    const r=await dialog.showMessageBox(win,{type:'info',buttons:['تنزيل','لاحقاً'],defaultId:0,cancelId:1,title:'LabPro',message:'يوجد تحديث جديد ('+i.version+')',detail:'اضغط تنزيل. بياناتك محفوظة ولن تتأثر.'});
+    if(r.response===0) autoUpdater.downloadUpdate();
+  });
+  autoUpdater.on('download-progress',p=>{try{win.setProgressBar(p.percent/100)}catch(e){}});
+  autoUpdater.on('update-downloaded', async ()=>{
+    try{win.setProgressBar(-1)}catch(e){}
+    const r=await dialog.showMessageBox(win,{type:'info',buttons:['إعادة التشغيل والتحديث','لاحقاً'],defaultId:0,cancelId:1,title:'LabPro',message:'تم تنزيل التحديث'});
+    if(r.response===0){ try{store.close()}catch(e){}; autoUpdater.quitAndInstall(true, true); }
+  });
+  autoUpdater.on('error',()=>{});   // no internet / any error: silent
+  setTimeout(()=>autoUpdater.checkForUpdates().catch(()=>{}),4000);
+}
+
 app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(p === 'serial'));
   session.defaultSession.setPermissionCheckHandler((wc, p) => p === 'serial');
   session.defaultSession.setDevicePermissionHandler(d => d.deviceType === 'serial');
@@ -116,7 +136,7 @@ app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler(
     if (ports.length === 1) return cb(ports[0].portId);
     const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ports.map(p => (p.displayName || p.portName || p.portId) + ' (' + (p.portName || '') + ')').concat(['Cancel']), cancelId: ports.length, message: 'Select serial port' });
     cb(r < ports.length ? ports[r].portId : '');
-  }); create(); });
+  }); create(); setupUpdates(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('before-quit', () => { try { store && store.close(); } catch (e) {} });
 app.on('window-all-closed', () => app.quit());
