@@ -7,7 +7,7 @@ APP:'Clear/Slightly turbid/Turbid/Hazy/Cloudy/Bloody/Milky',
 FAPP:'Pale yellow/Straw yellow/Clear/Slightly turbid/Turbid/Bloody/Purulent/Milky/Xanthochromic',
 SCOL:'Brown/Dark brown/Yellow/Greenish/Green/Black/Red/Clay colored/Pale yellow/Orange',
 DIP:'Negative/Trace/+1/+2/+3/+4',
-DIPNS:'Negative/Trace/+1/+2/+3/+4/No sample received',
+DIPNS:'Negative/Trace/+1/+2/+3/+4/No sample',
 PH:'pH 5.0/pH 5.5/pH 6.0/pH 6.5/pH 7.0/pH 7.5/pH 8.0/pH 8.5/pH 9.0/Slightly/Moderately/Markedly',
 QTY:'Few/Moderate/Many/Loaded/+1/+2/+3/+4',
 CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many',
@@ -20,6 +20,7 @@ GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^
 };
 window.CATALOG_RAW=`
 #هيماتولوجي (Hematology)|EDTA
+Complete Blood Count (EDTA)>>Hemoglobin;g/dL;13-17/12-15.5|RBC;10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;10^3/uL;4-11
 CBC with Differential>>Hemoglobin;g/dL;13-17/12-15.5|RBC;10^6/uL;4.5-5.9/4.1-5.1|HCT;%;40-52/36-46|MCV;fL;80-100|MCH;pg;27-33|MCHC;g/dL;32-36|RDW-CV;%;11.5-14.5|RDW-SD;fL;39-46|Platelets;10^3/uL;150-450|MPV;fL;7.5-11.5|PDW;fL;9-17|PCT;%;0.15-0.4|P-LCR;%;13-43|WBC;10^3/uL;4-11|Neutrophils;%;40-75|Neutrophils (Segmented);%;40-75|Bands;%;0-5|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Metamyelocytes;%;0-0|Myelocytes;%;0-0|Promyelocytes;%;0-0|Blasts;%;0-0|Atypical Lymphocytes;%;0-0|NRBC;/100 WBC;0-0|Neutrophils Absolute;10^3/uL;1.8-7.7|Neutrophils (Segmented) Absolute;10^3/uL;1.8-7.0|Bands Absolute;10^3/uL;0-0.7|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils Absolute;10^3/uL;0-0.5|Basophils Absolute;10^3/uL;0-0.2|Plasma Cells;%;0-0|Platelet Estimate;;o:Adequate/Decreased/Increased|Platelet Clumps;;o:Nil/Present|Anisocytosis;;o:None/Mild/Moderate/Marked|Hypochromia;;o:None/Mild/Moderate/Marked|Microcytosis;;o:None/Mild/Moderate/Marked|Macrocytosis;;o:None/Mild/Moderate/Marked|Poikilocytosis;;o:None/Mild/Moderate/Marked|Polychromasia;;o:None/Mild/Moderate/Marked|Other RBC Changes;;m:None/Target cells/Sickle cells/Rouleaux/Spherocytes/Schistocytes/Teardrop cells/Elliptocytes/Basophilic stippling~$QTY@1|Malaria Parasites;;o:Not seen/Seen|Toxic Granulation;;o:None/Present|Vacuolation;;o:None/Present|Dohle Bodies;;o:None/Present|Hypersegmentation;;o:None/Present|Smudge Cells;;o:None/Few/Many
 Differential Count>>Neutrophils;%;40-75|Lymphocytes;%;20-45|Monocytes;%;2-10|Eosinophils;%;1-6|Basophils;%;0-1|Band forms;%;0-5|Immature Granulocytes;%;0-0.6|Neutrophils Absolute;10^3/uL;1.8-7.7|Lymphocytes Absolute;10^3/uL;1-4.8|Monocytes Absolute;10^3/uL;0.2-1|Eosinophils Absolute;10^3/uL;0-0.5|Basophils Absolute;10^3/uL;0-0.2|Blasts;%;o:Absent/Present
 Hemoglobin;g/dL;13-17/12-15.5;l=Anemia: correlate with MCV/MCH and iron studies.;h=Polycythemia: correlate clinically.
@@ -593,7 +594,6 @@ Phenobarbital;ug/mL;15-40
 Lamotrigine;ug/mL;3-14
 Levetiracetam;ug/mL;12-46
 Topiramate;ug/mL;5-20
-Digoxin;ng/mL;0.8-2
 Theophylline;ug/mL;10-20
 Vancomycin Trough;ug/mL;10-20
 Vancomycin Peak;ug/mL;30-40
@@ -720,23 +720,14 @@ Urine Calcium (Spot);mg/dL;t:Report
 Urine Urea (Spot);mg/dL;t:Report
 24-Hour Urine Collection (Calculated)>>Urine Volume 24h;mL;800-2000|Urine Creatinine (conc.);mg/dL;t:Report|Urine Protein (conc.);mg/dL;t:Report|Urine Urea (conc.);mg/dL;t:Report|Urine Uric Acid (conc.);mg/dL;t:Report|Urine Sodium (conc.);mmol/L;t:Report|Urine Potassium (conc.);mmol/L;t:Report|Urine Calcium (conc.);mg/dL;t:Report|Urine Phosphorus (conc.);mg/dL;t:Report|Serum Creatinine (for clearance);mg/dL;t:Report|Urine Protein 24h;mg/24h;<150|Urine Creatinine 24h;g/24h;0.8-2.0|Urine Urea 24h;g/24h;12-20|Urine Uric Acid 24h;mg/24h;250-750|Urine Sodium 24h;mmol/24h;40-220|Urine Potassium 24h;mmol/24h;25-125|Urine Calcium 24h;mg/24h;100-300|Urine Phosphorus 24h;g/24h;0.4-1.3|Creatinine Clearance;mL/min;85-125
 #إضافات شائعة (Common additions)|Serum
-Complement C3;mg/dL;90-180
-Complement C4;mg/dL;10-40
-Anti-HBc Total;;o:Negative/Positive
-Anti-HBc IgM;;o:Negative/Positive
 Varicella Zoster IgG;;o:Negative/Positive
 Varicella Zoster IgM;;o:Negative/Positive
 Syphilis TPHA;;o:Non-reactive/Reactive
 Schistosoma Antibody;;o:Negative/Positive
-Entamoeba histolytica Antibody;;o:Negative/Positive
-Coombs Test Direct;;o:Negative/Positive
-Coombs Test Indirect;;o:Negative/Positive
 TB Quantiferon;;o:Negative/Positive/Indeterminate
 Urine Electrolytes (Na, K, Cl);mmol/L;t:Report
-Anti-Sperm Antibody (Serum);;o:Negative/Positive
 Fluid LDH;U/L;t:Report
 Fluid Protein;g/dL;t:Report
-Bone Marrow Aspiration Report;;t:Report
 Biopsy Histopathology Report;;t:Report
 Anemia Profile>>Hemoglobin;g/dL;13-17/12-15.5|MCV;fL;80-100|Ferritin;ng/mL;30-400/13-150|Serum Iron;ug/dL;65-175/50-170|TIBC;ug/dL;250-450|UIBC;ug/dL;110-370|Transferrin Saturation;%;20-50|Vitamin B12;pg/mL;197-771|Folate (Serum);ng/mL;3.9-26.8|Reticulocyte Count;%;0.5-2.5
 Celiac Profile>>Tissue Transglutaminase IgA;U/mL;<20|Anti-Endomysial IgA;;o:Negative/Positive|Anti-Gliadin IgG (Deamidated);U/mL;<20|Total IgA;mg/dL;70-400
