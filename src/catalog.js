@@ -1,4 +1,4 @@
-// LabPro catalog. Line format:  Name;unit;range;key=value...   Panel: Name>>sub|sub|sub
+// QLS catalog. Line format:  Name;unit;range;key=value...   Panel: Name>>sub|sub|sub
 // range: a-b | a-b/c-d (male/female) | <a | >a | o:Normal/Abn1/Abn2 (first option is normal) | t:free text reference
 // keys: c=default comment, h=comment if high, l=comment if low, a=comment if abnormal option, s=sample
 window.CATALOG_LISTS={

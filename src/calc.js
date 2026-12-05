@@ -1,4 +1,4 @@
-// LabPro calculated parameters. Standard published formulas. A value is calculated only when every input exists.
+// QLS calculated parameters. Standard published formulas. A value is calculated only when every input exists.
 // Calculated values are marked, can be overwritten by typing, and are never a replacement for a measured result when the lab prefers measuring.
 (function () {
   const U = {

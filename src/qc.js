@@ -1,4 +1,4 @@
-// LabPro QC: Levey-Jennings charts + Westgard multirules. Demo content until the lab sets its own means/SDs.
+// QLS QC: Levey-Jennings charts + Westgard multirules. Demo content until the lab sets its own means/SDs.
 const QC={sel:'',n:30,mode:'',pg:0,sp:0,msg:''};
 const QCR=[['1-2s','تحذير',1],['1-3s','رفض',0],['2-2s','رفض',0],['R-4s','رفض',0],['4-1s','رفض',0],['10x','رفض',0]];
 const QCRD={'1-2s':'قيمة خارج ±2SD (تحذير فقط)','1-3s':'قيمة خارج ±3SD (خطأ عشوائي)','2-2s':'قيمتان متتاليتان خارج ±2SD في نفس الاتجاه (خطأ منتظم)','R-4s':'فرق بين مستويين في نفس الدورة أكبر من 4SD (خطأ عشوائي)','4-1s':'أربع قيم متتالية خارج 1SD في نفس الاتجاه (خطأ منتظم)','10x':'عشر قيم متتالية في جهة واحدة من المتوسط (خطأ منتظم)'};

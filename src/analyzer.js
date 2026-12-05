@@ -1,4 +1,4 @@
-/* LabPro analyzer import (one-way, reviewed, never auto-approved). Parsing is template-driven until a real device capture is available. */
+/* QLS analyzer import (one-way, reviewed, never auto-approved). Parsing is template-driven until a real device capture is available. */
 var AN={sub:'cap',raw:'',hex:false,port:null,rd:null,run:false,msg:''};
 function anS(){const s=S.settings;s.an=s.an||{};const a=s.an;a.baud=a.baud||9600;a.data=a.data||8;a.par=a.par||'none';a.stop=a.stop||1;a.dev=a.dev||'Micro Lab RX-50V';a.on=a.on||false;a.delim=a.delim||',';a.cols=a.cols||'pid,code,res,unit,date';a.match=a.match||'code';a.map=a.map||[];return a}
 var AN_DEF=[['GLU','Glucose','mg/dL'],['TRIG','Triglycerides','mg/dL'],['CHOL','Cholesterol','mg/dL'],['SGPT','ALT','U/L'],['SGOT','AST','U/L'],['A1C','HbA1c','%'],['CRP','CRP',''],['HGB','Hemoglobin','g/dL'],['UREA','Urea','mg/dL'],['CRTN','Creatinine','mg/dL']];

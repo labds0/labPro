@@ -3,8 +3,8 @@ const QR=(()=>{const EXP=new Array(512),LOG=new Array(256);let x=1;for(let i=0;i
  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
  const gen=n=>{let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);g.forEach((c,j)=>{ng[j]^=c;ng[j+1]^=mul(c,EXP[i])});g=ng}return g};
  const rs=(d,n)=>{const g=gen(n),r=new Array(n).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);if(f)g.slice(1).forEach((c,i)=>{r[i]^=mul(c,f)})});return r};
- const V={1:[26,16,10,1],2:[44,28,16,1],3:[70,44,26,1],4:[100,64,18,2],5:[134,86,24,2]},AP={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30]};
- function make(text,fm){const by=[...new TextEncoder().encode(text)];let v=0;for(let k=1;k<=5;k++)if(by.length<=V[k][1]-2){v=k;break}if(!v)throw new Error('qr too long');
+ const V={1:[26,16,10,1],2:[44,28,16,1],3:[70,44,26,1],4:[100,64,18,2],5:[134,86,24,2],6:[172,108,16,4]},AP={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34]};
+ function make(text,fm){const by=[...new TextEncoder().encode(text)];let v=0;for(let k=1;k<=6;k++)if(by.length<=V[k][1]-2){v=k;break}if(!v)throw new Error('qr too long');
   const [tot,dc,ec,nb]=V[v],bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>i)&1)};put(4,4);put(by.length,8);by.forEach(b=>put(b,8));for(let i=0;i<4&&bits.length<dc*8;i++)bits.push(0);while(bits.length%8)bits.push(0);
   const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=0;cw.length<dc;p++)cw.push(p%2?0x11:0xec);
   const per=dc/nb,blocks=[];for(let b=0;b<nb;b++){const d=cw.slice(b*per,(b+1)*per);blocks.push({d,e:rs(d,ec)})}
@@ -32,9 +32,10 @@ const QR=(()=>{const EXP=new Array(512),LOG=new Array(256);let x=1;for(let i=0;i
 // ---- Report verification code + WhatsApp hand-off (item 4)
 const VC_AL='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function vcChk(s){let a=0;for(const ch of s)a=(a*31+VC_AL.indexOf(ch)+1)%1021;return VC_AL[a%32]+VC_AL[Math.floor(a/32)%32]}
+function vcKey(){const b=new Uint8Array(16);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function vcNew(){const b=new Uint8Array(10);crypto.getRandomValues(b);let s='';b.forEach(x=>s+=VC_AL[x%32]);return s+vcChk(s)}
 function vcFmt(c){return c.slice(0,5)+'-'+c.slice(5,10)+'-'+c.slice(10)}
-function vcParse(t){t=String(t||'').toUpperCase().replace(/^\s*LABPRO\s*:/,'').replace(/[^A-Z0-9]/g,'');if(t.length!=12)return null;for(const ch of t)if(VC_AL.indexOf(ch)<0)return null;return{code:t,ok:vcChk(t.slice(0,10))==t.slice(10)}}
+function vcParse(t){t=String(t||'').toUpperCase().replace(/^\s*(QLS|LABPRO)\s*:/,'').replace(/[^A-Z0-9]/g,'');if(t.length!=12)return null;for(const ch of t)if(VC_AL.indexOf(ch)<0)return null;return{code:t,ok:vcChk(t.slice(0,10))==t.slice(10)}}
 function vcCanon(v,ks){const p=S.patients.find(x=>x.id==v.pid)||{};const T=targets(v,ks||v.items.map((_,k)=>k));
  return JSON.stringify([v.id,p.code,p.name,p.dob,p.age,p.sex,T.map(i=>[i.name,i.res,i.unit,(i.sub||[]).map(x=>[x.name,x.res,x.unit]),i.comment||'']),v.rnote||''])}
 function vcHash(v,ks){const s=vcCanon(v,ks);
@@ -45,18 +46,18 @@ function vcScope(ks){return ks?ks.slice().sort((a,b)=>a-b).join(','):'all'}
 function vcIssue(v,ks){const sc=vcScope(ks),h=vcHash(v,ks);v.vcs=v.vcs||[];let c=v.vcs.find(x=>x.sc==sc&&!x.sup&&x.h==h);if(c)return c;
  v.vcs.forEach(x=>{if(x.sc==sc&&!x.sup)x.sup=Date.now()});
  let code;do{code=vcNew()}while(S.visits.some(x=>(x.vcs||[]).some(y=>y.code==code)));
- c={code,h,sc,t:Date.now(),by:(typeof audUser=='function'?audUser():'')};v.vcs.push(c);save();if(typeof qvKick=='function')qvKick();return c}
+ c={code,h,sc,k:vcKey(),t:Date.now(),by:(typeof audUser=='function'?audUser():'')};v.vcs.push(c);save();if(typeof qvKick=='function')qvKick();return c}
 function vcFind(code){for(const v of S.visits){const c=(v.vcs||[]).find(y=>y.code==code);if(c)return{v,c}}return null}
 function vcState(v,c){if(c.sup)return'sup';const ks=c.sc=='all'?null:c.sc.split(',').map(Number);if(!(v.status>=4||(ks&&ks.every(k=>okI(v,k)))))return'chg';try{return vcHash(v,ks)==c.h?'ok':'chg'}catch(e){return'chg'}}
 function vcBlock(v,ks,ok){if(!ok||window._cssOnly||S.settings.vqOn===false)return'';let c;try{c=vcIssue(v,ks)}catch(e){return''}
  const d=new Date(c.t),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- let pay='LABPRO:'+vcFmt(c.code),on=false,svg='';if(typeof qvOn=='function'&&qvOn()){try{svg=QR.svg(qvUrl(c.code),'19mm');on=true}catch(e){svg=''}}
+ let pay='QLS:'+vcFmt(c.code),on=false,svg='';if(typeof qvOn=='function'&&qvOn()){try{svg=QR.svg(qvUrl(c.code,c),'19mm');on=true}catch(e){svg=''}}
  if(!svg)svg=QR.svg(pay,'19mm');
  const txt=on?`<b>Report verification</b><br>Scan the QR code, or open the web address printed below, to confirm that this report was issued by this laboratory and has not been changed. The page shows no results and no personal data.<br><span class="vc">${esc(qvUrl(c.code).replace(/^https?:\/\//,''))}</span>`:`<b>Report verification</b><br>Code: <span class="vc">${vcFmt(c.code)}</span><br>Issued ${ds}. To confirm this report, give the code to the issuing laboratory. The code contains no patient data.`;
  return `<div class="vq">${svg}<div class="vt">${txt}</div></div>`}
 function vcMini(v,ks,ok){if(!ok||window._cssOnly||S.settings.vqOn===false)return'';let c;try{c=vcIssue(v,ks)}catch(e){return''}
- let on=false,svg='';if(typeof qvOn=='function'&&qvOn()){try{svg=QR.svg(qvUrl(c.code),'12mm');on=true}catch(e){svg=''}}
- if(!svg)svg=QR.svg('LABPRO:'+vcFmt(c.code),'12mm');
+ let on=false,svg='';if(typeof qvOn=='function'&&qvOn()){try{svg=QR.svg(qvUrl(c.code,c),'13mm');on=true}catch(e){svg=''}}
+ if(!svg)svg=QR.svg('QLS:'+vcFmt(c.code),'12mm');
  const t=on?esc(qvUrl(c.code).replace(/^https?:\/\//,'')):vcFmt(c.code);
  return `<div class="pqr">${svg}<div class="pqt"><b>Scan to verify this report</b><br><span class="vc">${t}</span></div></div>`}
 const VCT={ok:['#1b5e20','#e8f5e9','صالح','الكود صادر من هذا المعمل، ونتائج التقرير الحالية في النظام مطابقة لما صدر وقت الإصدار.'],
@@ -64,8 +65,8 @@ const VCT={ok:['#1b5e20','#e8f5e9','صالح','الكود صادر من هذا �
  sup:['#8a5a00','#fff3e0','كود قديم','تم إصدار كود أحدث لنفس التقرير بعد تعديل. التقرير المطبوع بهذا الكود لا يطابق النسخة الحالية.'],
  bad:['#b71c1c','#ffebee','كود غير صحيح','الكود به خطأ في الكتابة (فشل فحص الأرقام). أعد إدخاله.'],
  nf:['#b71c1c','#ffebee','غير موجود','لا يوجد تقرير بهذا الكود في هذا المعمل.']};
-function vfCheck(){const el=$('#vfres');if(!el)return;const q=vcParse(($('#vf_c')||{}).value);const box=(k,x)=>{const t=VCT[k];el.innerHTML=`<div style="background:${t[1]};color:#111;border-right:6px solid ${t[0]};border-radius:6px;padding:6px 10px"><b style="color:${t[0]};font-size:15px">${t[2]}</b><div style="margin-top:3px">${t[3]}</div>${x||''}</div>`};
- if(!String(($('#vf_c')||{}).value||'').trim()){el.innerHTML='';return}
+function vfCheck(val,el0){const el=el0||$('#vfres');if(!el)return;let raw=val!=null?val:(($('#vf_c')||{}).value);{const um=String(raw||'').match(/\/v\/([A-Za-z0-9-]{12,16})/);if(um)raw=um[1]}const q=vcParse(raw);const box=(k,x)=>{const t=VCT[k];el.innerHTML=`<div style="background:${t[1]};color:#111;border-right:6px solid ${t[0]};border-radius:6px;padding:6px 10px"><b style="color:${t[0]};font-size:15px">${t[2]}</b><div style="margin-top:3px">${t[3]}</div>${x||''}</div>`};
+ if(!String(raw||'').trim()){el.innerHTML='';return}
  if(!q||!q.ok)return box('bad');const f=vcFind(q.code);if(!f)return box('nf');const p=pat(f.v.pid),st=vcState(f.v,f.c),d=new Date(f.c.t);
  box(st,`<div style="margin-top:6px;font-size:13px;color:#111;line-height:1.6">المريض: <b>${esc(p.name||'')}</b> ${esc(p.code||'')} | الزيارة: ${esc(f.v.no||'')}<br>الإصدار: <span dir="ltr" style="unicode-bidi:embed">${d.toLocaleString('en-GB')}</span> | بواسطة: ${esc(f.c.by||'')} | ${f.c.sc=='all'?'التقرير كاملاً':'جزء من التقرير'}${typeof qvOn=='function'&&qvOn()?' | الخادم: '+(f.c.up?(qvPend(f.v,f.c)?'بانتظار تحديث الحالة':'مزامَن'):'بانتظار الرفع'):''}</div>`)}
 function vfView(){const s=S.settings;return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><button class="s" onclick="sset='';draw()" style="margin:0">→ الإعدادات</button><h3 style="margin:0">التحقق من التقارير والواتساب</h3><span style="flex:1"></span><button class="g" onclick="saveSet();alert('تم الحفظ')" style="margin:0">حفظ</button></div>

@@ -1,4 +1,4 @@
-// LabPro interpretive comment engine (rule-based, no AI service).
+// QLS interpretive comment engine (rule-based, no AI service).
 // CONS.build(v,p,i,ctx) -> {t:text, spec:'Hematology', gen:bool, n:int}
 // Builds a consultant-style comment from the ACTUAL abnormal values of one panel (item i)
 // and, where a pattern needs it, from other results in the same visit.

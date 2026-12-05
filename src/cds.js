@@ -1,4 +1,4 @@
-// LabPro decision-support layer: critical values, delta/consistency checks, pattern suggestions.
+// QLS decision-support layer: critical values, delta/consistency checks, pattern suggestions.
 // General adult reference thresholds from commonly used lab references. They are NOT the lab's policy:
 // the laboratory must verify every limit against its own critical-value policy and analyzer/kit ranges.
 // Output is an alert/suggestion for the laboratory specialist or physician. It is never a diagnosis.

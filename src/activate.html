@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:">
+<title>QLS - تفعيل البرنامج</title>
+<style>
+@font-face{font-family:'Cairo';src:url('fonts/Cairo.woff2') format('woff2');font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 70% 0%,#e6f1fa,#f4f7fa 60%);font-family:'Cairo',Tahoma,Arial,sans-serif;color:#10304a;display:flex;align-items:center;justify-content:center;padding:24px}
+.c{width:760px;max-width:100%;background:#fff;border-radius:18px;box-shadow:0 10px 40px #0e3b5c26;padding:26px 34px 22px}
+.h{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.h img{width:64px;height:64px;flex:none}
+h1{margin:0;font-size:25px;font-weight:700}
+.sb{font-size:12.5px;color:#5a7288;direction:ltr;text-align:right;letter-spacing:.2px}
+.p{font-size:14px;color:#46607a;line-height:1.8;margin:6px 0}
+.t{font-size:16px;font-weight:700;margin:14px 0 6px}
+.code{direction:ltr;font:700 22px Consolas,monospace;letter-spacing:2px;background:#eef4fa;border:1px solid #c9d9e8;border-radius:10px;padding:12px;text-align:center;margin:6px 0}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+button{padding:10px 20px;border:0;border-radius:10px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.b{background:#0e3b5c;color:#fff}.b:hover{background:#15507a}
+.s{background:#e3ebf3;color:#0e3b5c}.s:hover{background:#d5e2ee}
+.g{background:#1e8c5a;color:#fff}.g:hover{background:#22a068}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.7;display:none}
+.msg.ok{display:block;background:#e4f5ea;color:#14532d;border:1px solid #86d4a3}
+.msg.bad{display:block;background:#fdeaea;color:#8a1c1c;border:1px solid #e6a3a3}
+.msg.warn{display:block;background:#fff4e5;color:#7a4b00;border:1px solid #f0c27a}
+.ft{margin-top:16px;font-size:12px;color:#8aa0b4;text-align:center;line-height:1.7}
+.drop{border:2px dashed #b8cbdc;border-radius:12px;padding:16px;text-align:center;color:#6b7f93;font-size:13.5px;margin-top:12px;transition:.15s}
+.drop.on{border-color:#1e8c5a;background:#f0fbf5;color:#14532d}
+</style></head><body>
+<div class="c">
+ <div class="h"><img id="mk" alt="QLS"><div style="flex:1"><h1>تفعيل البرنامج</h1><div class="sb">QLS - Quality Laboratory System</div></div></div>
+ <div class="p" id="lead">البرنامج مش مفعّل على الجهاز ده. ابعت "كود الجهاز" اللي تحت لمزوّد البرنامج على واتساب، وهيوصلك ملف تفعيل صغير تعمله دبل كليك.</div>
+ <div class="t">كود الجهاز</div>
+ <div class="code" id="dev">----</div>
+ <div class="row"><button class="s" id="copy">نسخ الكود</button><button class="s" id="save">حفظ كملف</button></div>
+ <div class="t">ملف التفعيل</div>
+ <div class="p" style="margin-top:0">لو الملف عندك، اضغط عليه دبل كليك وهو بيفتح البرنامج لوحده. أو اختاره من هنا:</div>
+ <div class="row"><button class="g" id="open">فتح ملف التفعيل</button><button class="s" id="bak">نسخة احتياطية من البيانات</button><button class="s" id="quit" style="margin-right:auto">خروج</button></div>
+ <div class="drop" id="drop">اسحب ملف التفعيل (.lic) هنا</div>
+ <div class="msg" id="msg"></div>
+ <div class="ft" id="ft">التفعيل بيتم مرة واحدة على الجهاز وبيشتغل بدون إنترنت. بياناتك ما بتتمسحش.</div>
+</div>
+<script>
+const MARKC='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIj4KICA8cGF0aCBkPSJNMjM1LjAwMCAwLjAwMCBMNzY1LjAwMCAwLjAwMCBDODk0Ljc4NyAwLjAwMCAxMDAwLjAwMCAxMDUuMjEzIDEwMDAuMDAwIDIzNS4wMDAgTDEwMDAuMDAwIDc2NS4wMDAgQzEwMDAuMDAwIDg5NC43ODcgODk0Ljc4NyAxMDAwLjAwMCA3NjUuMDAwIDEwMDAuMDAwIEwyMzUuMDAwIDEwMDAuMDAwIEMxMDUuMjEzIDEwMDAuMDAwIDAuMDAwIDg5NC43ODcgMC4wMDAgNzY1LjAwMCBMMC4wMDAgMjM1LjAwMCBDMC4wMDAgMTA1LjIxMyAxMDUuMjEzIDAuMDAwIDIzNS4wMDAgMC4wMDAgWiBNNzYxLjI1MCA1MDAuMDAwIEM3NjEuMjUwIDM1NS43MTYgNjQ0LjI4NCAyMzguNzUwIDUwMC4wMDAgMjM4Ljc1MCBDMzU1LjcxNiAyMzguNzUwIDIzOC43NTAgMzU1LjcxNiAyMzguNzUwIDUwMC4wMDAgQzIzOC43NTAgNjQ0LjI4NCAzNTUuNzE2IDc2MS4yNTAgNTAwLjAwMCA3NjEuMjUwIEM2NDQuMjg0IDc2MS4yNTAgNzYxLjI1MCA2NDQuMjg0IDc2MS4yNTAgNTAwLjAwMCBaIE02NTkuNTAwIDUwMC4wMDAgQzY1OS41MDAgNTg4LjA4OSA1ODguMDg5IDY1OS41MDAgNTAwLjAwMCA2NTkuNTAwIEM0MTEuOTExIDY1OS41MDAgMzQwLjUwMCA1ODguMDg5IDM0MC41MDAgNTAwLjAwMCBDMzQwLjUwMCA0MTEuOTExIDQxMS45MTEgMzQwLjUwMCA1MDAuMDAwIDM0MC41MDAgQzU4OC4wODkgMzQwLjUwMCA2NTkuNTAwIDQxMS45MTEgNjU5LjUwMCA1MDAuMDAwIFoiIGZpbGw9IiMxQjI0MzAiLz4KICA8cGF0aCBkPSJNNTgxLjQ3MCA2NDkuNTMwIEw3MTMuNDcwIDc4MS41MzAgTDc4MS41MzAgNzEzLjQ3MCBMNjQ5LjUzMCA1ODEuNDcwIFoiIGZpbGw9IiMxRThFNkUiLz4KPC9zdmc+Cg==';
+const A=window.QLSACT||null;
+const $=s=>document.querySelector(s);
+const DEMO={dev:'7K3M-Q9TD-2XPA-W4HC-81ZR-5NFB',parts:3,vm:false,reason:'unlicensed',type:'',exp:'',leftMs:0};
+let ST=DEMO;
+const TXT={
+ unlicensed:'البرنامج مش مفعّل على الجهاز ده. ابعت "كود الجهاز" اللي تحت لمزوّد البرنامج على واتساب، وهيوصلك ملف تفعيل صغير تعمله دبل كليك.',
+ otherdevice:'ملف التفعيل ده مش لجهازك. ابعت كود الجهاز اللي تحت وهو هيجيلك ملف جديد. مفيش حاجة من بياناتك اتغيرت.',
+ expired:'الترخيص المؤقت انتهى. ابعت كود الجهاز اللي تحت وهو هيجيلك ملف جديد.',
+ badsig:'ملف التفعيل مش سليم أو اتعدّل. اطلب ملف جديد بالكود اللي تحت.',
+ badfile:'الملف ده مش ملف تفعيل QLS. اختار الملف اللي وصلك من مزوّد البرنامج.',
+ noread:'تعذّر قراءة بصمة الجهاز. جرّب تشغيل البرنامج كمسؤول، أو ابعت الصورة دي لمزوّد البرنامج.',
+ ok:'تم التفعيل. البرنامج هيفتح حالًا.',
+ emg:'ترخيص مؤقت شغّال — باقي ',
+};
+function render(){
+ $('#dev').textContent=ST.dev||'----';
+ const m=$('#msg');let cls='',txt='';
+ if(ST.vm){cls='warn';txt='البرنامج مش مدعوم على الأجهزة الوهمية (Virtual Machine). البصمة هنا مش ثابتة، فالتفعيل مش مضمون.'}
+ if(ST.parts&&ST.parts<3&&!ST.vm){cls='warn';txt='تعذّر قراءة جزء من بصمة الجهاز. البرنامج هيفتح، بس لو الكود اتغير ابعت الصورة دي لمزوّد البرنامج.'}
+ if(ST.reason==='ok'||ST.reason==='emg'){cls='ok';txt=TXT.ok}
+ else if(ST.reason==='otherdevice'){cls='bad';txt=TXT.otherdevice}
+ else if(ST.reason==='expired'){cls='bad';txt=TXT.expired}
+ else if(ST.reason==='badsig'){cls='bad';txt=TXT.badsig}
+ else if(ST.reason==='badfile'){cls='bad';txt=TXT.badfile}
+ else if(ST.reason==='noread'){cls='warn';txt=TXT.noread}
+ if(ST.type==='emg'&&ST.leftMs>0){cls='warn';txt=(txt?txt+' ':'')+'ترخيص مؤقت — باقي '+leftTxt(ST.leftMs)}
+ if(txt){m.className='msg '+cls;m.textContent=txt}else{m.className='msg'}
+ if(ST.reason==='ok'||ST.reason==='emg'){setTimeout(()=>{try{A&&A.done()}catch(e){}},1400)}
+}
+function leftTxt(ms){const h=Math.floor(ms/3600000),d=Math.floor(h/24);return d>=1?(d+' يوم و'+(h%24)+' ساعة'):(h+' ساعة و'+Math.floor((ms%3600000)/60000)+' دقيقة')}
+async function act(path){
+ if(!A){$('#msg').className='msg bad';$('#msg').textContent='مش متاح في وضع المعاينة.';return}
+ const st=await A.activate(path);if(st){ST=st;render()}
+}
+$('#copy').onclick=()=>{if(A)A.copy(ST.dev);else navigator.clipboard.writeText(ST.dev);
+ const m=$('#msg');m.className='msg ok';m.textContent='تم نسخ كود الجهاز. ابعته لمزوّد البرنامج.';};
+$('#save').onclick=()=>{A&&A.saveCode(ST.dev)};
+$('#open').onclick=async()=>{if(A){const st=await A.pickFile();if(st){ST=st;render()}}};
+$('#bak').onclick=()=>{A&&A.backup()};
+$('#quit').onclick=()=>{A&&A.quit()};
+const dz=$('#drop');
+['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',ev=>{const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f&&A)A.activatePath(f.path).then(st=>{if(st){ST=st;render()}})});
+(async()=>{
+ const m=document.getElementById('mk');
+ m.src=MARKC;
+ if(A){const st=await A.state();if(st){ST=st}}
+ render();
+ if(A&&A.onState)A.onState(st=>{if(st){ST=st;render()}});
+})();
+</script></body></html>

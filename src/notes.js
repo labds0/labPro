@@ -1,4 +1,4 @@
-// LabPro per-test report notes and staged reference text. DEMO CONTENT: general published references, to be reviewed by the laboratory specialist.
+// QLS per-test report notes and staged reference text. DEMO CONTENT: general published references, to be reviewed by the laboratory specialist.
 // NOTES.get(leaf, flag, patient) -> array of note lines for the footnote block under the panel.
 // NOTES.ref(leaf, patient) -> array of extra reference lines (staged ranges) shown in the Reference Range column.
 (function(){

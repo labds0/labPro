@@ -1,4 +1,4 @@
-/* LabPro system setup: printers, PDF folders, options, branches, titles, units, comments, groups, barcode names, antibiotics, sending */
+/* QLS system setup: printers, PDF folders, options, branches, titles, units, comments, groups, barcode names, antibiotics, sending */
 var ADV={t:'opt'};
 function lst(k){const s=S.settings;if(!Array.isArray(s[k]))s[k]=[];return s[k]}
 function CMS(){const s=S.settings;if(!Array.isArray(s.cmts))s.cmts=(window.IMPORT&&IMPORT.comments?IMPORT.comments:[]).map(c=>({text:c.text,name:c.name||''}));return s.cmts}
