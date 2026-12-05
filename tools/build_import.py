@@ -1,3 +1,4 @@
+import os
 # One-time builder: reads the old Access database (reference tables only: tests, units, ranges, prices, antibiotics, ready comments).
 # It never reads patient, visit or result tables. Output: src/imported.js
 import pickle,collections,json,re,sys
@@ -55,5 +56,5 @@ for r in ta:
     tests.append({'code':r['code'],'name':name,'abre':cl(r['Abre'] or ''),'unit':unit,'range':rng,'bands':[b for b in bands] if len(bands)>1 else [],'cat':cl(r['profname'] or 'Other'),'sample':cl(r['tube'] or ''),'price':pv,'pmulti':sorted(set(p)) if p and len(set(p))>1 else None,'order':r['Order']})
 out={'tests':tests,'abx':sorted({cl(a['Antibiotic']) for a in ab if a['Antibiotic']}),'abxAbbr':{cl(a['Antibiotic']):cl(a['Abrev']) for a in ab if a['Antibiotic'] and a['Abrev']},
  'comments':[{'for':cl(c['Pname'] or ''),'text':re.sub(r'\s+',' ',str(c['Comment']).replace('\r',' ').replace('\n',' ')).strip()} for c in cm if c['Comment'] and str(c['Comment']).strip()]}
-open('/downloads/LabPro/src/imported.js','w').write('window.IMPORT='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';')
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','imported.js'),'w').write('window.IMPORT='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';')
 print(len(tests),'tests',sum(1 for t in tests if t['price']),'priced',sum(1 for t in tests if t['pmulti']),'multi-price',sum(1 for t in tests if t['bands']),'banded',sum(1 for t in tests if t['range']),'with range',len(out['abx']),'abx',len(out['comments']),'comments')
