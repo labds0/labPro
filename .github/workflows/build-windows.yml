@@ -43,3 +43,9 @@ jobs:
       - run: npx electron-builder --win nsis portable --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: رفع ملفات التثبيت للتحميل من Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: QLS-Windows
+          path: dist/*.exe
+          if-no-files-found: error
