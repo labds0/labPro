@@ -177,7 +177,7 @@ html{background:#e8eef5}html:has(body.night){background:#0b182c}@media print{htm
 <script src="interp.js"></script>
 <script src="notes.js"></script>
 <script src="prices.js"></script>
-<script src="verify.js"></script>
+<script src="qvdefaults.js"></script><script src="verify.js"></script>
 <script src="qc.js"></script>
 <script src="online.js"></script>
 <script src="abbr.js"></script>
@@ -1830,8 +1830,18 @@ function seedDemo(force){try{if(!S.tests.length)return;if(!force&&(S.patients.le
  save()}catch(e){console.warn('seed',e)}}
 function loadDemo(){if(!confirm('إضافة 15 حالة تجريبية (بأسماء مخترعة) لبياناتك الحالية؟ يمكن حذفها لاحقًا بزر حذف الحالات التجريبية.'))return;seedDemo(true);location.reload()}
 function clearDemo(){if(!confirm('حذف الحالات التجريبية؟'))return;S.visits=S.visits.filter(v=>!v.demo);S.patients=S.patients.filter(p=>!p.demo);S.doctors=(S.doctors||[]).filter(d=>!d.demo);save();location.reload()}
+function qvSeedDefaults(){try{
+ const D=(typeof QVD!=='undefined'&&QVD)||{};if(!D.URL&&!D.KEY)return 0;
+ if(!S.qv||typeof S.qv!='object')S.qv={on:false,url:'',key:'',secret:'',last:0,err:'',pd:0};
+ const nz=v=>String(v||'').replace(/\/+$/,'');
+ let ch=false;
+ if(D.URL&&!S.qv.url){S.qv.url=nz(D.URL);ch=true}
+ if(D.KEY&&!S.qv.key){S.qv.key=String(D.KEY);ch=true}
+ if(!S.qv.autoon){S.qv.autoon=1;ch=true;if(S.qv.url&&S.qv.key&&!S.qv.on){S.qv.on=true;S.qv.pd=1}}
+ if(ch)save();
+ return ch?1:0}catch(e){return 0}}
 async function firstSeed(){if(S.tests.length)return 0;try{const C=parseCatalog();if(!C.length)return 0;C.forEach(t=>S.tests.push(Object.assign(JSON.parse(JSON.stringify(t)),{id:uid(),price:0,cost:0})));try{refBandsApply()}catch(e){}try{autoCatalog()}catch(e){}try{priceFill()}catch(e){}S.settings.seeded=Date.now();save();return S.tests.length}catch(e){return 0}}
-async function boot(){window._audMute=1;try{await firstSeed()}catch(e){}autoCatalog();try{catFix()}catch(e){console.error('catFix',e)}if(STORE_INFO.mode!=='file')seedDemo();try{if(accAll())save()}catch(e){}
+async function boot(){window._audMute=1;try{await firstSeed()}catch(e){}try{qvSeedDefaults()}catch(e){}autoCatalog();try{catFix()}catch(e){console.error('catFix',e)}if(STORE_INFO.mode!=='file')seedDemo();try{if(accAll())save()}catch(e){}
  if(STORE_INFO.bad&&!await ask('ملف البيانات غير صالح. هل تبدأ ببيانات فارغة؟ (النسخ الاحتياطية ما زالت موجودة في مجلد البيانات)'))return;
  if(STORE_INFO.recovered)setTimeout(()=>alert('ملف البيانات الأساسي كان تالف، تم الاسترجاع تلقائيًا من: '+STORE_INFO.recovered+'\nراجع آخر بيانات أدخلتها.'),500);
  try{applyAbx()}catch(e){}
