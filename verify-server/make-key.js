@@ -5,8 +5,8 @@ const name = (process.argv[2] || 'Laboratory').slice(0, 120), key = 'lk_' + cryp
 core.sha(key).then(h => {
   require('fs').writeFileSync('kv-key.json', JSON.stringify({ id, name }));
   require('fs').writeFileSync('kv-lab.json', JSON.stringify({ name, profile: null }));
-  console.log('API key (shown once; enter it in LabPro > Settings > Online verification):\n' + key + '\n');
+  console.log('API key (shown once; enter it in QLS > Settings > Online verification):\n' + key + '\n');
   console.log('Then run these two commands (they upload the two small JSON files just created; delete the files afterwards):');
-  console.log('npx wrangler kv key put --binding=LABPRO_KV --remote "k:' + h + '" --path kv-key.json');
-  console.log('npx wrangler kv key put --binding=LABPRO_KV --remote "l:' + id + '" --path kv-lab.json');
+  console.log('npx wrangler kv key put --binding=QLS_KV --remote "k:' + h + '" --path kv-key.json');
+  console.log('npx wrangler kv key put --binding=QLS_KV --remote "l:' + id + '" --path kv-lab.json');
 });

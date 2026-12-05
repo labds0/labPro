@@ -1,4 +1,4 @@
-// LabPro verification service core. Web-standard (Request/Response/crypto.subtle), runs on Node 18+ and on Cloudflare Workers.
+// QLS verification service core. Web-standard (Request/Response/crypto.subtle), runs on Node 18+ and on Cloudflare Workers.
 // Stores: report code, lab name, issue date, an HMAC digest of the results (keyed with a secret that never leaves the lab), status,
 // and (optional) the printed report ENCRYPTED by the lab app (AES-GCM). The decryption key is only in the printed QR (after #) and never reaches this server.
 // Encrypted copies expire after 90 days and are deleted when the report is amended or withdrawn.
@@ -100,7 +100,7 @@ async function handle(req, store, opts) {
     }
     return J(404, { error: 'path' });
   }
-  if (url === '/') return new Response('LabPro verification service', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  if (url === '/') return new Response('QLS verification service', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   return new Response(null, { status: 404 });
 }
 module.exports = { handle, sha, codeOk, chk };

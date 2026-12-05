@@ -1,10 +1,10 @@
-# Worker name = the first part of the link: https://labpro.<your-account-subdomain>.workers.dev
-name = "labpro"
+# Worker name = the first part of the link: https://qls.<your-account-subdomain>.workers.dev
+name = "qls"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
-# Create the namespace once:  npx wrangler kv namespace create LABPRO_KV
+# Create the namespace once:  npx wrangler kv namespace create QLS_KV
 # then paste the printed id below.
 [[kv_namespaces]]
-binding = "LABPRO_KV"
+binding = "QLS_KV"
 id = "PUT_KV_NAMESPACE_ID_HERE"

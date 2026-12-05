@@ -10,7 +10,7 @@ const persist = () => { if (pending) return; pending = true; setImmediate(() => 
 const store = { get: async k => db[k] || null, put: async (k, v) => { db[k] = v; persist(); } };
 if (process.argv[2] === '--init') {
   const name = (process.argv[3] || 'Laboratory').slice(0, 120), key = 'lk_' + crypto.randomBytes(24).toString('hex'), id = crypto.randomBytes(6).toString('hex');
-  core.sha(key).then(h => { db['k:' + h] = { id, name }; db['l:' + id] = db['l:' + id] || { name, profile: null }; fs.writeFileSync(DBF, JSON.stringify(db)); console.log('Lab registered: ' + name + '\nAPI key (shown once; enter it in LabPro > Settings > Online verification):\n' + key); });
+  core.sha(key).then(h => { db['k:' + h] = { id, name }; db['l:' + id] = db['l:' + id] || { name, profile: null }; fs.writeFileSync(DBF, JSON.stringify(db)); console.log('Lab registered: ' + name + '\nAPI key (shown once; enter it in qls > Settings > Online verification):\n' + key); });
 } else {
   const font = () => { try { return fs.readFileSync(path.join(__dirname, 'Cairo.woff2')); } catch (e) { return null; } };
   http.createServer(async (rq, rs) => {
@@ -23,5 +23,5 @@ if (process.argv[2] === '--init') {
       const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
       rs.writeHead(r.status, h); rs.end(Buffer.from(await r.arrayBuffer()));
     } catch (e) { rs.writeHead(500); rs.end(); }
-  }).listen(PORT, HOST, () => console.log('LabPro verification service on http://' + HOST + ':' + PORT));
+  }).listen(PORT, HOST, () => console.log('QLS verification service on http://' + HOST + ':' + PORT));
 }
