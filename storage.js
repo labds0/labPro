@@ -1,4 +1,4 @@
-// LabPro storage: SQLite (node:sqlite, single file labpro.db, WAL) with automatic fallback to an atomic JSON file.
+// QLS storage: SQLite (node:sqlite, single file qls.db, WAL) with automatic fallback to an atomic JSON file (qls-data.json).
 const fs = require('fs');
 const path = require('path');
 let SQL = null; try { SQL = require('node:sqlite'); } catch (e) { SQL = null; }
@@ -16,10 +16,10 @@ function createStore(DIR, opts) {
 
   // ---------- helpers
   function listBackups() {
-    try { return fs.readdirSync(F('backups')).filter(n => /^labpro-.*\.(db|json)$/.test(n)).map(n => { const s = fs.statSync(F('backups/' + n)); return { name: n, mtime: s.mtimeMs, size: s.size }; }).sort((a, b) => b.mtime - a.mtime); } catch (e) { return []; }
+    try { return fs.readdirSync(F('backups')).filter(n => /^qls-.*\.(db|json)$/.test(n)).map(n => { const s = fs.statSync(F('backups/' + n)); return { name: n, mtime: s.mtimeMs, size: s.size }; }).sort((a, b) => b.mtime - a.mtime); } catch (e) { return []; }
   }
   function prune() {
-    const daily = listBackups().filter(b => /^labpro-\d{4}-\d\d-\d\d\.(db|json)$/.test(b.name));
+    const daily = listBackups().filter(b => /^qls-\d{4}-\d\d-\d\d\.(db|json)$/.test(b.name));
     daily.slice(30).forEach(b => { try { fs.unlinkSync(F('backups/' + b.name)); } catch (e) {} });
   }
 
@@ -84,9 +84,9 @@ function createStore(DIR, opts) {
   // ---------- JSON engine (fallback)
   function jsonValid(p) { try { const o = JSON.parse(fs.readFileSync(p, 'utf8')); return okObj(o) ? o : null; } catch (e) { return null; } }
   function jsonWrite(str) {
-    const tmp = F('data.json.tmp'); const fd = fs.openSync(tmp, 'w'); try { fs.writeSync(fd, str); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    if (jsonValid(F('data.json'))) { try { fs.copyFileSync(F('data.json'), F('data.prev.json')); } catch (e) {} }
-    fs.renameSync(tmp, F('data.json'));
+    const tmp = F('qls-data.json.tmp'); const fd = fs.openSync(tmp, 'w'); try { fs.writeSync(fd, str); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    if (jsonValid(F('qls-data.json'))) { try { fs.copyFileSync(F('qls-data.json'), F('qls-data.prev.json')); } catch (e) {} }
+    fs.renameSync(tmp, F('qls-data.json'));
   }
 
   // ---------- public
@@ -94,12 +94,12 @@ function createStore(DIR, opts) {
     let recovered = null, obj = null;
     if (engine === 'sqlite') {
       try {
-        const dbFile = F('labpro.db'); const existed = fs.existsSync(dbFile);
-        if (existed) { try { db = openDb(dbFile); if (!integrityOk(db)) throw new Error('integrity'); obj = readDb(db); } catch (e) { try { db && db.close(); } catch (x) {} db = null; obj = null; try { fs.renameSync(dbFile, F('labpro.corrupt-' + Date.now() + '.db')); } catch (x) {} ['-wal', '-shm'].forEach(s => { try { fs.unlinkSync(dbFile + s); } catch (x) {} }); } }
+        const dbFile = F('qls.db'); const existed = fs.existsSync(dbFile);
+        if (existed) { try { db = openDb(dbFile); if (!integrityOk(db)) throw new Error('integrity'); obj = readDb(db); } catch (e) { try { db && db.close(); } catch (x) {} db = null; obj = null; try { fs.renameSync(dbFile, F('qls.corrupt-' + Date.now() + '.db')); } catch (x) {} ['-wal', '-shm'].forEach(s => { try { fs.unlinkSync(dbFile + s); } catch (x) {} }); } }
         if (!obj) {
           const list = listBackups(); let src = null;
           if (existed) for (const b of list) { const o = dbFromBackup(b.name); if (o) { obj = o; recovered = b.name; break; } }
-          if (!obj) { const o = jsonValid(F('data.json')) || jsonValid(F('data.prev.json')); if (o) { obj = o; src = 'migrated from data.json'; } }
+          if (!obj) { const o = jsonValid(F('qls-data.json')) || jsonValid(F('qls-data.prev.json')); if (o) { obj = o; src = 'migrated from qls-data.json'; } }
         }
         if (!db) { db = openDb(dbFile); }
         buildCache(db);
@@ -109,15 +109,15 @@ function createStore(DIR, opts) {
         return { data: JSON.stringify(obj), recovered, dir: DIR, engine };
       } catch (e) { lastErr = String(e); engine = 'json'; try { db && db.close(); } catch (x) {} db = null; }
     }
-    let o = jsonValid(F('data.json'));
-    if (!o) { const cands = [F('data.prev.json'), ...listBackups().filter(b => /\.json$/.test(b.name)).map(b => F('backups/' + b.name))]; for (const p of cands) { o = jsonValid(p); if (o) { recovered = path.basename(p); try { jsonWrite(JSON.stringify(o)); } catch (e) {} break; } } }
+    let o = jsonValid(F('qls-data.json'));
+    if (!o) { const cands = [F('qls-data.prev.json'), ...listBackups().filter(b => /\.json$/.test(b.name)).map(b => F('backups/' + b.name))]; for (const p of cands) { o = jsonValid(p); if (o) { recovered = path.basename(p); try { jsonWrite(JSON.stringify(o)); } catch (e) {} break; } } }
     return { data: o ? JSON.stringify(o) : null, recovered, dir: DIR, engine };
   }
   function dailyBackup(force) {
-    const dest = F('backups/labpro-' + dayStr() + (engine === 'sqlite' ? '.db' : '.json'));
+    const dest = F('backups/qls-' + dayStr() + (engine === 'sqlite' ? '.db' : '.json'));
     let stale = true; try { stale = Date.now() - fs.statSync(dest).mtimeMs > 30 * 60 * 1000; } catch (e) {}
     if (!force && !stale) return;
-    if (engine === 'sqlite') backupDb(dest); else { fs.copyFileSync(F('data.json'), dest + '.tmp'); fs.renameSync(dest + '.tmp', dest); }
+    if (engine === 'sqlite') backupDb(dest); else { fs.copyFileSync(F('qls-data.json'), dest + '.tmp'); fs.renameSync(dest + '.tmp', dest); }
     prune();
   }
   function save(str) {
@@ -129,8 +129,8 @@ function createStore(DIR, opts) {
       return { ok: true, at: Date.now() };
     } catch (e) { lastErr = String(e.message || e); return { ok: false, err: lastErr }; }
   }
-  function readBackup(name) { if (!/^labpro-[\w.-]+\.(db|json)$/.test(name)) return null; const o = dbFromBackup(name); return o ? JSON.stringify(o) : null; }
-  function safetyCopy() { try { const n = 'labpro-before-restore-' + Date.now(); if (engine === 'sqlite') backupDb(F('backups/' + n + '.db')); else fs.copyFileSync(F('data.json'), F('backups/' + n + '.json')); return true; } catch (e) { return false; } }
+  function readBackup(name) { if (!/^qls-[\w.-]+\.(db|json)$/.test(name)) return null; const o = dbFromBackup(name); return o ? JSON.stringify(o) : null; }
+  function safetyCopy() { try { const n = 'qls-before-restore-' + Date.now(); if (engine === 'sqlite') backupDb(F('backups/' + n + '.db')); else fs.copyFileSync(F('qls-data.json'), F('backups/' + n + '.json')); return true; } catch (e) { return false; } }
   function info() { return { dir: DIR, engine, backups: listBackups(), err: lastErr }; }
   function close() { try { db && db.close(); } catch (e) {} db = null; }
   return { load, save, dailyBackup, readBackup, safetyCopy, info, close, listBackups, get engine() { return engine; } };

@@ -16,5 +16,6 @@ contextBridge.exposeInMainWorld('LP', {
   backupNow: () => ipcRenderer.invoke('lp-backup-now'),
   readBackup: n => ipcRenderer.invoke('lp-read-backup', n),
   safetyCopy: () => ipcRenderer.invoke('lp-safety-copy'),
+  lic: () => ipcRenderer.invoke('lic-info'),
   quit: () => ipcRenderer.send('lp-quit')
 });

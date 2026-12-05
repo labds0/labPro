@@ -1,9 +1,9 @@
 {
-  "name": "labpro",
+  "name": "qls",
   "version": "1.0.1",
-  "description": "LabPro - نظام إدارة المعمل",
+  "description": "QLS",
   "main": "main.js",
-  "author": "LabPro",
+  "author": "QLS",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win portable nsis --publish never"
@@ -13,17 +13,20 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.labpro.app",
-    "productName": "LabPro",
+    "appId": "com.qls.app",
+    "productName": "QLS",
     "files": [
+      "preload-act.js",
+      "license.js",
       "icon.png",
+      "icon.ico",
       "main.js",
       "preload.js",
       "storage.js",
       "qvnet.js",
       "src/**/*"
     ],
-    "icon": "icon.png",
+    "icon": "icon.ico",
     "win": {
       "target": [
         "portable",
@@ -32,7 +35,9 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "artifactName": "QLS-Setup-${version}.${ext}"
     },
     "publish": [
       {
@@ -41,7 +46,20 @@
         "repo": "labPro",
         "releaseType": "release"
       }
-    ]
+    ],
+    "artifactName": "QLS-${version}.${ext}",
+    "fileAssociations": [
+      {
+        "ext": "lic",
+        "name": "QLS Activation",
+        "description": "QLS activation file",
+        "icon": "icon.ico",
+        "role": "Editor"
+      }
+    ],
+    "portable": {
+      "artifactName": "QLS-Portable-${version}.${ext}"
+    }
   },
   "dependencies": {
     "electron-updater": "^6.3.9"

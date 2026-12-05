@@ -2,6 +2,9 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell, session } = require('e
 const path = require('path');
 const fs = require('fs');
 const { createStore } = require('./storage');
+const LIC = require('./license');
+// QLS: settings live in %APPDATA%\QLS. Any old LabPro folder on the machine is left alone and never read.
+try { app.setPath('userData', path.join(app.getPath('appData'), 'QLS')); } catch (e) {}
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }   // two copies writing one database could corrupt it
 
@@ -10,29 +13,23 @@ const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } }
 function writeCfg(c) { try { fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(c)); } catch (e) {} }
 function tryDir(d) { try { fs.mkdirSync(path.join(d, 'backups'), { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } }
-function copyDirSafe(src, dst) { try { fs.mkdirSync(dst, { recursive: true }); for (const f of fs.readdirSync(src)) { const s = path.join(src, f), t = path.join(dst, f); const st = fs.statSync(s); if (st.isDirectory()) copyDirSafe(s, t); else if (!fs.existsSync(t)) fs.copyFileSync(s, t); } } catch (e) {} }
 function pickDir() {
   const c = readCfg();
   if (c.dir && tryDir(c.dir)) return c.dir;          // an explicit choice always wins
-  const oldDir = path.join(app.getPath('documents'), 'LabPro-Data');
-  // Windows default: D:\LabPro when a D: drive exists and is writable (fallback: Documents, then userData)
+  // Windows default: D:\QLS when a D: drive exists and is writable (fallback: Documents, then userData)
   if (process.platform === 'win32' && !c.dir && !c.noD) {
-    const d = 'D:\\LabPro';
-    if (fs.existsSync('D:\\') && tryDir(d)) {
-      // Existing data is copied (never moved or deleted) from the old Documents folder, only if D: has none yet.
-      try { if (fs.existsSync(oldDir) && !fs.existsSync(path.join(d, 'labpro.db')) && fs.readdirSync(d).filter(f => f !== 'backups').length === 0) copyDirSafe(oldDir, d); } catch (e) {}
-      writeCfg(Object.assign(readCfg(), { dir: d }));
-      return d;
-    }
+    const d = 'D:\\QLS';
+    if (fs.existsSync('D:\\') && tryDir(d)) { writeCfg(Object.assign(readCfg(), { dir: d })); return d; }
   }
-  for (const d of [oldDir, path.join(app.getPath('userData'), 'data')]) if (tryDir(d)) return d;
+  const docDir = path.join(app.getPath('documents'), 'QLS-Data');
+  for (const d of [docDir, path.join(app.getPath('userData'), 'data')]) if (tryDir(d)) return d;
   throw new Error('no writable data folder');
 }
 function create() {
-  DIR = pickDir(); store = createStore(DIR);
+  if (!DIR) DIR = pickDir(); if (!store) store = createStore(DIR);
   const wa = require('electron').screen.getPrimaryDisplay().workArea;
   win = new BrowserWindow({
-    x: wa.x, y: wa.y, width: wa.width, height: wa.height, title: 'LabPro', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, show: false,
+    x: wa.x, y: wa.y, width: wa.width, height: wa.height, title: 'QLS', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
   });
   Menu.setApplicationMenu(null);
@@ -77,7 +74,7 @@ ipcMain.handle('lp-pick-dir', async () => { const r = await dialog.showOpenDialo
 ipcMain.handle('lp-print-to', async (e, html, printer, purp) => {
   let w = null, tmp = null;
   try {
-    tmp = path.join(app.getPath('temp'), 'labpro-p-' + Date.now() + '.html'); fs.writeFileSync(tmp, String(html));
+    tmp = path.join(app.getPath('temp'), 'qls-p-' + Date.now() + '.html'); fs.writeFileSync(tmp, String(html));
     w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
     await w.loadFile(tmp); await new Promise(r2 => setTimeout(r2, 400));
     const po = Object.assign({ silent: true, deviceName: String(printer), printBackground: true }, (purp === 'rep' || purp === 'card' || purp === 'env') ? { pageSize: 'A4' } : {});
@@ -90,14 +87,14 @@ ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   try {
     const name = String((job && job.name) || 'Report.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
     let r;
-    if (job && job.dir && !process.env.LABPRO_PDF_TEST) {
+    if (job && job.dir && !process.env.QLS_PDF_TEST) {
       fs.mkdirSync(job.dir, { recursive: true });
       let fp = path.join(job.dir, name), n = 1; const base = fp.replace(/\.pdf$/i, '');
       while (fs.existsSync(fp)) { n++; fp = base + ' ' + n + '.pdf'; }
       r = { filePath: fp };
-    } else r = process.env.LABPRO_PDF_TEST ? { filePath: process.env.LABPRO_PDF_TEST } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    } else r = process.env.QLS_PDF_TEST ? { filePath: process.env.QLS_PDF_TEST } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
     if (r.canceled || !r.filePath) return { ok: false };
-    tmp = path.join(app.getPath('temp'), 'labpro-' + Date.now() + '.html');
+    tmp = path.join(app.getPath('temp'), 'qls-' + Date.now() + '.html');
     fs.writeFileSync(tmp, String(html));
     w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
     await w.loadFile(tmp);
@@ -108,24 +105,87 @@ ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   } catch (err) { return { ok: false, err: String(err) }; }
   finally { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} try { win && win.webContents.focus(); } catch (e) {} }
 });
-// ---- auto-update (installer build only; GitHub Releases of labds0/labPro). Any failure or no internet = silent.
+// ---- auto-update (installer build only; GitHub Releases, provider in package.json > build.publish). Any failure or no internet = silent.
 let autoUpdater = null; try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
 function setupUpdates(){
   if(!autoUpdater||!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return;   // installer builds only
   autoUpdater.autoDownload=false; autoUpdater.autoInstallOnAppQuit=false;
   autoUpdater.on('update-available', async i=>{
-    const r=await dialog.showMessageBox(win,{type:'info',buttons:['تنزيل','لاحقاً'],defaultId:0,cancelId:1,title:'LabPro',message:'يوجد تحديث جديد ('+i.version+')',detail:'اضغط تنزيل. بياناتك محفوظة ولن تتأثر.'});
+    const r=await dialog.showMessageBox(win,{type:'info',buttons:['تنزيل','لاحقاً'],defaultId:0,cancelId:1,title:'QLS',message:'يوجد تحديث جديد ('+i.version+')',detail:'اضغط تنزيل. بياناتك محفوظة ولن تتأثر.'});
     if(r.response===0) autoUpdater.downloadUpdate();
   });
   autoUpdater.on('download-progress',p=>{try{win.setProgressBar(p.percent/100)}catch(e){}});
   autoUpdater.on('update-downloaded', async ()=>{
     try{win.setProgressBar(-1)}catch(e){}
-    const r=await dialog.showMessageBox(win,{type:'info',buttons:['إعادة التشغيل والتحديث','لاحقاً'],defaultId:0,cancelId:1,title:'LabPro',message:'تم تنزيل التحديث'});
+    const r=await dialog.showMessageBox(win,{type:'info',buttons:['إعادة التشغيل والتحديث','لاحقاً'],defaultId:0,cancelId:1,title:'QLS',message:'تم تنزيل التحديث'});
     if(r.response===0){ try{store.close()}catch(e){}; autoUpdater.quitAndInstall(true, true); }
   });
   autoUpdater.on('error',()=>{});   // no internet / any error: silent
   setTimeout(()=>autoUpdater.checkForUpdates().catch(()=>{}),4000);
 }
+
+
+// ---- activation (licence) ----
+let LICST = null, actWin = null;
+function licArg(argv) { const a = (argv || process.argv || []).slice(1); return a.find(x => /\.lic$/i.test(String(x))) || ''; }
+function openActivation(st) {
+  LICST = st;
+  if (actWin) { try { actWin.webContents.send('act-state', st); } catch (e) {} try { actWin.focus(); } catch (e) {} return actWin; }
+  actWin = new BrowserWindow({ width: 860, height: 790, show: false, title: 'QLS', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, resizable: true,
+    webPreferences: { preload: path.join(__dirname, 'preload-act.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  actWin.loadFile(path.join(__dirname, 'src', 'activate.html'));
+  actWin.once('ready-to-show', () => { try { actWin.show(); actWin.focus(); } catch (e) {} });
+  actWin.on('closed', () => { actWin = null; });
+  return actWin;
+}
+function afterActivate(st) {
+  LICST = st;
+  if (!st || !st.ok) { openActivation(st || { ok: false, reason: 'unlicensed', dev: '', parts: 3 }); return false; }
+  try { if (actWin) { const w = actWin; actWin = null; setTimeout(() => { try { w.destroy(); } catch (e) {} }, 1200); } } catch (e) {}
+  if (!win) { try { create(); setupUpdates(); } catch (e) {} }
+  return true;
+}
+function activateFrom(file) {
+  let st;
+  try { st = LIC.activate(DIR, fs.readFileSync(String(file), 'utf8')); }
+  catch (e) { st = { ok: false, reason: 'badfile', dev: (LICST || {}).dev || '', parts: 3, vm: false }; }
+  if (st && st.ok) {
+    if (win) { try { dialog.showMessageBox(win, { type: 'info', title: 'QLS', message: 'تم تفعيل البرنامج على الجهاز ده.' }); } catch (e) {} }
+    afterActivate(st);
+  } else { openActivation(st); }
+  return st;
+}
+function boot() {
+  let st;
+  try { if (!DIR) DIR = pickDir(); st = LIC.check(DIR); }
+  catch (e) { st = { ok: true, reason: 'noread', dev: '', parts: 0, vm: false, grace: true }; }   // unreadable fingerprint: never lock a paying customer out
+  const f = licArg(process.argv);
+  if (f) { try { st = LIC.activate(DIR, fs.readFileSync(f, 'utf8')); } catch (e) {} }
+  LICST = st;
+  if (st.ok) { try { store = createStore(DIR); } catch (e) {} create(); setupUpdates(); }
+  else openActivation(st);
+}
+ipcMain.handle('lic-info', () => (LICST ? { ok: !!LICST.ok, type: LICST.type || '', exp: LICST.exp || '', grace: !!LICST.grace, leftMs: (LICST.type === 'emg' && LICST.exp) ? (Date.parse(LICST.exp) - Date.now()) : 0 } : null));
+ipcMain.handle('act-state', () => LICST || { ok: false, reason: 'unlicensed', dev: '', parts: 3, vm: false });
+ipcMain.handle('act-pick', async (e, p) => {
+  let f = String(p || '');
+  if (!f) { const r = await dialog.showOpenDialog(actWin || win, { properties: ['openFile'], filters: [{ name: 'QLS activation', extensions: ['lic'] }] }); if (r.canceled || !r.filePaths[0]) return null; f = r.filePaths[0]; }
+  return activateFrom(f);
+});
+ipcMain.handle('act-path', (e, p) => activateFrom(String(p || '')));
+ipcMain.handle('act-copy', (e, t) => { try { require('electron').clipboard.writeText(String(t || '')); return { ok: true }; } catch (err) { return { ok: false }; } });
+ipcMain.handle('act-save', async (e, t) => {
+  try { const r = await dialog.showSaveDialog(actWin, { defaultPath: 'qls-device-code.txt', filters: [{ name: 'Text', extensions: ['txt'] }] }); if (r.canceled || !r.filePath) return { ok: false }; fs.writeFileSync(r.filePath, String(t || '')); return { ok: true }; } catch (err) { return { ok: false }; }
+});
+ipcMain.handle('act-backup', async () => { try { if (DIR) await shell.openPath(DIR); return { ok: true, dir: DIR }; } catch (e) { return { ok: false }; } });
+ipcMain.on('act-quit', () => { try { app.quit(); } catch (e) {} });
+ipcMain.on('act-done', () => { try { if (actWin) { const w = actWin; actWin = null; w.destroy(); } } catch (e) {} try { if (!win) { create(); setupUpdates(); } } catch (e) {} });
+app.on('second-instance', (e, argv) => {
+  const f = licArg(argv);
+  if (f) { activateFrom(f); return; }
+  if (win) { try { if (win.isMinimized()) win.restore(); win.focus(); } catch (er) {} }
+  else if (actWin) { try { actWin.focus(); } catch (er) {} }
+});
 
 app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(p === 'serial'));
   session.defaultSession.setPermissionCheckHandler((wc, p) => p === 'serial');
@@ -136,7 +196,7 @@ app.whenReady().then(() => { session.defaultSession.setPermissionRequestHandler(
     if (ports.length === 1) return cb(ports[0].portId);
     const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ports.map(p => (p.displayName || p.portName || p.portId) + ' (' + (p.portName || '') + ')').concat(['Cancel']), cancelId: ports.length, message: 'Select serial port' });
     cb(r < ports.length ? ports[r].portId : '');
-  }); create(); setupUpdates(); });
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  }); boot(); });
+
 app.on('before-quit', () => { try { store && store.close(); } catch (e) {} });
 app.on('window-all-closed', () => app.quit());
