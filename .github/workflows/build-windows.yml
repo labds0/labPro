@@ -37,20 +37,6 @@ jobs:
           '
           if git ls-remote --exit-code --tags origin "refs/tags/v$NEWV" >/dev/null 2>&1; then echo "الإصدار v$NEWV موجود قبل كده (tag). اختار رقم أكبر."; exit 1; fi
           if gh release view "v$NEWV" >/dev/null 2>&1; then echo "الـ Release v$NEWV موجود قبل كده. اختار رقم أكبر."; exit 1; fi
-      - name: ضبط افتراضيات خدمة التحقق
-        env:
-          QV_URL: ${{ vars.QV_URL }}
-          QV_KEY: ${{ secrets.QV_KEY }}
-        run: |
-          node -e '
-          const fs=require("fs"),p="src/qvdefaults.js";
-          let cur={URL:"https://qls-verify.labds.workers.dev",KEY:""};
-          try{const t=fs.readFileSync(p,"utf8");const i=t.indexOf("{");const j=t.lastIndexOf("}");if(i>=0&&j>i)cur=Object.assign(cur,JSON.parse(t.slice(i,j+1)))}catch(e){}
-          const URL=(process.env.QV_URL||"").trim()||cur.URL;
-          const KEY=(process.env.QV_KEY||"").trim()||cur.KEY;
-          fs.writeFileSync(p,"var QVD = "+JSON.stringify({URL:URL,KEY:KEY})+";\n");
-          console.log("QV defaults -> url="+(URL||"-")+" key="+(KEY?("set("+KEY.length+")"):"empty"));
-          '
       - run: npm install
       - name: ضبط الإصدار
         run: npm version "$NEWV" --no-git-tag-version --allow-same-version
