@@ -29,7 +29,7 @@
     }
     return g.ptc / g.ptp * 100;
   };
-  const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.4667 : null;
+  const bunOf = g => g.bun != null ? g.bun : g.urea != null ? g.urea * 0.467 : null;
   U.ptp=[/^pt \(patient\)$/i];U.ptc=[/^pt control/i];U.isi=[/^isi$/i];U.ap=[/^aptt \(patient\)$/i];U.apc=[/^aptt control/i];U.ttp=[/^tt \(patient\)$/i];U.ttc=[/^tt control/i];
   const R = (re, inp, dp, f, note) => ({ re, inp, dp, f, note });
   const FORMS = [
@@ -65,8 +65,8 @@
     R(/^anion gap$/i, ['na', 'cl', 'hco3'], 0, g => g.na - (g.cl + g.hco3), 'Anion gap = Na - (Cl + HCO3), potassium not included. mmol/L'),
     R(/^osmolality \(calculated\)$/i, ['na', 'glu', 'urea'], 0, g => 2 * g.na + g.glu / 18 + bunOf(g) / 2.8, 'Calculated osmolality = 2 x Na + glucose/18 + BUN/2.8. mOsm/kg'),
     R(/^osmolal gap$/i, ['osm', 'na', 'glu', 'urea'], 0, g => g.osm - (2 * g.na + g.glu / 18 + bunOf(g) / 2.8), 'Osmolal gap = measured osmolality - calculated osmolality (2Na + glucose/18 + BUN/2.8)'),
-    R(/^bun$/i, ['urea'], 1, g => g.urea * 0.4667, 'BUN = urea x 0.4667 (urea mg/dL). mg/dL'),
-    R(/^bun\/creatinine ratio$/i, ['cr', 'urea'], 1, g => bunOf(g) / g.cr, 'BUN / creatinine (BUN from urea x 0.4667 if BUN not entered)'),
+    R(/^bun$/i, ['urea'], 1, g => g.urea * 0.467, 'BUN = urea x 0.467 (urea mg/dL). mg/dL'),
+    R(/^bun\/creatinine ratio$/i, ['cr', 'urea'], 1, g => bunOf(g) / g.cr, 'BUN / creatinine (BUN from urea x 0.467 if BUN not entered)'),
     R(/^calcium corrected/i, ['ca', 'alb'], 1, g => g.ca + 0.8 * (4 - g.alb), 'Corrected Ca = total Ca + 0.8 x (4.0 - albumin g/dL). mg/dL. Unreliable in severe illness or abnormal albumin'),
     R(/^globulin$/i, ['tp', 'alb'], 1, g => g.tp - g.alb, 'Globulin = total protein - albumin. g/dL'),
     R(/^a\/g ratio$/i, ['tp', 'alb'], 2, g => g.tp - g.alb > 0 ? g.alb / (g.tp - g.alb) : null, 'A/G ratio = albumin / (total protein - albumin)'),
@@ -103,7 +103,7 @@
     for (let pass = 0; pass < 3; pass++) {
       LV.forEach(e => {
         const sp = spec(e.l.name); if (!sp) return;
-        if (String(e.l.res || '').trim() !== '' && !e.l.auto) return;      // typed by the user: never overwritten
+        if (String(e.l.res || '').trim() !== '' && e.l.auto === 0) return;   // typed by the user (auto=0): never overwritten
         const g = {};
         for (const key of sp.inp) {
           const u = U[key]; let val = null;
