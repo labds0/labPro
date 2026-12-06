@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QLS - أداة إصدار أكواد التفعيل</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f6;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#12283a;font-size:14px}
+.w{max-width:763px;margin:0 auto;padding:20px 0 40px;display:flex;flex-direction:column;gap:16px}
+.c{background:#fff;border-radius:16px;padding:22px 22px;box-shadow:0 2px 10px #1b3a5a14}
+h1{margin:0 0 4px;font-size:22px;color:#0f3d5e}h2{margin:0 0 4px;font-size:17px;color:#0f3d5e}
+.sub{color:#5b7084;font-size:12.5px;margin:0 0 14px}
+label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px;color:#1d2f40}label i{color:#c0392b;font-style:normal}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #cdd8e3;border-radius:10px;background:#fff;color:#12283a}
+select{background:#e9edf2}
+input.code{font-family:Consolas,monospace;font-size:20px;font-weight:700;letter-spacing:1.5px;text-align:center;direction:ltr;padding:12px}
+.row{display:flex;gap:14px}.row>div{flex:1}.row>div.n{flex:0 0 150px}
+hr{border:0;border-top:1px dashed #d3dce6;margin:16px 0 8px}
+.small{font-size:12px;color:#5b7084}
+.warn{background:#fff4e2;border:1px solid #f3cd8d;color:#7a4b00;border-radius:12px;padding:12px 14px;margin:14px 0;line-height:1.7;font-size:12.5px}
+.ok{background:#e4f6ea;border:1px solid #9ad3ae;color:#176b3a;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px}
+.bad{background:#fde9e7;border:1px solid #efaaa3;color:#9a2118;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 20px;cursor:pointer}
+.g{background:#1e8e4e;color:#fff}.s{background:#e3eaf2;color:#25405a}.r{background:#fff;color:#a02820;border:1px solid #e3b3ae}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fn{direction:ltr;text-align:center;font-family:Consolas,monospace;font-weight:700;font-size:17px;background:#edf3fb;border:1px solid #cfdcec;border-radius:10px;padding:10px;margin:8px 0}
+ol{margin:8px 0;padding-inline-start:22px;line-height:1.9;font-size:13px}
+textarea{direction:ltr;font-family:Consolas,monospace;font-size:12px;height:96px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:right;color:#4a6176;padding:8px 6px;border-bottom:1px solid #e1e7ee}td{padding:7px 6px;border-bottom:1px solid #eef2f6}
+.hide{display:none}
+</style></head><body><div class="w">
+
+<div class="c">
+ <h1>QLS - أداة إصدار أكواد التفعيل</h1>
+ <p class="sub">الأداة دي عندك انت بس. فيها المفتاح السري، ومتورّعش مع البرنامج.</p>
+ <label>كود الجهاز (من العميل على واتساب)</label>
+ <input id="dev" class="code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" oninput="fmtDev()">
+ <div class="row"><div><label>نوع الترخيص</label><select id="typ" onchange="typCh()"><option value="perm">دائم (مرة واحدة للجهاز)</option><option value="emg">طوارئ (مؤقت)</option></select></div>
+ <div class="n"><label>مدة الطوارئ (ساعة)</label><input id="hrs" type="number" min="1" max="720" value="72" disabled></div></div>
+ <hr>
+ <div class="small"><b>بيانات المعمل والطبيب</b> — إلزامية، وبتتسجّل جوه ملف التفعيل</div>
+ <div class="row"><div><label>اسم المعمل <i>*</i></label><input id="ln" maxlength="120" autocomplete="off"></div><div><label>اسم الطبيب <i>*</i></label><input id="ld" maxlength="120" autocomplete="off"></div></div>
+ <label>العنوان <i>*</i></label><input id="la" maxlength="200" autocomplete="off">
+ <div class="row"><div><label>رقم الموبايل <i>*</i></label><input id="lm" maxlength="40" autocomplete="off" dir="ltr" style="text-align:right"></div><div></div></div>
+ <div class="warn">الأربعة مطلوبين: الأداة هتتوقّع جوه الترخيص، والبرنامج بيعرضها للقراءة فقط في شريط أسفل الشاشة وصفحة «عن البرنامج» — مفيش تعديل من جوه البرنامج، وأي تغيير بعدين = إصدار ملف تفعيل جديد لنفس الجهاز.</div>
+ <div id="msg"></div>
+ <div class="btns"><button class="g" onclick="issue()">إصدار ملف التفعيل (.lic)</button><button class="s" onclick="copyDev()">نسخ كود الجهاز</button></div>
+</div>
+
+<div class="c" id="keyc">
+ <h2>مفتاح التوقيع (v2)</h2>
+ <p class="sub">المفتاح السري بيتولّد هنا على جهازك بس، وبيتحفظ مقفول بكلمة سر انت بتختارها. مبيتبعتش لأي مكان ومش جوه البرنامج.</p>
+ <div id="k0">
+  <label>اختار كلمة سر للمفتاح (8 حروف على الأقل)</label><input id="kp1" type="password" autocomplete="new-password">
+  <label>أعد كتابتها</label><input id="kp2" type="password" autocomplete="new-password">
+  <div class="btns"><button class="g" onclick="mkKey()">إنشاء مفتاح جديد</button><button class="s" onclick="$('kimp').click()">استيراد نسخة احتياطية</button><input id="kimp" type="file" accept=".json" class="hide" onchange="impKey(this.files[0])"></div>
+ </div>
+ <div id="k1" class="hide">
+  <label>كلمة سر المفتاح</label><input id="kpu" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')unlock()">
+  <div class="btns"><button class="g" onclick="unlock()">فتح المفتاح</button><button class="s" onclick="expKey()">تنزيل نسخة احتياطية مشفّرة</button></div>
+ </div>
+ <div id="kst" class="small" style="margin-top:10px"></div>
+ <div id="kpub" class="hide"><div class="warn" style="margin:12px 0 6px">ابعت المفتاح العام ده بس (مش سري) للمطوّر عشان يتحط في البرنامج. من غير كده التراخيص الجديدة (v2) مش هتتقبل.</div>
+ <textarea id="kpt" readonly style="height:52px;text-align:center;font-size:14px"></textarea><div class="btns"><button class="s" onclick="navigator.clipboard&&navigator.clipboard.writeText($('kpt').value)">نسخ المفتاح العام</button></div></div>
+</div>
+
+<div class="c hide" id="out">
+ <h2>ملف التفعيل جاهز</h2>
+ <p class="sub" id="osub"></p>
+ <div class="fn" id="ofn"></div>
+ <div class="btns"><button class="g" onclick="dl()">تنزيل الملف</button><button class="s" onclick="cp()">نسخ محتوى الملف</button></div>
+ <div class="ok">الملف جاهز. اضغط «تنزيل الملف» فوق. لو التحميل ما بدأش، فيه طريقة ثانية تحت مضمونة.</div>
+ <div class="small">لو التحميل اتحجب أو مفيش ملف نزل خالص، اعمل كده (مضمون):</div>
+ <ol id="steps"></ol>
+ <textarea id="otx" readonly></textarea>
+</div>
+
+<div class="c">
+ <h2>سجل الإصدارات</h2><p class="sub">كل كود بتصدره بيتسجل هنا على الجهاز ده (طوارئ أو دائم).</p>
+ <div class="btns" style="margin:0 0 10px"><button class="g" onclick="csv()">تنزيل السجل CSV</button><button class="s" onclick="clr()">مسح السجل</button></div>
+ <table><thead><tr><th>التاريخ</th><th>كود الجهاز</th><th>المعمل</th><th>النوع</th><th>ينتهي</th></tr></thead><tbody id="hb"></tbody></table>
+</div>
+
+<div class="warn" style="margin:0">طريقة العمل: العميل يفتح البرنامج، يظهر له كود الجهاز، يبعتهولك على واتساب. انت تلصقه هنا، تصدر ملف <b>.lic</b>، وتبعته له. هو يعمل دبل كليك على الملف والبرنامج يفتح مفعّل. لو الملف لجهاز تاني، البرنامج هيقفل له كده ومش هيقبل بياناته.</div>
+
+</div>
+<script>
+let KEY=null,LAST=null;
+const $=i=>document.getElementById(i);
+const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const labJson=l=>JSON.stringify({n:l.n,d:l.d,a:l.a,m:l.m});
+const payload=o=>['QLS2',o.dev,o.type,o.exp||'',o.issued||'',b64u(new TextEncoder().encode(labJson(o.lab)))].join('|');
+const sh=(t,c)=>{$('msg').innerHTML=t?'<div class="'+c+'">'+t+'</div>':''};
+function fmtDev(){const e=$('dev');let v=e.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,24);e.value=v.replace(/(.{4})(?=.)/g,'$1-')}
+function typCh(){$('hrs').disabled=$('typ').value!=='emg'}
+function copyDev(){const v=$('dev').value;if(v)navigator.clipboard&&navigator.clipboard.writeText(v)}
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));const b64=u=>btoa(String.fromCharCode(...u));
+const SK='qls_v2_key';let PUBK='';
+async function kdf(pw,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function showPub(p){PUBK=p;$('kpt').value=p;$('kpub').classList.remove('hide')}
+function kstate(){const r=localStorage.getItem(SK);$('k0').classList.toggle('hide',!!r);$('k1').classList.toggle('hide',!r);
+ if(r){showPub(JSON.parse(r).pub);$('kst').textContent=KEY?'المفتاح مفتوح وجاهز للتوقيع.':'المفتاح محفوظ ومقفول. اكتب كلمة السر وافتحه.'}else{$('kst').textContent='لسه مفيش مفتاح. اعمل واحد جديد.'}}
+async function mkKey(){const p1=$('kp1').value;if(p1.length<8||p1!==$('kp2').value)return $('kst').textContent='كلمة السر لازم تكون 8 حروف على الأقل ومتطابقة في الخانتين.';
+ try{const kp=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+  const pk=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));const pub=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await kdf(p1,salt),pk));
+  localStorage.setItem(SK,JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct),pub}));
+  KEY=await crypto.subtle.importKey('pkcs8',pk,{name:'Ed25519'},false,['sign']);$('kp1').value=$('kp2').value='';kstate();$('kst').textContent='اتعمل المفتاح وهو مفتوح. نزّل نسخة احتياطية مشفّرة وخلّيها في مكان تاني.'}
+ catch(e){$('kst').textContent='المتصفح ده مش بيدعم توقيع Ed25519. استخدم Chrome أو Edge حديث.'}}
+async function unlock(){const r=JSON.parse(localStorage.getItem(SK)||'null');if(!r)return;
+ try{const pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(r.iv)},await kdf($('kpu').value,u8(r.salt)),u8(r.ct));
+  KEY=await crypto.subtle.importKey('pkcs8',pk,{name:'Ed25519'},false,['sign']);$('kpu').value='';kstate()}
+ catch(e){KEY=null;$('kst').textContent='كلمة السر غلط.'}}
+function expKey(){const r=localStorage.getItem(SK);if(!r)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r],{type:'application/json'}));a.download='qls-v2-key-backup.json';a.click()}
+async function impKey(f){if(!f)return;try{const r=JSON.parse(await f.text());if(!(r.salt&&r.iv&&r.ct&&r.pub))throw 0;localStorage.setItem(SK,JSON.stringify(r));KEY=null;kstate()}catch(e){$('kst').textContent='الملف ده مش نسخة احتياطية صالحة.'}}
+async function issue(){
+ fmtDev();const dev=$('dev').value,typ=$('typ').value;
+ if(!/^[0-9A-Z]{4}(-[0-9A-Z]{4}){5}$/.test(dev))return sh('كود الجهاز لازم يكون 24 حرف/رقم (6 مجموعات من 4).','bad');
+ const lab={n:$('ln').value.trim(),d:$('ld').value.trim(),a:$('la').value.trim(),m:$('lm').value.trim()};
+ if(!lab.n||!lab.d||!lab.a||!lab.m)return sh('اسم المعمل والطبيب والعنوان والموبايل كلهم إلزاميين.','bad');
+ if(!KEY)return sh('افتح مفتاح التوقيع الأول (الكارت اللي تحت).','bad');
+ let exp='';const now=new Date();
+ if(typ==='emg'){const h=+$('hrs').value;if(!(h>=1&&h<=720))return sh('مدة الطوارئ من 1 لـ 720 ساعة.','bad');exp=new Date(now.getTime()+h*3600e3).toISOString().slice(0,16)+':00Z'}
+ const o={v:2,dev,type:typ,exp,issued:now.toISOString().slice(0,16)+':00Z',lab};
+ const sig=await crypto.subtle.sign('Ed25519',KEY,new TextEncoder().encode(payload(o)));
+ o.sig=btoa(String.fromCharCode(...new Uint8Array(sig)));
+ const text=JSON.stringify({v:2,dev:o.dev,type:o.type,exp:o.exp,issued:o.issued,lab:{n:lab.n,d:lab.d,a:lab.a,m:lab.m},sig:o.sig});
+ const fn='QLS-'+dev.split('-').slice(0,2).join('-')+'.lic';LAST={fn,text};
+ $('ofn').textContent=fn;$('osub').textContent='اسم الملف '+fn+' — حجمه '+text.length+' حرف. الملف ده هو الترخيص، ابعته للعميل.';
+ $('steps').innerHTML='<li>اضغط «نسخ محتوى الملف».</li><li>افتح Notepad (المفكرة).</li><li>Ctrl+V عشان تلصق.</li><li>File &gt; Save As، والاسم <b>'+fn+'</b> بالظبط، ونوع الملف <b>All files (*.*)</b>، والترميز <b>UTF-8</b>.</li><li>افتح الملف بدبل كليك، أو ابعته للعميل.</li>';
+ $('otx').value=text;$('out').classList.remove('hide');sh('','');
+ const H=JSON.parse(localStorage.getItem('qls_hist')||'[]');H.unshift({t:o.issued,dev,n:lab.n,type:typ,exp});localStorage.setItem('qls_hist',JSON.stringify(H.slice(0,500)));hist();
+ dl()}
+function dl(){if(!LAST)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([LAST.text],{type:'application/octet-stream'}));a.download=LAST.fn;document.body.appendChild(a);a.click();a.remove()}
+function cp(){if(LAST&&navigator.clipboard)navigator.clipboard.writeText(LAST.text)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function hist(){const H=JSON.parse(localStorage.getItem('qls_hist')||'[]');$('hb').innerHTML=H.length?H.map(h=>'<tr><td dir="ltr">'+esc(h.t)+'</td><td dir="ltr">'+esc(h.dev)+'</td><td>'+esc(h.n||'')+'</td><td>'+(h.type==='emg'?'طوارئ':'دائم')+'</td><td dir="ltr">'+esc(h.exp||'—')+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;color:#7a8b9b">لا يوجد سجل بعد</td></tr>'}
+function csv(){const H=JSON.parse(localStorage.getItem('qls_hist')||'[]');const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';const t='\ufeffissued,device,lab,type,expires\n'+H.map(h=>[h.t,h.dev,h.n,h.type,h.exp].map(q).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='qls-issued.csv';a.click()}
+function clr(){if(confirm('مسح سجل الإصدارات؟')){localStorage.removeItem('qls_hist');hist()}}
+hist();kstate();
+</script></body></html>
