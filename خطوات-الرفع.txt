@@ -1,7 +1,14 @@
-خطوات الرفع
-1. افتح مستودع labds0/labPro واختار الفرع main.
-2. ارفع الملفين src/index.html و src/catalog.js مكان الملفين القديمين (Replace).
-3. ارفع الملف QLS-open-in-browser.html في جذر المستودع (Replace).
-4. اكتب رسالة الكوميت: QLS UI update - labels, cards, strip, urine SG.
-5. اعمل Commit changes.
-6. من تبويب Actions شغّل الوركفلو Build Windows واختار Run workflow.
+QLS 1.0.20 - حزمة التحديث (ملفات متغيرة فقط)
+اختبار: Chrome headless على Linux، مش ويندوز حقيقي. المحتوى demo.
+1. افتح github.com/labds0/labPro (branch main).
+2. ارفع الملفات دي في نفس المسارات (Add file > Upload files، مع الفولدرات):
+   QLS-open-in-browser.html, license.js, main.js, package.json, preload.js
+   src/calc.js, src/index.html, src/online.js, src/verify.js
+   verify-server/core.js
+   build/installer.nsh
+   activation-tool/QLS-activation-tool.html
+3. مفيش ملفات تتحذف.
+4. Commit to main.
+5. Actions > بناء ونشر نسخة ويندوز > Run workflow، version: 1.0.20.
+6. الـ worker المنشور (qls-verify.labds.workers.dev) ما يتعدلش. verify-server/core.js للريبو بس لحد ما تقرر النشر.
+7. المفتاح الخاص لأداة التفعيل ما يترفعش ولا يتبعت. المفتاح العام v2 يتحط في PUB2 في license.js لاحقًا.

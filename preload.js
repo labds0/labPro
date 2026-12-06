@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('LP', {
+  pdfBytes: (html) => ipcRenderer.invoke('lp-pdf-bytes', html),
   savePDF: (html, job) => ipcRenderer.invoke('lp-save-pdf', html, job),
   printers: () => ipcRenderer.invoke('lp-printers'),
   pickDir: () => ipcRenderer.invoke('lp-pick-dir'),
@@ -17,5 +18,6 @@ contextBridge.exposeInMainWorld('LP', {
   readBackup: n => ipcRenderer.invoke('lp-read-backup', n),
   safetyCopy: () => ipcRenderer.invoke('lp-safety-copy'),
   lic: () => ipcRenderer.invoke('lic-info'),
+  about: () => ipcRenderer.invoke('about-info'),
   quit: () => ipcRenderer.send('lp-quit')
 });

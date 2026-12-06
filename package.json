@@ -1,6 +1,6 @@
 {
   "name": "qls",
-  "version": "1.0.1",
+  "version": "1.0.20",
   "description": "QLS",
   "main": "main.js",
   "author": "QLS",
@@ -63,5 +63,9 @@
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
+  },
+  "qls": {
+    "released": "2026-12-06",
+    "build": "2026.12.06-20"
   }
 }

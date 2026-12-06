@@ -3,7 +3,9 @@
 const crypto = require('crypto'), fs = require('fs'), path = require('path'), os = require('os');
 const { execFileSync } = require('child_process');
 
-const PUB = '5sD6oPRpUTSZVOsJ92sI8oYbe72gJ25/GLOPe5/9cdo=';   // Ed25519 public key (raw 32 bytes)
+const PUB = '5sD6oPRpUTSZVOsJ92sI8oYbe72gJ25/GLOPe5/9cdo=';   // v1 licences: Ed25519 public key (raw 32 bytes), unchanged
+// v2 licences (QLS2, lab data signed inside): their own public key. Empty = no v2 key set yet, so v2 licences are refused (v1 is not affected).
+const PUB2 = '';
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const JUNK = /^(|none|n\/a|na|unknown|default string|to be filled by o\.e\.m\.|0+|system serial number|base board serial number|123456789|not applicable|serial)$/i;
 
@@ -34,10 +36,16 @@ function machine() {
   for (let i = 0; i < 24; i++) code += B32[h[i] % 32];
   return { code: code.replace(/(.{4})(?=.)/g, '$1-'), parts: (p.cpu ? 1 : 0) + (p.board ? 1 : 0) + (p.disk ? 1 : 0), vm: p.vm, win: p.win };
 }
-const payload = o => ['QLS1', o.dev, o.type, o.exp || '', o.issued || ''].join('|');
-function verifySig(o) {
+const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// Lab data (name, doctor, address, mobile) is part of the signed payload in v2, serialised in this fixed key order.
+const labJson = l => JSON.stringify({ n: l.n, d: l.d, a: l.a, m: l.m });
+const payload = o => o.v === 2
+  ? ['QLS2', o.dev, o.type, o.exp || '', o.issued || '', b64u(Buffer.from(labJson(o.lab), 'utf8'))].join('|')
+  : ['QLS1', o.dev, o.type, o.exp || '', o.issued || ''].join('|');
+function verifySig(o, pub) {
   try {
-    const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(PUB, 'base64')]);
+    if (!(pub || (o && o.v === 2 ? PUB2 : PUB))) return false;
+    const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(pub || (o && o.v === 2 ? PUB2 : PUB), 'base64')]);
     const key = crypto.createPublicKey({ key: der, format: 'der', type: 'spki' });
     return crypto.verify(null, Buffer.from(payload(o)), key, Buffer.from(String(o.sig || ''), 'base64'));
   } catch (e) { return false; }
@@ -46,10 +54,21 @@ function parseLic(text) {
   try {
     const o = JSON.parse(String(text || ''));
     if (!o || typeof o !== 'object' || !o.dev || !o.sig) return null;
-    if (o.v !== 1) return null;
+    if (o.v !== 1 && o.v !== 2) return null;
     if (o.type !== 'perm' && o.type !== 'emg') return null;
     if (!/^[0-9A-Z]{4}(-[0-9A-Z]{4}){5}$/.test(String(o.dev))) return null;
-    return { v: 1, dev: String(o.dev), type: o.type, exp: String(o.exp || ''), issued: String(o.issued || ''), sig: String(o.sig) };
+    const out = { v: o.v, dev: String(o.dev), type: o.type, exp: String(o.exp || ''), issued: String(o.issued || ''), sig: String(o.sig) };
+    if (o.v === 2) {
+      const l = o.lab;
+      if (!l || typeof l !== 'object') return null;
+      const f = (x, max) => (typeof x === 'string' ? x.trim() : '').slice(0, max);
+      const lab = { n: f(l.n, 120), d: f(l.d, 120), a: f(l.a, 200), m: f(l.m, 40) };
+      if (!lab.n) return null;   // the lab name is required in v2
+      // the signature covers the exact strings that were signed: reject silent trimming/truncation
+      if (lab.n !== l.n || lab.d !== (l.d || '') || lab.a !== (l.a || '') || lab.m !== (l.m || '')) return null;
+      out.lab = lab;
+    }
+    return out;
   } catch (e) { return null; }
 }
 function encKey(mc) { return crypto.createHash('sha256').update('qls-lic-v1|' + mc).digest(); }
@@ -78,7 +97,7 @@ function check(dir) {
   if (!lic) { st.reason = 'unlicensed'; return st; }
   if (!verifySig(lic)) { st.reason = 'badsig'; return st; }
   if (lic.dev !== m.code) { st.reason = 'otherdevice'; st.licDev = lic.dev; return st; }
-  st.type = lic.type; st.exp = lic.exp || '';
+  st.type = lic.type; st.exp = lic.exp || ''; st.issued = lic.issued || ''; st.v = lic.v; st.lab = lic.lab || null;
   if (lic.type === 'emg') {
     const t = Date.parse(lic.exp);
     st.leftMs = isFinite(t) ? t - Date.now() : -1;
@@ -107,4 +126,4 @@ function leftText(ms) {
   if (d >= 1) return d + ' يوم و' + (h % 24) + ' ساعة';
   return h + ' ساعة و' + Math.floor((ms % 3600000) / 60000) + ' دقيقة';
 }
-module.exports = { machine, check, activate, parseLic, verifySig, seal, unseal, leftText, licFile, payload };
+module.exports = { machine, check, activate, parseLic, verifySig, seal, unseal, leftText, licFile, payload, labJson };

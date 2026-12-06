@@ -105,6 +105,22 @@ ipcMain.handle('lp-save-pdf', async (e, html, job) => {
   } catch (err) { return { ok: false, err: String(err) }; }
   finally { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} try { win && win.webContents.focus(); } catch (e) {} }
 });
+// ---- real PDF bytes for the patient page (same printToPDF as lp-save-pdf, returned as base64, never written to disk)
+ipcMain.handle('lp-pdf-bytes', async (e, html) => {
+  let w, tmp;
+  try {
+    tmp = path.join(app.getPath('temp'), 'qls-pb-' + Date.now() + '.html');
+    fs.writeFileSync(tmp, String(html));
+    w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+    await w.loadFile(tmp);
+    await new Promise(r2 => setTimeout(r2, 400));
+    const pdf = await w.webContents.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true });
+    if (!pdf || pdf.length < 5 || pdf.slice(0, 5).toString('latin1') !== '%PDF-') return { ok: false, err: 'not_pdf' };
+    if (pdf.length > 2.5 * 1024 * 1024) return { ok: false, err: 'too_big' };
+    return { ok: true, b64: pdf.toString('base64'), size: pdf.length };
+  } catch (err) { return { ok: false, err: String(err) }; }
+  finally { try { w && w.destroy(); } catch (e) {} try { tmp && fs.unlinkSync(tmp); } catch (e) {} }
+});
 // ---- auto-update (installer build only; GitHub Releases, provider in package.json > build.publish). Any failure or no internet = silent.
 let autoUpdater = null; try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
 function setupUpdates(){
@@ -165,7 +181,13 @@ function boot() {
   if (st.ok) { try { store = createStore(DIR); } catch (e) {} create(); setupUpdates(); }
   else openActivation(st);
 }
-ipcMain.handle('lic-info', () => (LICST ? { ok: !!LICST.ok, type: LICST.type || '', exp: LICST.exp || '', grace: !!LICST.grace, leftMs: (LICST.type === 'emg' && LICST.exp) ? (Date.parse(LICST.exp) - Date.now()) : 0 } : null));
+function appMeta() { try { const p = require('./package.json'); return { version: String(p.version || ''), released: String((p.qls || {}).released || ''), build: String((p.qls || {}).build || '') }; } catch (e) { return { version: '', released: '', build: '' }; } }
+ipcMain.handle('lic-info', () => { const m = appMeta(); return LICST ? { ok: !!LICST.ok, type: LICST.type || '', exp: LICST.exp || '', grace: !!LICST.grace, leftMs: (LICST.type === 'emg' && LICST.exp) ? (Date.parse(LICST.exp) - Date.now()) : 0, lab: LICST.lab || null, issued: LICST.issued || '', dev: LICST.dev || '', version: m.version, released: m.released, build: m.build, dir: DIR || '', exe: process.execPath || '' } : null; });
+ipcMain.handle('about-info', () => {
+  let size = 0; try { for (const n of fs.readdirSync(DIR)) { try { const st = fs.statSync(path.join(DIR, n)); if (st.isFile()) size += st.size; } catch (e) {} } } catch (e) {}
+  let eng = ''; try { eng = (store && store.info && store.info().engine) || ''; } catch (e) {}
+  return { engine: eng, sqlite: (process.versions && process.versions.sqlite) || '', electron: (process.versions && process.versions.electron) || '', node: (process.versions && process.versions.node) || '', os: require('os').type() + ' ' + require('os').release() + ' ' + require('os').arch(), install: path.dirname(process.execPath), dataDir: DIR || '', dataBytes: size };
+});
 ipcMain.handle('act-state', () => LICST || { ok: false, reason: 'unlicensed', dev: '', parts: 3, vm: false });
 ipcMain.handle('act-pick', async (e, p) => {
   let f = String(p || '');
