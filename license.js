@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 
 const PUB = '5sD6oPRpUTSZVOsJ92sI8oYbe72gJ25/GLOPe5/9cdo=';   // v1 licences: Ed25519 public key (raw 32 bytes), unchanged
 // v2 licences (QLS2, lab data signed inside): their own public key. Empty = no v2 key set yet, so v2 licences are refused (v1 is not affected).
-const PUB2 = '';
+const PUB2 = 'l5ibi2dN1TlOvWj9SdWeCq/xVCf2Qi4HYRlBH+sZWXc=';
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const JUNK = /^(|none|n\/a|na|unknown|default string|to be filled by o\.e\.m\.|0+|system serial number|base board serial number|123456789|not applicable|serial)$/i;
 
@@ -44,8 +44,9 @@ const payload = o => o.v === 2
   : ['QLS1', o.dev, o.type, o.exp || '', o.issued || ''].join('|');
 function verifySig(o, pub) {
   try {
-    if (!(pub || (o && o.v === 2 ? PUB2 : PUB))) return false;
-    const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(pub || (o && o.v === 2 ? PUB2 : PUB), 'base64')]);
+    const usePub = pub || (o && o.v === 2 ? PUB2 : PUB);
+    if (!usePub || Buffer.from(usePub, 'base64').length !== 32) return false;   // fail closed on a missing or malformed key
+    const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(usePub, 'base64')]);
     const key = crypto.createPublicKey({ key: der, format: 'der', type: 'spki' });
     return crypto.verify(null, Buffer.from(payload(o)), key, Buffer.from(String(o.sig || ''), 'base64'));
   } catch (e) { return false; }
