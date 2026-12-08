@@ -14,6 +14,180 @@ const capL=(x,n)=>{x=x.replace(/\.$/,'');if(x.length<=n)return x+'.';const c=x.s
 const shortPara=txt=>{const L=txt.split('\n').map(a=>a.trim()).filter(Boolean);const fi=L.findIndex(a=>/^Suggested follow-up/.test(a));let fu='';if(fi>=0){const items=L.splice(fi,1)[0].replace(/^Suggested follow-up:\s*/,'').replace(/\.$/,'').split(/;\s*/);fu=capL('Suggested follow-up: '+items[0],165)}
  let out=[];if(L.length&&/^Impression/.test(L[0])){out.push(capL(sents(trimP(L.shift()))[0],230));const d=sents(L.join(' '));if(d.length)out.push(capL(trimP(d[0]),215))}
  else{const d=sents(L.join(' ')).map(trimP);let a=d[0]||'';for(let q=1;q<d.length&&(a+' '+d[q]).length<=330;q++)a+=' '+d[q];out.push(capL(a,340))}if(fu)out.push(fu);return out.join('\n')};
+function cbcShort(v,p,i,ctx){
+ const flag=ctx.flag;
+ const mine=(i.sub||[i]).filter(l=>String(l.res==null?'':l.res).trim()!=='');
+ const F=re=>{const l=mine.find(x=>re.test(String(x.name||'').trim()));return l?flag(l,p):''};
+ const hb=F(/^hemoglobin$/i),mcv=F(/^mcv$/i),mch=F(/^mch$/i),mchc=F(/^mchc$/i);
+ const wbc=F(/^wbc( count)?$/i),plt=F(/^platelets?( count)?$/i);
+ const neut=F(/^neutrophils?(\s*%)?$/i),lym=F(/^lymphocytes?(\s*%)?$/i),eos=F(/^eosinophils?(\s*%)?$/i);
+ const anyAbn=mine.some(l=>flag(l,p));
+ if(hb=='L'){
+  if(mcv=='L'){const _rc=mine.find(x=>/^rbc$/i.test(String(x.name||'').trim())),_rdw=mine.find(x=>/^rdw-cv$/i.test(String(x.name||'').trim()));const _rcH=_rc?(flag(_rc,p)=='H'||N(_rc.res)>=5):false,_rdwN=_rdw?!flag(_rdw,p):false;if(_rcH&&_rdwN)return 'Microcytic hypochromic anaemia with a raised red cell count and normal RDW. Thalassaemia trait should be excluded with iron studies.';return 'Microcytic hypochromic anemia, most suggestive of iron deficiency. Correlation with ferritin and iron studies is advised.';}
+  if(mcv=='H')return 'Macrocytic anemia. Vitamin B12 and folate assessment is recommended, with film review for oval macrocytes and hypersegmented neutrophils.';
+  return 'Normocytic anemia; clinical correlation and a reticulocyte count are advised.';
+ }
+ if(wbc=='H'&&neut=='H')return 'Neutrophilic leukocytosis consistent with an acute inflammatory or bacterial process. Clinical correlation is advised.';
+ if(wbc=='H'&&lym=='H')return 'Lymphocytosis, most often reactive to a viral infection. Film review is suggested if the finding persists.';
+ if(eos=='H')return 'Eosinophilia; allergic and parasitic causes are the usual considerations.';
+ if(plt=='L')return 'Thrombocytopenia; bleeding risk should be assessed and a film reviewed to exclude platelet clumping.';
+ if(plt=='H')return 'Thrombocytosis; reactive causes are most common, and a primary myeloproliferative process is considered only if the finding persists.';
+ if(!anyAbn)return 'Blood counts are within the reference limits for age and sex.';
+ return '';
+}
+
+function cbcAlerts(v,p,i,ctx){
+ const flag=ctx.flag,range=ctx.range;
+ const mine=(i.sub||[i]).filter(l=>String(l.res==null?'':l.res).trim()!=='');
+ const G=re=>{const l=mine.find(x=>re.test(String(x.name||'').trim()));if(!l)return null;const n=N(l.res);if(n==null)return null;const rg=range?range(l,p):null;return{l,v:n,f:flag(l,p),lo:rg?rg[0]:null,hi:rg?rg[1]:null}};
+ const Hb=G(/^hemoglobin$/i),RBC=G(/^rbc$/i),MCV=G(/^mcv$/i),MCH=G(/^mch$/i),RDW=G(/^rdw-cv$/i),PLT=G(/^platelets?$/i),PCT=G(/^pct$/i);
+ const b=x=>'<b>'+x+'</b>';
+ const out=[];
+ const MI=(MCV&&RBC&&RBC.v)?MCV.v/RBC.v:null;
+ if(Hb&&MCV&&MCH&&Hb.f=='L'&&MCV.f=='L'&&MCH.f=='L'){
+  const _rbcH=!!(RBC&&(RBC.f=='H'||RBC.v>=5)),_rdwN=!!(RDW&&!RDW.f),_rbcL=!!(RBC&&RBC.f=='L'),_rdwH=!!(RDW&&RDW.f=='H');
+  const _thal=_rbcH&&_rdwN,_ida=_rbcL&&_rdwH;
+  const miTxt=(mz,cut)=>{const n=b(mz.toFixed(1)),c=cut?'، والقطع المعتاد 13':'';
+   if(_thal)return 'Mentzer index (MCV ÷ RBC) = '+n+c+'؛ والصورة نفسها (RBC مرتفع و RDW طبيعي مع MCV و MCH منخفضين) تناسب Thalassemia trait، والرقم '+(mz>=13?'فوق القطع بشكل حدّي (borderline) ومش دليل على نقص الحديد':'أقل من القطع ويتوافق مع الصورة')+'.';
+   if(_ida)return 'Mentzer index (MCV ÷ RBC) = '+n+c+'؛ والصورة نفسها (RBC منخفض و RDW مرتفع) تناسب نقص الحديد'+(mz<13?'، والرقم أقل من 13 يخالفها، فالأولوية للصورة والفيلم':'، والرقم متوافق معاها')+'.';
+   return 'Mentzer index (MCV ÷ RBC) = '+n+c+'؛ المؤشرات مش ماشية في اتجاه واحد، فراجع الفيلم قبل الاعتماد على الرقم.';};
+  let t='Hb '+b(Hb.v)+' و MCV '+b(MCV.v)+' و MCH '+b(MCH.v)+': نمط أنيميا مايكروسيتيك هيبوكروميك';
+  if(_thal)t+='، ومع RBC '+b(RBC.v)+' مرتفع و RDW طبيعي فالصورة تناسب Thalassemia trait';
+  else if(_ida)t+='، ومع RBC '+b(RBC.v)+' منخفض و RDW مرتفع فالصورة تناسب نقص الحديد';
+  else t+=', يناسب نقص الحديد أو Thalassemia trait'+(RBC&&RBC.f!='L'?' (وRBC '+b(RBC.v)+' مرتفع، وده يرجّح Thalassemia trait أكتر)':'');
+  t+='.';
+  out.push({k:'dx',t:t});
+  if(MI!=null)out.push({k:'calc',t:miTxt(MI,true)});
+  out.push({k:'rec',t:'للتأكيد: Ferritin و TIBC و Serum Iron و Reticulocytes و HbA2 electrophoresis.'});
+ }else if(MCV&&MCV.f=='L'&&MI!=null){
+  out.push({k:'calc',t:miTxt(MI,true)});
+ }
+ if(PLT&&PLT.f=='H'){
+  let t='الصفائح '+b(PLT.v)+' أعلى من المدى'+(PCT&&PCT.f=='H'?' مع PCT '+b(PCT.v):'')+'؛ يناسب Thrombocytosis تفاعلي (نقص حديد، عدوى أو التهاب، بعد استئصال الطحال)';
+  t+='. ولو مستمر أو مع أعراض، يُرجّح معه سبب أولي (Essential thrombocythemia) ويحتاج مراجعة.';
+  out.push({k:'dx',t:t});
+  if(PCT&&PCT.f=='H')out.push({k:'repeat',t:'تأكد من عدم وجود Platelet clumps وأعد العد قبل اعتماد النتيجة.'});
+ }
+ if(RBC&&Hb&&MCV&&RDW&&(RBC.f=='H'||RBC.v>=5)&&Hb.f=='L'&&MCV.f=='L'&&!RDW.f)
+  out.push({k:'conflict',t:'RBC '+b(RBC.v)+' مرتفع مع Hb منخفض و RDW طبيعي، النمط مش متوافق مع نقص الحديد المعتاد ويستدعي مراجعة الفيلم.'});
+ return out;
+}
+
+// ---- Liver / Kidney function alert rules (same box as CBC) ----
+function _lkG(i,p,ctx){
+ const flag=ctx.flag,range=ctx.range;
+ const mine=(i.sub||[i]).filter(l=>String(l.res==null?'':l.res).trim()!=='');
+ return re=>{const l=mine.find(x=>re.test(String(x.name||'').trim()));if(!l)return null;const n=N(l.res);if(n==null)return null;const rg=range?range(l,p):null;return{l,v:n,f:flag(l,p),lo:rg?rg[0]:null,hi:rg?rg[1]:null}};
+}
+function lftAlerts(v,p,i,ctx){
+ const G=_lkG(i,p,ctx),b=x=>'<b>'+x+'</b>';
+ const ALT=G(/^alt\b/i),AST=G(/^ast\b/i),ALP=G(/^alp\b|^alkaline phosphatase/i),GGT=G(/^ggt\b|gamma/i),TB=G(/^bilirubin total$/i),DB=G(/^bilirubin direct$/i),ALB=G(/^albumin$/i);
+ const uln=x=>(x&&x.hi)?x.hi:null;
+ const out=[];let R=null;
+ if(ALT&&ALP&&ALT.f=='H'&&ALP.f=='H'&&uln(ALT)&&uln(ALP))R=Math.round(((ALT.v/uln(ALT))/(ALP.v/uln(ALP)))*100)/100;
+ if(R!=null){
+  const mult=x=>uln(x)?(x.v/uln(x)).toFixed(2):'';
+  const pat=R<2?'ركود صفراوي مش خلوي':(R<=5?'مختلط':'خلوي');
+  const rel=R<2?'أقل من 2':(R<=5?'بين 2 و5':'أكبر من 5');
+  out.push({k:'conflict',t:'ALT '+b(ALT.v)+' ('+mult(ALT)+'× الحد) و ALP '+b(ALP.v)+' ('+mult(ALP)+'× الحد)؛ R = '+b(R.toFixed(2))+' '+rel+'، يعني النمط '+pat+'، فراجع الأدوية والتصوير قبل تفسير الإنزيمات.'});
+ }
+ if(DB&&DB.f=='H'){
+  out.push({k:'repeat',t:'البيليروبين المباشر '+b(DB.v)+(TB?' من إجمالي '+b(TB.v):'')+'؛ لو العينة محللة ضوئياً أعد القياس قبل اعتماد النتيجة.'});
+ }
+ const parts=[];
+ if(ALP&&ALP.f=='H'&&GGT&&GGT.f=='H'&&(R==null||R<2)){
+  parts.push('ALP '+b(ALP.v)+' و GGT '+b(GGT.v)+' أعلى من المدى'+(ALT?' مع ALT '+b(ALT.v):''));
+  if(DB&&TB)parts.push('وبيليروبين مباشر '+b(DB.v)+' من إجمالي '+b(TB.v));
+  if(ALB)parts.push('وألبومين '+b(ALB.v));
+  out.push({k:'dx',t:'نمط ركود صفراوي: '+parts.join('، ')+'.'});
+  out.push({k:'rec',t:'أضف Hepatitis B و C و ANA و Ferritin و Ultrasound على الكبد لتحديد السبب.'});
+ }else if(ALT&&ALT.f=='H'&&AST&&AST.f=='H'&&(R==null||R>5)){
+  out.push({k:'dx',t:'نمط خلوي: ALT '+b(ALT.v)+' و AST '+b(AST.v)+' أعلى من المدى'+(ALP?' مع ALP '+b(ALP.v):'')+'، يعني إصابة كبدية خلوية.'});
+  out.push({k:'rec',t:'أضف Hepatitis B و C و ANA و Ferritin و Ultrasound على الكبد لتحديد السبب.'});
+ }else if(R!=null&&R>=2&&R<=5){
+  out.push({k:'dx',t:'نمط مختلط: ALT '+b(ALT.v)+' و ALP '+b(ALP.v)+' أعلى من المدى و R = '+b(R.toFixed(2))+' بين 2 و5، يعني إصابة خلوية وركودية معاً.'});
+  out.push({k:'rec',t:'أضف Hepatitis B و C و ANA و Ferritin و Ultrasound على الكبد لتحديد السبب.'});
+ }
+ return out;
+}
+function kftAlerts(v,p,i,ctx){
+ const G=_lkG(i,p,ctx),b=x=>'<b>'+x+'</b>';
+ const CR=G(/^creatinine$/i),UR=G(/^urea$/i),BUN=G(/^bun$/i),K=G(/^potassium$/i),EGFR=G(/^egfr/i);
+ const out=[];
+ const bun=BUN?BUN.v:(UR?Math.round(UR.v/2.14*10)/10:null);
+ const cr=CR?CR.v:null;
+ const ratio=(cr&&bun)?Math.round(bun/cr*10)/10:null;
+ const bunHi=BUN&&BUN.hi?BUN.hi:20;
+ const crH=!!(CR&&CR.f=='H');
+ const bunH=bun!=null&&bun>bunHi;
+ const age=(window.CDS&&CDS.ageY)?CDS.ageY(p):null;
+ let eg=EGFR?EGFR.v:null;
+ if(eg==null&&cr&&age!=null){const fem=(p&&p.sex=='F');const kk=fem?0.7:0.9,al=fem?-0.241:-0.302;
+  eg=142*Math.pow(Math.min(cr/kk,1),al)*Math.pow(Math.max(cr/kk,1),-1.2)*Math.pow(0.9938,age)*(fem?1.012:1);eg=Math.round(eg);}
+ if(crH&&bunH&&ratio!=null&&ratio>=10&&ratio<=20){
+  out.push({k:'conflict',t:'Creatinine '+b(cr)+' مرتفع و BUN '+b(bun)+' مرتفع، لكن BUN/Creatinine '+b(ratio)+' داخل المدى 10-20؛ يعني مفيش دليل على سبب قبل كلوي، والنمط أقرب لاعتلال كلوي.'});
+ }
+ if(K&&K.f=='H'&&crH){
+  out.push({k:'repeat',t:'البوتاسيوم '+b(K.v)+' مرتفع مع كرياتينين '+b(cr)+'؛ أعد قياس البوتاسيوم ولو العينة محللة اعتبرها غير صالحة.'});
+ }
+ if(eg!=null&&eg<60){
+  const g=eg>=45?'انخفاض بسيط (KDIGO G3a)':eg>=30?'انخفاض متوسط (KDIGO G3b)':eg>=15?'انخفاض شديد (KDIGO G4)':'فشل كلوي (KDIGO G5)';
+  out.push({k:'dx',t:'eGFR '+b(eg)+' mL/min/1.73m2 '+g+(cr?' مع Creatinine '+b(cr):'')+(ratio!=null?' و BUN/Creatinine '+b(ratio)+' داخل المدى':'')+'؛ يحتاج تأكيد استمرار أكثر من 3 شهور.'});
+  out.push({k:'rec',t:'أضف Urine analysis و Albumin/Creatinine ratio و Ultrasound على الكلى وتكرار وظائف الكلى بعد أسبوعين.'});
+ }
+ return out;
+}
+
+// ---- Lipid profile / HbA1c alert rules (same box as CBC) ----
+function lipidAlerts(v,p,i,ctx){
+ const G=_lkG(i,p,ctx),b=x=>'<b>'+x+'</b>';
+ const TC=G(/^cholesterol total/i),TG=G(/^triglycerides/i),HDL=G(/^hdl/i),LDL=G(/^ldl/i),NHDL=G(/^non-hdl/i),RCH=G(/^cholesterol\/hdl/i),RLH=G(/^ldl\/hdl/i),RTG=G(/^tg\/hdl/i);
+ const out=[];
+ if(!TC||!TG||!HDL)return out;
+ const tg=TG.v,ldl=LDL?LDL.v:null,nh=NHDL?NHDL.v:(TC.v-HDL.v);
+ const vldlExp=tg>400?Math.round(tg/5):null;
+ if(tg>400&&ldl!=null){
+  const sum=Math.round((ldl+HDL.v)*10)/10;
+  out.push({k:'conflict',t:'TG '+b(tg)+' أعلى من 400: LDL المحسوب '+b(ldl)+' مش بطريقة Friedewald و VLDL غير محسوب، فمجموع LDL + HDL = '+b(sum)+' مقابل Non-HDL '+b(nh)+'، والفرق '+b(Math.round((nh-sum)*10)/10)+' هو VLDL الغائب (المتوقع من TG/5 = '+b(vldlExp)+').'});
+  out.push({k:'repeat',t:'TG '+b(tg)+' أعلى من 400، فمعادلة Friedewald غير صالحة: اطلب LDL مباشرًا (Direct) وأعد الدهون صائمًا 12 ساعة.'});
+ }
+ if(ldl!=null&&TG.f=='H'&&HDL.f=='L'&&(LDL.f=='H'||ldl>=130)){
+  const parts=['LDL '+b(ldl),'TG '+b(tg),'HDL '+b(HDL.v)+' واطي'];
+  const ratios=[];
+  if(RCH)ratios.push('Cholesterol/HDL '+b(RCH.v));
+  if(RLH)ratios.push('LDL/HDL '+b(RLH.v));
+  if(RTG)ratios.push('TG/HDL '+b(RTG.v));
+  out.push({k:'dx',t:'نمط تصلبي: '+parts.join(' و ')+(ratios.length?'، والنسب '+ratios.join(' و '):'')+'؛ مرتبط بأعلى خطر لأمراض الشرايين التاجية.'});
+  out.push({k:'rec',t:'أضف Glucose Fasting أو HbA1c و TSH ووظائف كبد، وأعد الدهون صائمًا مع LDL مباشر بعد 4-6 أسابيع.'});
+ }
+ return out;
+}
+function hba1cAlerts(v,p,i,ctx){
+ const G=_lkG(i,p,ctx),b=x=>'<b>'+x+'</b>';
+ const A1=G(/^hba1c/i),EAG=G(/^estimated average glucose|^eag/i);
+ const out=[];if(!A1)return out;
+ const a=A1.v;
+ const hb=(function(){let f=null;v.items.forEach(x=>(x.sub||[x]).forEach(l=>{if(f)return;if(/^hemoglobin$/i.test(String(l.name||'').trim())){const n=N(l.res);if(n!=null)f=n}}));return f})();
+ const eg=EAG?EAG.v:null;
+ if(eg!=null&&a!=null){
+  const exp=Math.round((28.7*a-46.7)*10)/10;
+  if(Math.abs(exp-eg)>14||Math.abs(exp-eg)/Math.max(1,exp)>0.08)
+   out.push({k:'conflict',t:'eAG '+b(eg)+' mg/dL مش مطابق لـ HbA1c '+b(a)+'% (المتوقع من المعادلة '+b(exp)+')؛ راجع القيمة أو طريقة الحساب قبل اعتماد النتيجة.'});
+ }
+ if(hb!=null&&hb<11){
+  out.push({k:'conflict',t:'HbA1c '+b(a)+'% و eAG '+b(eg!=null?eg:'—')+' mg/dL'+(eg!=null?' مطابقين للمعادلة':'')+'، لكن Hb '+b(hb)+' g/dL في CBC (أنيميا) يخلي HbA1c غير موثوق؛ الأنيميا وأمراض الهيموجلوبين والفشل الكلوي بتغيّر النتيجة.'});
+  out.push({k:'repeat',t:'أعد HbA1c بطريقة HPLC وأضف Fructosamine أو متوسط جلوكوز ذاتي القياس؛ مع Hb '+b(hb)+' النتيجة الحالية مش كافية لتشخيص أو متابعة.'});
+ }
+ if(a>=6.5){
+  out.push({k:'dx',t:'HbA1c '+b(a)+'% في مدى السكري (6.5 أو أكثر)'+(eg!=null?' و eAG '+b(eg)+' mg/dL':'')+'؛ يحتاج تأكيد بقياس تاني أو FBS 126 أو أكثر أو 2hPP 200 أو أكثر.'});
+  out.push({k:'rec',t:'أضف FBS و 2hPP'+(hb!=null&&hb<11?' و CBC':'')+' و Creatinine'+(hb!=null&&hb<11?'، وابدأ علاج الأنيميا وأعد HbA1c بعد 3 شهور.':'، وأعد HbA1c بعد 3 شهور.')});
+ }else if(a>=5.7){
+  out.push({k:'dx',t:'HbA1c '+b(a)+'% في مدى ما قبل السكري (5.7 إلى 6.4)'+(eg!=null?' و eAG '+b(eg)+' mg/dL':'')+'؛ يحتاج تأكيد بـ FBS أو 2hPP.'});
+  out.push({k:'rec',t:'أضف FBS و 2hPP، ونصائح غذائية ونشاط بدني، وأعد HbA1c بعد 6 شهور.'});
+ }
+ return out;
+}
+
 function build(v,p,i,ctx){
  const flag=ctx.flag,range=ctx.range;
  const sex=p&&p.sex=='F'?'F':'M';
@@ -37,6 +211,7 @@ function build(v,p,i,ctx){
  const J=a=>a.filter(Boolean).join(', ');
  // ---------------------------------------------------------------- HEMATOLOGY (CBC): one integrated comment
  if(has(/^(hemoglobin|wbc|platelets?|rbc|mcv)\b/i)){
+  {const _sc=cbcShort(v,p,i,ctx);if(_sc)return {t:_sc,spec:'Hematology',gen:true,n:1};}
   const hb=M(/^hemoglobin$/i,/g\/dl/i),rbc=M(/^rbc( count)?$/i),hct=M(/^hct$|^hematocrit/i),mcv=M(/^mcv$/i),mch=M(/^mch$/i),mchc=M(/^mchc$/i),rdw=M(/^rdw-cv$/i)||M(/^rdw/i),
    wbc=M(/^wbc( count)?$/i,/10\^3|10\^9/i),plt=M(/^platelets?( count)?$/i,/10\^3|10\^9/i),mpv=M(/^mpv$/i);
   const absOf=(reA,reP)=>{const a=M(reA,/10\^3|10\^9/i);if(a)return a.v;const q=M(reP,/%/);return q&&wbc?wbc.v*q.v/100:null};
@@ -375,5 +550,49 @@ function build(v,p,i,ctx){
  const t=paras.slice(0,2).map(x=>shortPara(x.s.join(' ').replace(/\n/g,'\n'))).join('\n');
  return{t,spec:(uniq.length>1&&uniq.every(x=>/^Clinical Chemistry/.test(x))?'Clinical Chemistry':uniq.slice(0,2).join(' / ')),gen:gen2,n:paras.length};
 }
-window.CONS={build};
+/* Generic, factual-only alerts for panels without a validated rule set:
+   states which values are above/below their reference range. No diagnosis,
+   no retest advice, no interpretation. */
+function genericAlerts(v,p,i,ctx){
+ const flag=ctx.flag,range=ctx.range;
+ const es=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const mine=(i.sub||[i]).filter(l=>String(l.res==null?'':l.res).trim()!=='');
+ const b=x=>'<b>'+x+'</b>';
+ // PCR panels: a single Arabic-positive line naming the targets, never a mixed sentence
+ if(/PCR/i.test(String(i.name||''))){
+  const es2=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const pos=(i.sub||[i]).filter(l=>{const x=String(l.res==null?'':l.res).trim().toLowerCase();
+   if(!x)return false;if(/^(not detected|not det|negative|non[- ]?reactive|undetectable|nil|absent)/.test(x))return false;
+   return /detect|positiv|reactive/.test(x)||(isFinite(parseFloat(x))&&parseFloat(x)>0)});
+  if(!pos.length)return [];
+  if(i.sub)return [{k:'abn',t:'إيجابي: '+pos.map(l=>es2(String(l.name||''))).join('، ')+'.'}];
+  const r=String(i.res||'').trim(),n0=parseFloat(r.replace(/,/g,''));
+  if(isFinite(n0)&&n0>0)return [{k:'abn',t:'إيجابي: '+es2(String(i.name||''))+(i.unit?' — Viral load '+es2(r)+' '+es2(i.unit):' — '+es2(r))+'.'}];
+  return [{k:'abn',t:'إيجابي: '+es2(String(i.name||''))+'.'}];
+ }
+ const hi=[],lo=[],abn=[];
+ mine.forEach(l=>{
+  const f=flag(l,p);if(!f)return;
+  const rg=range?range(l,p):null;
+  const rt=(rg&&rg[0]!=null&&rg[1]!=null&&String(rg[0])!==String(rg[1]))?(es(rg[0])+' - '+es(rg[1])):'';
+  const nm=es(String(l.name||'').trim());
+  const item=nm+' '+b(es(l.res))+(l.unit?' '+es(l.unit):'')+(rt?' (المدى '+rt+')':'');
+  const n=N(l.res);
+  if(n==null){if(f=='A')abn.push(nm+' '+b(es(l.res)));return}
+  if(f=='H')hi.push(item);else if(f=='L')lo.push(item);else if(f=='A')abn.push(item);
+ });
+ const cap=a=>{const o=a.slice(0,6);if(a.length>6)o.push('و '+(a.length-6)+' غيرهم');return o.join('، ')};
+ const out=[];
+ if(hi.length)out.push({k:'hi',t:'قيم أعلى من المدى: '+cap(hi)+'.'});
+ if(lo.length)out.push({k:'lo',t:'قيم أقل من المدى: '+cap(lo)+'.'});
+ if(abn.length)out.push({k:'abn',t:'نتائج غير طبيعية: '+cap(abn)+'.'});
+ return out;
+}
+/* Validated families add insight on top of the factual flag: the basic
+   above/below-range chip must always be there, pattern chips never suppress it. */
+function alertPick(v,p,i,ctx){let a=[];try{a=alertPick0(v,p,i,ctx)||[]}catch(e){a=[]}
+ let b=[];try{b=genericAlerts(v,p,i,ctx)||[]}catch(e){b=[]}
+ const seen=new Set(a.map(x=>String(x&&x.t||'')));return a.concat(b.filter(x=>!seen.has(String(x&&x.t||''))))}
+function alertPick0(v,p,i,ctx){const n=String((i&&i.name)||'');if(/^CBC/i.test(n))return cbcAlerts(v,p,i,ctx);if(/^Liver Function/i.test(n))return lftAlerts(v,p,i,ctx);if(/^Kidney Function/i.test(n))return kftAlerts(v,p,i,ctx);if(/^Lipid Profile/i.test(n))return lipidAlerts(v,p,i,ctx);if(/^HbA1c/i.test(n))return hba1cAlerts(v,p,i,ctx);try{return genericAlerts(v,p,i,ctx)}catch(e){return []}}
+window.CONS={build,alerts:alertPick,generic:genericAlerts,lft:lftAlerts,kft:kftAlerts,lipid:lipidAlerts,hba1c:hba1cAlerts};
 })();

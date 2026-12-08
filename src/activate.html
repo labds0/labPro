@@ -4,92 +4,198 @@
 <title>QLS - تفعيل البرنامج</title>
 <style>
 @font-face{font-family:'Cairo';src:url('fonts/Cairo.woff2') format('woff2');font-weight:400 700;font-display:swap}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 70% 0%,#e6f1fa,#f4f7fa 60%);font-family:'Cairo',Tahoma,Arial,sans-serif;color:#10304a;display:flex;align-items:center;justify-content:center;padding:24px}
-.c{width:760px;max-width:100%;background:#fff;border-radius:18px;box-shadow:0 10px 40px #0e3b5c26;padding:26px 34px 22px}
-.h{display:flex;align-items:center;gap:16px;margin-bottom:10px}
-.h img{width:64px;height:64px;flex:none}
-h1{margin:0;font-size:25px;font-weight:700}
-.sb{font-size:12.5px;color:#5a7288;direction:ltr;text-align:right;letter-spacing:.2px}
-.p{font-size:14px;color:#46607a;line-height:1.8;margin:6px 0}
-.t{font-size:16px;font-weight:700;margin:14px 0 6px}
-.code{direction:ltr;font:700 22px Consolas,monospace;letter-spacing:2px;background:#eef4fa;border:1px solid #c9d9e8;border-radius:10px;padding:12px;text-align:center;margin:6px 0}
-.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-button{padding:10px 20px;border:0;border-radius:10px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
-.b{background:#0e3b5c;color:#fff}.b:hover{background:#15507a}
-.s{background:#e3ebf3;color:#0e3b5c}.s:hover{background:#d5e2ee}
-.g{background:#1e8c5a;color:#fff}.g:hover{background:#22a068}
-.msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.7;display:none}
-.msg.ok{display:block;background:#e4f5ea;color:#14532d;border:1px solid #86d4a3}
-.msg.bad{display:block;background:#fdeaea;color:#8a1c1c;border:1px solid #e6a3a3}
-.msg.warn{display:block;background:#fff4e5;color:#7a4b00;border:1px solid #f0c27a}
-.ft{margin-top:16px;font-size:12px;color:#8aa0b4;text-align:center;line-height:1.7}
-.drop{border:2px dashed #b8cbdc;border-radius:12px;padding:16px;text-align:center;color:#6b7f93;font-size:13.5px;margin-top:12px;transition:.15s}
-.drop.on{border-color:#1e8c5a;background:#f0fbf5;color:#14532d}
+:root{--ground:#0a1c2b;--panel:#0e2436;--line:rgba(255,255,255,.10);--hair:rgba(255,255,255,.07);
+--ink:#e9f1f8;--muted:#8ba3b8;--accent:#2fb39b;--amber:#f2c37a;--green:#5fe0a8;--red:#f08a97;--dim:#7f99ad}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{background:var(--ground);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:13px;line-height:1.5;overflow:hidden}
+.app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.wm{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.048;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22620%22%20height%3D%22340%22%3E%3Cdefs%3E%3Cmask%20id%3D%22q%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22620%22%20height%3D%22340%22%3E%3Crect%20width%3D%22620%22%20height%3D%22340%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22170%22%20r%3D%2216%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%22142%22%20y%3D%22176%22%20width%3D%2224%22%20height%3D%229%22%20rx%3D%224%22%20fill%3D%22%23000%22%20transform%3D%22rotate%2842%20154%20180%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22rotate%28-22%20310%20170%29%22%20fill%3D%22%23ffffff%22%3E%3Crect%20x%3D%22104%22%20y%3D%22140%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2214%22%20mask%3D%22url%28%23q%29%22%2F%3E%3Ctext%20x%3D%22180%22%20y%3D%22180%22%20font-family%3D%22Segoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%3EQuality%20Laboratory%20System%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:620px 340px;background-repeat:repeat}
+.tstrip{position:relative;z-index:1;flex:none;height:40px;background:rgba(8,23,35,.95);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:8px}
+@font-face{font-family:"QLSWord";src:url("fonts/QLSWord.woff2") format("woff2");font-weight:800;font-display:swap}
+.tstrip .qw{font-family:"QLSWord",Cairo,sans-serif;font-weight:800;font-size:15px;letter-spacing:.6px;direction:ltr;color:#fff}
+.tstrip .tt{font-size:13px;font-weight:700}
+.tstrip .tv{font-size:13px;font-weight:700;color:var(--dim);letter-spacing:.3px}
+.tstrip .x{margin-inline-start:auto;background:none;border:0;color:var(--dim);display:flex;align-items:center;cursor:pointer;padding:4px}
+.tstrip .x:hover{color:#fff}
+.body{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;padding:16px;gap:12px}
+.mhead{display:flex;align-items:center;gap:10px;flex:none}
+.mark{width:36px;height:36px;flex:none;display:block;object-fit:contain}
+.nm{font-size:15px;font-weight:700;color:#fff;letter-spacing:.2px}
+.pill{font-size:13px;font-weight:700;color:#9fd8dd;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 10px}
+.mach{margin-inline-start:auto;text-align:left;direction:ltr;color:var(--dim);font-size:13px;line-height:1.45}
+.mach b{color:#b9cbd9;font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--hair);flex:none}
+.tab{font-size:13px;font-weight:700;color:var(--dim);padding:6px 12px 7px;background:none;border:0;cursor:pointer;font-family:inherit;position:relative}
+.tab.on{color:#eaf3fa}
+.tab.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pane[hidden]{display:none}
+.kbox{border:1.5px solid rgba(242,195,122,.55);background:rgba(242,195,122,.07);border-radius:8px;padding:12px 14px;flex:none}
+.klab{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:4px;direction:ltr;text-align:right;opacity:.9}
+.krow{display:flex;align-items:center;gap:10px}
+.key{flex:1;direction:ltr;text-align:center;font-family:Consolas,monospace;font-size:13px;font-weight:700;letter-spacing:2.4px;color:#f7cf8b;white-space:nowrap}
+.ic{width:26px;height:26px;border:1px solid rgba(242,195,122,.38);background:rgba(255,255,255,.04);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--amber);flex:none;cursor:pointer}
+.ic.sm{width:24px;height:24px;border-color:var(--line);color:var(--dim)}
+.links{display:flex;gap:8px;flex:none}
+.mini{font-family:inherit;font-size:13px;font-weight:600;color:#b9cbd9;background:rgba(255,255,255,.05);border:1px solid var(--hair);border-radius:6px;padding:4px 10px;cursor:pointer}
+.mini:hover{background:rgba(255,255,255,.09)}
+.mid{text-align:center;flex:none}
+.mlab{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px;letter-spacing:.3px}
+.mrow{display:flex;align-items:center;justify-content:center;gap:7px}
+.mval{direction:ltr;font-family:Consolas,monospace;font-size:13px;font-weight:700;letter-spacing:1.6px;color:#dce9f4;white-space:nowrap}
+.sline{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid var(--hair);border-radius:8px;padding:7px 12px;flex:none;font-size:13px}
+.badge{font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;display:flex;align-items:center;gap:6px;flex:none}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.ok{color:var(--green);background:rgba(95,224,168,.12);border:1px solid rgba(95,224,168,.32)}
+.badge.wait{color:var(--amber);background:rgba(242,195,122,.12);border:1px solid rgba(242,195,122,.32)}
+.badge.bad{color:var(--red);background:rgba(240,138,151,.12);border:1px solid rgba(240,138,151,.32)}
+.sline .st{color:#b9cbd9}
+.sline .sd{color:var(--dim);margin-inline-start:auto;direction:ltr}
+.drop{border:1.5px dashed rgba(255,255,255,.18);border-radius:8px;padding:7px 12px;text-align:center;color:var(--dim);font-size:13px;flex:none;transition:.15s}
+.drop.on{border-color:var(--green);background:rgba(95,224,168,.08);color:var(--green)}
+.msg{display:none;font-size:13px;line-height:1.6;border-radius:8px;padding:8px 12px;max-height:72px;overflow:auto;flex:none}
+.msg.info{display:block;background:rgba(255,255,255,.05);color:#c6d6e2;border:1px solid var(--hair)}
+.msg.ok{display:block;background:rgba(95,224,168,.10);color:#9ff0c8;border:1px solid rgba(95,224,168,.28)}
+.msg.bad{display:block;background:rgba(240,138,151,.10);color:#ffb3bd;border:1px solid rgba(240,138,151,.30)}
+.msg.warn{display:block;background:rgba(242,195,122,.10);color:#f6d79b;border:1px solid rgba(242,195,122,.30)}
+table.ht{width:100%;border-collapse:collapse;direction:ltr;flex:none}
+table.ht td{padding:8px 0;border-bottom:1px solid var(--hair);font-size:13px;vertical-align:middle}
+table.ht td.k{color:var(--muted);text-align:left}
+table.ht td.v{text-align:right;font-family:Consolas,monospace;font-size:13px;font-weight:700;color:#dbe8f3;word-break:break-all}
+table.ht tr:last-child td{border-bottom:0}
+.vstrip{margin-top:auto;display:flex;align-items:center;gap:8px;background:rgba(95,224,168,.07);border:1px solid rgba(95,224,168,.22);border-radius:8px;padding:8px 12px;flex:none}
+.vstrip .t{font-size:13px;font-weight:700;color:#6fe3b0}
+.vstrip .s{font-size:13px;color:#7d9aa8;margin-top:1px}
+.hint{font-size:13px;line-height:1.6;color:var(--dim);margin:0;flex:none}
+.tag{margin:0;flex:none;text-align:center;font-size:13px;line-height:1.4;color:#6d879c}
+.tag .tagsep{color:#3f5a70;margin:0 4px}
+.dfoot{flex:none;display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--hair)}
+.btn{font-family:inherit;height:32px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;cursor:pointer}
+.btn.primary{background:#1f8f7f;color:#fff;border:1px solid #1f8f7f}
+.btn.primary:hover{background:#25a290}
+.btn.ghost{background:transparent;color:#d7e3ee;border:1px solid rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.06)}
+.fnote{margin-inline-start:auto;font-size:13px;line-height:1.25;color:#5d7d92;direction:ltr;text-align:left;display:flex;flex-direction:column}
 </style></head><body>
-<div class="c">
- <div class="h"><img id="mk" alt="QLS"><div style="flex:1"><h1>تفعيل البرنامج</h1><div class="sb">QLS - Quality Laboratory System</div></div></div>
- <div class="p" id="lead">البرنامج مش مفعّل على الجهاز ده. ابعت "كود الجهاز" اللي تحت لمزوّد البرنامج على واتساب، وهيوصلك ملف تفعيل صغير تعمله دبل كليك.</div>
- <div class="t">كود الجهاز</div>
- <div class="code" id="dev">----</div>
- <div class="row"><button class="s" id="copy">نسخ الكود</button><button class="s" id="save">حفظ كملف</button></div>
- <div class="t">ملف التفعيل</div>
- <div class="p" style="margin-top:0">لو الملف عندك، اضغط عليه دبل كليك وهو بيفتح البرنامج لوحده. أو اختاره من هنا:</div>
- <div class="row"><button class="g" id="open">فتح ملف التفعيل</button><button class="s" id="bak">نسخة احتياطية من البيانات</button><button class="s" id="quit" style="margin-right:auto">خروج</button></div>
- <div class="drop" id="drop">اسحب ملف التفعيل (.lic) هنا</div>
- <div class="msg" id="msg"></div>
- <div class="ft" id="ft">التفعيل بيتم مرة واحدة على الجهاز وبيشتغل بدون إنترنت. بياناتك ما بتتمسحش.</div>
+<div class="app">
+  <div class="wm"></div>
+  <div class="tstrip"><span class="qw">QLS</span><span class="tt">تفعيل البرنامج</span><span class="tv">ACTIVATION</span>
+    <button class="x" id="xquit" title="إغلاق"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="body">
+    <div class="mhead">
+      <img class="mark" id="mk" alt="QLS">
+      <div class="nm">Quality Laboratory System</div><div class="pill" id="ver">v —</div>
+      <div class="mach" id="mach"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" id="tab1">التفعيل</button>
+      <button class="tab" id="tab2">بيانات الجهاز</button>
+    </div>
+
+    <div class="pane" id="pane1">
+      <div class="kbox">
+        <div class="klab">MACHINE CODE</div>
+        <div class="krow">
+          <span class="ic" id="copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
+          <span class="key" id="dev">----</span>
+        </div>
+      </div>
+      <div class="links"><button class="mini" id="save">حفظ الكود كملف</button><button class="mini" id="bak">نسخة احتياطية من البيانات</button></div>
+      <div class="sline"><span class="badge wait" id="stbadge"><i class="dot"></i><span id="sttxt">—</span></span><span class="st" id="sttype">—</span><span class="sd" id="stexp"></span></div>
+      <div class="drop" id="drop">اسحب ملف التفعيل (.lic) هنا</div>
+      <div class="msg" id="msg"></div>
+      <p class="tag">من العينة للتقرير، كل حاجة في مكانها <span class="tagsep">·</span> <span dir="ltr">From sample to report, everything in its place</span></p>
+    </div>
+
+    <div class="pane" id="pane2" hidden>
+      <table class="ht" id="hw"></table>
+      <div class="vstrip">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5fe0a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></svg>
+        <div><div class="t">الكود مربوط بالمعالج واللوحة وقرص النظام</div><div class="s">تغيير القرص أو اللوحة يغيّر الكود ويحتاج ترخيص جديد.</div></div>
+      </div>
+    </div>
+
+    <div class="dfoot">
+      <button class="btn primary" id="open">فتح ملف التفعيل</button>
+      <button class="btn ghost" id="quit">خروج</button>
+      <span class="fnote" id="fnote"><span>labds.example &middot; /labds</span><span>support@labds.example &middot; 0100 000 0000</span></span>
+    </div>
+  </div>
 </div>
 <script>
 const MARKC='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIj4KICA8cGF0aCBkPSJNMjM1LjAwMCAwLjAwMCBMNzY1LjAwMCAwLjAwMCBDODk0Ljc4NyAwLjAwMCAxMDAwLjAwMCAxMDUuMjEzIDEwMDAuMDAwIDIzNS4wMDAgTDEwMDAuMDAwIDc2NS4wMDAgQzEwMDAuMDAwIDg5NC43ODcgODk0Ljc4NyAxMDAwLjAwMCA3NjUuMDAwIDEwMDAuMDAwIEwyMzUuMDAwIDEwMDAuMDAwIEMxMDUuMjEzIDEwMDAuMDAwIDAuMDAwIDg5NC43ODcgMC4wMDAgNzY1LjAwMCBMMC4wMDAgMjM1LjAwMCBDMC4wMDAgMTA1LjIxMyAxMDUuMjEzIDAuMDAwIDIzNS4wMDAgMC4wMDAgWiBNNzYxLjI1MCA1MDAuMDAwIEM3NjEuMjUwIDM1NS43MTYgNjQ0LjI4NCAyMzguNzUwIDUwMC4wMDAgMjM4Ljc1MCBDMzU1LjcxNiAyMzguNzUwIDIzOC43NTAgMzU1LjcxNiAyMzguNzUwIDUwMC4wMDAgQzIzOC43NTAgNjQ0LjI4NCAzNTUuNzE2IDc2MS4yNTAgNTAwLjAwMCA3NjEuMjUwIEM2NDQuMjg0IDc2MS4yNTAgNzYxLjI1MCA2NDQuMjg0IDc2MS4yNTAgNTAwLjAwMCBaIE02NTkuNTAwIDUwMC4wMDAgQzY1OS41MDAgNTg4LjA4OSA1ODguMDg5IDY1OS41MDAgNTAwLjAwMCA2NTkuNTAwIEM0MTEuOTExIDY1OS41MDAgMzQwLjUwMCA1ODguMDg5IDM0MC41MDAgNTAwLjAwMCBDMzQwLjUwMCA0MTEuOTExIDQxMS45MTEgMzQwLjUwMCA1MDAuMDAwIDM0MC41MDAgQzU4OC4wODkgMzQwLjUwMCA2NTkuNTAwIDQxMS45MTEgNjU5LjUwMCA1MDAuMDAwIFoiIGZpbGw9IiMxQjI0MzAiLz4KICA8cGF0aCBkPSJNNTgxLjQ3MCA2NDkuNTMwIEw3MTMuNDcwIDc4MS41MzAgTDc4MS41MzAgNzEzLjQ3MCBMNjQ5LjUzMCA1ODEuNDcwIFoiIGZpbGw9IiMxRThFNkUiLz4KPC9zdmc+Cg==';
+const MARKI='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIj4KICA8cGF0aCBkPSJNMjM1LjAwMCAwLjAwMCBMNzY1LjAwMCAwLjAwMCBDODk0Ljc4NyAwLjAwMCAxMDAwLjAwMCAxMDUuMjEzIDEwMDAuMDAwIDIzNS4wMDAgTDEwMDAuMDAwIDc2NS4wMDAgQzEwMDAuMDAwIDg5NC43ODcgODk0Ljc4NyAxMDAwLjAwMCA3NjUuMDAwIDEwMDAuMDAwIEwyMzUuMDAwIDEwMDAuMDAwIEMxMDUuMjEzIDEwMDAuMDAwIDAuMDAwIDg5NC43ODcgMC4wMDAgNzY1LjAwMCBMMC4wMDAgMjM1LjAwMCBDMC4wMDAgMTA1LjIxMyAxMDUuMjEzIDAuMDAwIDIzNS4wMDAgMC4wMDAgWiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik03NjEuMjUwIDUwMC4wMDAgQzc2MS4yNTAgNjQ0LjI4NCA2NDQuMjg0IDc2MS4yNTAgNTAwLjAwMCA3NjEuMjUwIEMzNTUuNzE2IDc2MS4yNTAgMjM4Ljc1MCA2NDQuMjg0IDIzOC43NTAgNTAwLjAwMCBDMjM4Ljc1MCAzNTUuNzE2IDM1NS43MTYgMjM4Ljc1MCA1MDAuMDAwIDIzOC43NTAgQzY0NC4yODQgMjM4Ljc1MCA3NjEuMjUwIDM1NS43MTYgNzYxLjI1MCA1MDAuMDAwIFogTTY1OS41MDAgNTAwLjAwMCBDNjU5LjUwMCA0MTEuOTExIDU4OC4wODkgMzQwLjUwMCA1MDAuMDAwIDM0MC41MDAgQzQxMS45MTEgMzQwLjUwMCAzNDAuNTAwIDQxMS45MTEgMzQwLjUwMCA1MDAuMDAwIEMzNDAuNTAwIDU4OC4wODkgNDExLjkxMSA2NTkuNTAwIDUwMC4wMDAgNjU5LjUwMCBDNTg4LjA4OSA2NTkuNTAwIDY1OS41MDAgNTg4LjA4OSA2NTkuNTAwIDUwMC4wMDAgWiIgZmlsbD0iIzFCMjQzMCIvPgogIDxwYXRoIGQ9Ik01ODEuNDcwIDY0OS41MzAgTDcxMy40NzAgNzgxLjUzMCBMNzgxLjUzMCA3MTMuNDcwIEw2NDkuNTMwIDU4MS40NzAgWiIgZmlsbD0iIzFFOEU2RSIvPgo8L3N2Zz4K';
 const A=window.QLSACT||null;
 const $=s=>document.querySelector(s);
-const DEMO={dev:'7K3M-Q9TD-2XPA-W4HC-81ZR-5NFB',parts:3,vm:false,reason:'unlicensed',type:'',exp:'',leftMs:0};
-let ST=DEMO;
+const DEMO={dev:'',parts:3,vm:false,reason:'unlicensed',type:'',exp:'',leftMs:0,ver:''};
+let ST=DEMO, HW={};
 const TXT={
- unlicensed:'البرنامج مش مفعّل على الجهاز ده. ابعت "كود الجهاز" اللي تحت لمزوّد البرنامج على واتساب، وهيوصلك ملف تفعيل صغير تعمله دبل كليك.',
- otherdevice:'ملف التفعيل ده مش لجهازك. ابعت كود الجهاز اللي تحت وهو هيجيلك ملف جديد. مفيش حاجة من بياناتك اتغيرت.',
- expired:'الترخيص المؤقت انتهى. ابعت كود الجهاز اللي تحت وهو هيجيلك ملف جديد.',
- badsig:'ملف التفعيل مش سليم أو اتعدّل. اطلب ملف جديد بالكود اللي تحت.',
+ unlicensed:'البرنامج مش مفعّل على الجهاز ده. ابعت كود الجهاز اللي فوق لمزوّد البرنامج على واتساب، وهيوصلك ملف تفعيل صغير تعمله دبل كليك.',
+ otherdevice:'ملف التفعيل ده مش لجهازك. ابعت كود الجهاز اللي فوق وهو هيجيلك ملف جديد. مفيش حاجة من بياناتك اتغيرت.',
+ expired:'الترخيص المؤقت انتهى. ابعت كود الجهاز اللي فوق وهو هيجيلك ملف جديد.',
+ badsig:'ملف التفعيل مش سليم أو اتعدّل. اطلب ملف جديد بالكود اللي فوق.',
  badfile:'الملف ده مش ملف تفعيل QLS. اختار الملف اللي وصلك من مزوّد البرنامج.',
  noread:'تعذّر قراءة بصمة الجهاز. جرّب تشغيل البرنامج كمسؤول، أو ابعت الصورة دي لمزوّد البرنامج.',
  ok:'تم التفعيل. البرنامج هيفتح حالًا.',
- emg:'ترخيص مؤقت شغّال — باقي ',
+ emg:'ترخيص مؤقت شغّال.'
 };
+function leftTxt(ms){const h=Math.floor(ms/3600000),d=Math.floor(h/24);return d>=1?(d+' يوم و'+(h%24)+' ساعة'):(h+' ساعة و'+Math.floor((ms%3600000)/60000)+' دقيقة')}
+function hwRows(){
+ const r=[['Disk model',HW.diskModel],['Disk serial',HW.diskSerial],['System disk',HW.diskGB?('Disk 0 · '+HW.diskGB):''],['Motherboard',HW.board],['CPU',HW.cpuName||HW.cpu],['CPU ID',HW.cpu],['Memory',HW.ram]];
+ return r.filter(x=>String(x[1]||'').trim()).map(x=>'<tr><td class="k">'+x[0]+'</td><td class="v">'+String(x[1]).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</td></tr>').join('');
+}
 function render(){
- $('#dev').textContent=ST.dev||'----';
- const m=$('#msg');let cls='',txt='';
- if(ST.vm){cls='warn';txt='البرنامج مش مدعوم على الأجهزة الوهمية (Virtual Machine). البصمة هنا مش ثابتة، فالتفعيل مش مضمون.'}
- if(ST.parts&&ST.parts<3&&!ST.vm){cls='warn';txt='تعذّر قراءة جزء من بصمة الجهاز. البرنامج هيفتح، بس لو الكود اتغير ابعت الصورة دي لمزوّد البرنامج.'}
- if(ST.reason==='ok'||ST.reason==='emg'){cls='ok';txt=TXT.ok}
- else if(ST.reason==='otherdevice'){cls='bad';txt=TXT.otherdevice}
- else if(ST.reason==='expired'){cls='bad';txt=TXT.expired}
- else if(ST.reason==='badsig'){cls='bad';txt=TXT.badsig}
- else if(ST.reason==='badfile'){cls='bad';txt=TXT.badfile}
- else if(ST.reason==='noread'){cls='warn';txt=TXT.noread}
- if(ST.type==='emg'&&ST.leftMs>0){cls='warn';txt=(txt?txt+' ':'')+'ترخيص مؤقت — باقي '+leftTxt(ST.leftMs)}
- if(txt){m.className='msg '+cls;m.textContent=txt}else{m.className='msg'}
+ const dev=ST.dev||'';
+ $('#dev').textContent=dev||'----';
+ $('#ver').textContent='v '+(ST.ver||'—');
+ $('#mach').innerHTML=HW.host?('<div><b>'+(HW.os||'')+'</b></div><div><b>'+HW.host+'</b>'+(HW.ram?' · '+HW.ram:'')+'</div>'):'';
+ $('#hw').innerHTML=hwRows()||'<tr><td class="k">—</td><td class="v">—</td></tr>';
+ // status badge
+ let cls='wait',bt='غير مفعّل';
+ if(ST.reason==='ok'){cls='ok';bt='مفعّل'}
+ else if(ST.reason==='emg'){cls='wait';bt='مؤقت'}
+ else if(ST.reason==='otherdevice'||ST.reason==='expired'||ST.reason==='badsig'||ST.reason==='badfile'){cls='bad';bt='مشكلة'}
+ else if(ST.reason==='noread'){cls='wait';bt='تعذّر القراءة'}
+ const b=$('#stbadge');b.className='badge '+cls;$('#sttxt').textContent=bt;
+ $('#sttype').textContent=ST.type==='perm'?'ترخيص دائم':(ST.type==='emg'?'ترخيص مؤقت':'مفيش ترخيص مسجّل');
+ $('#stexp').textContent=(ST.type==='emg'&&ST.leftMs>0)?('باقي '+leftTxt(ST.leftMs)):(ST.exp?('ينتهي '+String(ST.exp).slice(0,10)):'');
+ // message
+ const m=$('#msg');let mc='',txt='';
+ if(ST.vm){mc='warn';txt='البرنامج مش مدعوم على الأجهزة الوهمية (Virtual Machine). البصمة هنا مش ثابتة، فالتفعيل مش مضمون.'}
+ if(ST.parts&&ST.parts<3&&!ST.vm){mc='warn';txt='تعذّر قراءة جزء من بصمة الجهاز. البرنامج هيفتح، بس لو الكود اتغير ابعت الصورة دي لمزوّد البرنامج.'}
+ if(ST.reason==='ok'||ST.reason==='emg'){mc='ok';txt=TXT.ok}
+ else if(ST.reason==='otherdevice'){mc='bad';txt=TXT.otherdevice}
+ else if(ST.reason==='expired'){mc='bad';txt=TXT.expired}
+ else if(ST.reason==='badsig'){mc='bad';txt=TXT.badsig}
+ else if(ST.reason==='badfile'){mc='bad';txt=TXT.badfile}
+ else if(ST.reason==='noread'){mc='warn';txt=TXT.noread}
+ else if(ST.reason==='unlicensed'){mc='info';txt=TXT.unlicensed}
+ if(ST.type==='emg'&&ST.leftMs>0){mc='warn';txt=(txt?txt+' ':'')+'باقي '+leftTxt(ST.leftMs)}
+ if(txt){m.className='msg '+mc;m.textContent=txt}else{m.className='msg'}
  if(ST.reason==='ok'||ST.reason==='emg'){setTimeout(()=>{try{A&&A.done()}catch(e){}},1400)}
 }
-function leftTxt(ms){const h=Math.floor(ms/3600000),d=Math.floor(h/24);return d>=1?(d+' يوم و'+(h%24)+' ساعة'):(h+' ساعة و'+Math.floor((ms%3600000)/60000)+' دقيقة')}
 async function act(path){
  if(!A){$('#msg').className='msg bad';$('#msg').textContent='مش متاح في وضع المعاينة.';return}
  const st=await A.activate(path);if(st){ST=st;render()}
 }
-$('#copy').onclick=()=>{if(A)A.copy(ST.dev);else navigator.clipboard.writeText(ST.dev);
+$('#tab1').onclick=()=>{$('#tab1').className='tab on';$('#tab2').className='tab';$('#pane1').hidden=false;$('#pane2').hidden=true};
+$('#tab2').onclick=()=>{$('#tab2').className='tab on';$('#tab1').className='tab';$('#pane2').hidden=false;$('#pane1').hidden=true};
+$('#copy').onclick=()=>{if(A)A.copy(ST.dev||'');else if(navigator.clipboard)navigator.clipboard.writeText(ST.dev||'');
  const m=$('#msg');m.className='msg ok';m.textContent='تم نسخ كود الجهاز. ابعته لمزوّد البرنامج.';};
-$('#save').onclick=()=>{A&&A.saveCode(ST.dev)};
+$('#save').onclick=()=>{A&&A.saveCode(ST.dev||'')};
 $('#open').onclick=async()=>{if(A){const st=await A.pickFile();if(st){ST=st;render()}}};
 $('#bak').onclick=()=>{A&&A.backup()};
 $('#quit').onclick=()=>{A&&A.quit()};
+$('#xquit').onclick=()=>{A&&A.quit()};
 const dz=$('#drop');
 ['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('on')}));
 ['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('on')}));
 dz.addEventListener('drop',ev=>{const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f&&A)A.activatePath(f.path).then(st=>{if(st){ST=st;render()}})});
 (async()=>{
- const m=document.getElementById('mk');
- m.src=MARKC;
- if(A){const st=await A.state();if(st){ST=st}}
+ document.getElementById('mk').src=MARKI;
+ try{ if(A&&A.hw) HW=(await A.hw())||{}; }catch(e){ HW={}; }
+ try{ if(A){const st=await A.state();if(st){ST=st}} }catch(e){}
  render();
  if(A&&A.onState)A.onState(st=>{if(st){ST=st;render()}});
 })();

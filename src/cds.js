@@ -127,7 +127,7 @@
     const nr = g1(/^nrbc$/i);
     if (nr && nr.v >= 1 && wbc) A('warn', 'NRBC ' + nr.v + ' per 100 WBC. Automated WBC counts include NRBC. Corrected WBC = WBC x 100 / (100 + NRBC) = ' + r2(wbc.v * 100 / (100 + nr.v)) + ' 10^3/uL.', 'Report the corrected WBC per lab policy.');
     // ---------- 3. pattern suggestions (technician-only by default)
-    const I = (id, title, text, suggest, repeat) => out.interp.push({ id, title, text, suggest, repeat });
+    const I = (id, title, text, suggest, repeat, cat) => out.interp.push({ id, title, text, suggest, repeat, cat: cat || 'd' });
     const fl = k => (k ? flag(k.l, p) : '');
     const anemia = hb && fl(hb) == 'L';
     const mi = mcv && fl(mcv) == 'L', ma = mcv && fl(mcv) == 'H';
@@ -333,6 +333,37 @@
     else if ((has(blood, /\+|pos|trace/i) || (rbcu && flag(rbcu, p) == 'A')) && !has(rbcm, /dysmorphic|acanthocyt/i)) I('urine-hematuria', 'Hematuria', 'Check for menstrual contamination. Non-glomerular causes include stones, infection and urologic lesions.', ['Repeat urinalysis on a clean sample', 'Urine culture if pyuria', 'Imaging at the physician\'s discretion'], 'Repeat recommended.');
     if (glu && flag(glu, p) == 'A') I('urine-glu', 'Glucose in urine', 'Glycosuria suggests hyperglycemia or a lowered renal threshold.', ['Blood glucose and HbA1c'], 'No repeat needed.');
     if (ket && flag(ket, p) == 'A') I('urine-ket', 'Ketones in urine', 'Seen in fasting, vomiting, ketogenic diet and diabetic ketoacidosis.', ['Blood glucose', 'Clinical correlation'], 'No repeat needed.');
+
+    // stool examination (macroscopic, microscopy, parasitology)
+    {const st = n => T(new RegExp('^' + n + '$', 'i'));
+     const sCon = st('consistency'), sBlood = st('blood \\(macroscopic\\)'), sPus = st('pus cells'),
+      sFat = st('fat globules'), sStarch = st('starch granules');
+     const present = l => l && String(l.res == null ? '' : l.res).trim() !== '' &&
+      !/^(nil|not seen|absent|normal|negative|none)$/i.test(String(l.res).trim());
+     const para = ['ova', 'cysts', 'trophozoites', 'oocysts', 'larvae', 'other parasites'].map(n => st(n)).filter(present);
+     if (para.length) I('stool-parasite', 'Parasite seen in the stool sample',
+      'Identified: ' + para.map(l => l.name + ' ' + String(l.res).trim()).join('; ') + '. One sample can miss an infection.',
+      ['Stool concentration', 'Trichrome stained smear', 'Repeat on two more samples'],
+      'Repeat recommended.', 'd');
+     if (sBlood && /present|pos|streak|mix|frank|\+/i.test(String(sBlood.res || ''))) I('stool-blood', 'Macroscopic blood in the stool',
+      'Visible blood points to an inflammatory, infective or structural cause in the lower bowel.',
+      ['Stool culture', 'Faecal calprotectin', 'Clinical assessment'],
+      'Repeat if contamination is suspected.', 'r');
+     const pusN = sPus ? (String(sPus.res).match(/\d+/g) || []).map(Number)[0] : null;
+     if (pusN != null && pusN > 5) I('stool-pus', 'Pus cells above the reference range',
+      'Pus cells ' + pusN + '/HPF is above the 0-5 range and suggests inflammation or infection.',
+      ['Stool culture and sensitivity', 'Faecal calprotectin'],
+      'Culture recommended before treatment.', 'd');
+     const fatP = present(sFat), starchP = present(sStarch);
+     if (fatP || starchP) I('stool-maldigestion', 'Undigested fat or starch in the stool',
+      (fatP ? 'Fat globules ' + String(sFat.res).trim() + '. ' : '') + (starchP ? 'Starch granules ' + String(sStarch.res).trim() + '. ' : '') +
+      'Undigested fat or starch points to maldigestion or malabsorption.',
+      ['Faecal fat or elastase', 'Celiac serology', 'Hb, ferritin, B12'],
+      'Repeat on a 3-day collection if it persists.', 'r');
+     if (sCon && /^watery$/i.test(String(sCon.res || '').trim())) I('stool-watery', 'Watery stool',
+      'Watery stool means acute diarrhoea; the microscopy and the clinical picture decide on a culture.',
+      ['Stool culture and sensitivity', 'C. difficile toxin if on antibiotics'],
+      'Repeat only if it does not settle.', 'r');}
 
     // order: more important first (critical already separate)
     return out;

@@ -85,6 +85,8 @@
     R(/^corrected reticulocyte count$/i, ['ret', 'hct'], 2, g => g.ret * g.hct / 45, 'Corrected retic % = retic % x HCT / 45'),
     R(/^total sperm count$/i, ['sconc', 'svol'], 1, g => g.sconc * g.svol, 'Total sperm count (million) = concentration (million/mL) x semen volume (mL)'),
     R(/^total motility \(pr\+np\)$/i, ['spr', 'snp'], 0, g => g.spr + g.snp, 'Total motility = progressive (PR) + non-progressive (NP)'),
+    R(/^total motile sperm count/i, ['svol', 'sconc', 'spr', 'snp'], 1, g => g.svol * g.sconc * (g.spr + g.snp) / 100, 'TMSC (million) = volume (mL) x concentration (million/mL) x (PR + NP) / 100'),
+    R(/^total progressive motile count/i, ['svol', 'sconc', 'spr'], 1, g => g.svol * g.sconc * g.spr / 100, 'TPMC (million) = volume (mL) x concentration (million/mL) x PR / 100'),
     R(/^immotile \(im\)$/i, ['spr', 'snp'], 0, g => g.spr + g.snp <= 100 ? 100 - g.spr - g.snp : null, 'Immotile = 100 - PR - NP'),
     R(/^urine protein 24h$/i, ['uprot', 'vol'], 0, g => g.uprot * g.vol / 100, 'Protein/24h (mg) = urine protein (mg/dL) x volume (mL) / 100'),
     R(/^urine creatinine 24h$/i, ['ucr', 'vol'], 2, g => g.ucr * g.vol / 100 / 1000, 'Creatinine/24h (g) = urine creatinine (mg/dL) x volume (mL) / 100 / 1000'),
