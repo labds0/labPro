@@ -3600,7 +3600,7 @@ V.home=()=>{const z=Math.round(Math.max(40,Math.min((window.HH?HH():innerHeight)
 
 
 // ---------- about (read-only)
-const ABOUT_DEMO={version:'1.0.20',released:'2026-12-06',build:'2026.12.06-20',ok:true,type:'perm',issued:'2026-11-12',dev:'A3F9-2C7D-8B41-7C21'};
+const ABOUT_DEMO={version:'1.0.21',released:'2026-12-06',build:'2026.12.06-21',ok:true,type:'perm',issued:'2026-11-12',dev:'A3F9-2C7D-8B41-7C21'};
 const ABOUT_ENV_DEMO={engine:'sqlite',sqlite:'3.45.1',electron:'31',node:'20',os:'Windows 10/11 64-bit',install:'D:\\Quality Laboratory System',dataBytes:24.6*1048576};
 const abDate=d=>{try{const t=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(t)?'—':t.toLocaleDateString('ar-EG-u-nu-latn',{day:'2-digit',month:'long',year:'numeric'})}catch(e){return '—'}};
 const abSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';

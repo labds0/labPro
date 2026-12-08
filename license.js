@@ -127,4 +127,16 @@ function leftText(ms) {
   if (d >= 1) return d + ' يوم و' + (h % 24) + ' ساعة';
   return h + ' ساعة و' + Math.floor((ms % 3600000) / 60000) + ' دقيقة';
 }
-module.exports = { machine, check, activate, parseLic, verifySig, seal, unseal, leftText, licFile, payload, labJson };
+
+// Readable hardware description for the activation window. Display only: never used for the machine code.
+function hardware() {
+  const ram = Math.round(os.totalmem() / 1073741824) + ' GB';
+  if (process.platform !== 'win32') {
+    return { host: os.hostname(), os: os.version() || (os.type() + ' ' + os.release()), cpu: '', cpuName: '', board: '', diskModel: '', diskSerial: '', diskGB: '', disks: '', ram, vm: false, win: false };
+  }
+  const raw = ps('$p=Get-CimInstance Win32_Processor|Select-Object -First 1; $b=Get-CimInstance Win32_BaseBoard|Select-Object -First 1; $d=Get-CimInstance Win32_DiskDrive|Where-Object {$_.Index -eq 0}|Select-Object -First 1; $c=Get-CimInstance Win32_ComputerSystem; @([string]$p.ProcessorId,[string]$p.Name,[string]$b.SerialNumber,[string]$d.Model,[string]$d.SerialNumber,[string]$d.Size,[string](Get-CimInstance Win32_DiskDrive|Measure-Object).Count,([string]$c.Manufacturer+" / "+[string]$c.Model)) -join "~"');
+  const a = String(raw || '').split('~').map(x => String(x || '').trim());
+  const gb = Number(a[5]) > 0 ? Math.round(Number(a[5]) / 1073741824) + ' GB' : '';
+  return { host: os.hostname(), os: os.version() || ('Windows ' + os.release()), cpu: a[0] || '', cpuName: a[1] || '', board: a[2] || '', diskModel: a[3] || '', diskSerial: a[4] || '', diskGB: gb, disks: a[6] || '', ram, vm: /virtualbox|vmware|virtual machine|qemu|hyper-?v|xen|parallels|bochs|kvm/i.test(a[7] || ''), win: true };
+}
+module.exports = { machine, hardware, check, activate, parseLic, verifySig, seal, unseal, leftText, licFile, payload, labJson };

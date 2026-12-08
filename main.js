@@ -147,7 +147,7 @@ function licArg(argv) { const a = (argv || process.argv || []).slice(1); return 
 function openActivation(st) {
   LICST = st;
   if (actWin) { try { actWin.webContents.send('act-state', st); } catch (e) {} try { actWin.focus(); } catch (e) {} return actWin; }
-  actWin = new BrowserWindow({ width: 860, height: 790, show: false, title: 'QLS', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, resizable: true,
+  actWin = new BrowserWindow({ width: 640, height: 560, useContentSize: true, show: false, title: 'QLS', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, resizable: true,
     webPreferences: { preload: path.join(__dirname, 'preload-act.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   actWin.loadFile(path.join(__dirname, 'src', 'activate.html'));
   actWin.once('ready-to-show', () => { try { actWin.show(); actWin.focus(); } catch (e) {} });
@@ -188,7 +188,8 @@ ipcMain.handle('about-info', () => {
   let eng = ''; try { eng = (store && store.info && store.info().engine) || ''; } catch (e) {}
   return { engine: eng, sqlite: (process.versions && process.versions.sqlite) || '', electron: (process.versions && process.versions.electron) || '', node: (process.versions && process.versions.node) || '', os: require('os').type() + ' ' + require('os').release() + ' ' + require('os').arch(), install: path.dirname(process.execPath), dataDir: DIR || '', dataBytes: size };
 });
-ipcMain.handle('act-state', () => LICST || { ok: false, reason: 'unlicensed', dev: '', parts: 3, vm: false });
+ipcMain.handle('act-state', () => Object.assign({}, LICST || { ok: false, reason: 'unlicensed', dev: '', parts: 3, vm: false }, { ver: appMeta().version }));
+ipcMain.handle('act-hw', () => { try { return LIC.hardware(); } catch (e) { return {}; } });
 ipcMain.handle('act-pick', async (e, p) => {
   let f = String(p || '');
   if (!f) { const r = await dialog.showOpenDialog(actWin || win, { properties: ['openFile'], filters: [{ name: 'QLS activation', extensions: ['lic'] }] }); if (r.canceled || !r.filePaths[0]) return null; f = r.filePaths[0]; }

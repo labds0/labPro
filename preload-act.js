@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('QLSACT', {
   copy: t => ipcRenderer.invoke('act-copy', t),
   saveCode: t => ipcRenderer.invoke('act-save', t),
   backup: () => ipcRenderer.invoke('act-backup'),
+  hw: () => ipcRenderer.invoke('act-hw'),
   quit: () => ipcRenderer.send('act-quit'),
   done: () => ipcRenderer.send('act-done'),
   onState: cb => { ipcRenderer.on('act-state', (e, st) => cb(st)); }
