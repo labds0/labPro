@@ -196,12 +196,12 @@ const $=s=>document.querySelector(s);
 let _dlgBack=null;
 function _dlg(msg,btns){return new Promise(res=>{_dlgBack=document.activeElement;let o=$('#dlg');if(!o){o=document.createElement('div');o.id='dlg';document.body.appendChild(o)}
  o.innerHTML=`<div class="db"><div class="dm">${esc(String(msg)).replace(/\n/g,'<br>')}</div><div class="dbt">${btns.map((b,i)=>`<button class="${b[1]}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;o.style.display='flex';
- const done=v=>{o.style.display='none';o.innerHTML='';document.removeEventListener('keydown',kd,true);try{if(_dlgBack&&_dlgBack.focus&&document.contains(_dlgBack))_dlgBack.focus()}catch(e){}try{window.LP&&LP.refocus&&LP.refocus()}catch(e){}res(v)};
+ const done=v=>{o.style.display='none';o.innerHTML='';document.removeEventListener('keydown',kd,true);try{if(_dlgBack&&_dlgBack.focus&&document.contains(_dlgBack))_dlgBack.focus()}catch(e){}if(!document.hasFocus())try{window.LP&&LP.refocus&&LP.refocus()}catch(e){}res(v)};
  const kd=e=>{if(e.key=='Escape'){e.preventDefault();done(false)}else if(e.key=='Enter'&&document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.i!==undefined){}};
- document.addEventListener('keydown',kd,true);o.querySelectorAll('button').forEach(b=>b.onclick=()=>done(b.dataset.i==0));const f=o.querySelector('button');if(f)f.focus()})}
+ document.addEventListener('keydown',kd,true);o.querySelectorAll('button').forEach(b=>b.onclick=()=>{window._dlgPick=+b.dataset.i;done(b.dataset.i==0)});const f=o.querySelector('button');if(f)f.focus()})}
 const ask=m=>_dlg(m,[['موافق','g'],['إلغاء','s']]);
 window.alert=m=>{_dlg(m,[['حسنًا','']])};
-{const _cf=window.confirm.bind(window);window.confirm=m=>{const r=_cf(m);const rf=()=>{try{window.LP&&LP.refocus&&LP.refocus()}catch(e){}};rf();setTimeout(rf,0);return r}}
+{const _cf=window.confirm.bind(window);window.confirm=m=>{const r=_cf(m);if(!document.hasFocus())setTimeout(()=>{try{if(!document.hasFocus()&&window.LP&&LP.refocus)LP.refocus()}catch(e){}},0);return r}}
 function refocus(id){if(!id)return;const e=$('#'+String(id).replace(/^#/,''));if(e){e.focus();const n=(e.value||'').length;try{e.setSelectionRange(n,n)}catch(x){}}}
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -377,7 +377,51 @@ function modal(h){$('#mbox').style.cssText='';$('#mbox').classList.toggle('dlgf'
 function closeM(){$('#modal').style.display='none';S.visits.forEach(v=>{if(v.items.some(i=>i.tmp))v.items=v.items.filter(i=>!i.tmp)})}
 const val=id=>$('#'+id).value;
 const sel=(id,arr,cur,ph)=>`<select id="${id}"><option value="">${ph||'--'}</option>${arr.map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`;
-const del=async(arr,id)=>{if(arr=='visits'){const _v=S.visits.find(x=>x.id==id);if(_v&&_v.status>=4){if(!canReopen())return alert('زيارة نتائجها معتمدة: الحذف يحتاج صلاحية "إعادة فتح النتائج المعتمدة"');const r=await askReason('حذف زيارة نتائجها معتمدة. أدخل السبب (يُسجل في سجل التدقيق).');if(!r)return;audLog('data','سبب حذف زيارة معتمدة',(pat(_v.pid).code||'')+' | زيارة '+_v.no,r)}}if(CU&&!CU.admin&&!(CU.perms&&CU.perms.del)){alert('ليس لديك صلاحية الحذف');return}if(!await ask('هل تريد الحذف؟ سيُنقل إلى سلة المحذوفات'))return;const i=S[arr].findIndex(x=>x.id==id);S.trash.push({t:arr,d:S[arr][i],at:Date.now()});S[arr].splice(i,1);save();draw()};
+// manager-only rules for deleting written results (manager = user with admin=true, role «مدير (كل الصلاحيات)»)
+const isMgr=()=>!!(window.CU&&CU.admin);
+const visHasRes=v=>!!v&&(v.items||[]).some(hasRes);
+const patHasRes=pid=>(S.visits||[]).some(v=>v.pid==pid&&visHasRes(v));
+const paidOf=v=>((v&&v.pays)||[]).reduce((a,p)=>a+(+p.amt||0),0);
+async function delPatient(id){const p=S.patients.find(x=>x.id==id);if(!p)return;if(CU&&!CU.admin&&!(CU.perms&&CU.perms.del))return alert('ليس لديك صلاحية الحذف');
+ window._delBusy=window._delBusy||{};const _bk='p:'+id;if(window._delBusy[_bk])return;window._delBusy[_bk]=1;
+ try{
+ let _rsn='';
+ if(patHasRes(id)){if(!isMgr())return alert('لا يمكن حذف هذا المريض: تم تسجيل نتائج له. الحذف للمدير فقط.');const r0=await askReason('حذف مريض له نتائج مكتوبة. أدخل السبب (يُسجل في سجل التدقيق).');if(!r0)return;_rsn=r0}
+ const vs=(S.visits||[]).filter(v=>v.pid==id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||'')||((+b.no||0)-(+a.no||0)));
+ const n=vs.length,last=vs[0]||null,who=(p.name||'')+(p.code?' ('+p.code+')':'');const _dt=x=>{const a=String(x||'').split('-');return a.length==3?a[2]+'/'+a[1]+'/'+a[0]:String(x||'')};
+ if(last&&last.status>=4&&!canReopen())return alert('آخر زيارة لهذا المريض معتمدة: الحذف يحتاج صلاحية "إعادة فتح النتائج المعتمدة"');
+ let msg='حذف المريض '+who+'؟';
+ if(!n)msg+='\nلا توجد زيارات لهذا المريض. سيُنقل سجل المريض إلى سلة المحذوفات.';
+ else if(n==1)msg+='\nسيُحذف معه زيارته الوحيدة رقم '+last.no+' بتاريخ '+_dt(last.date)+' ('+((last.items||[]).length)+' تحليل).\n'+(paidOf(last)>0?('المدفوع على الزيارة ('+money(paidOf(last))+') يُحذف معها، ويقل إجمالي الخزنة بنفس المبلغ.'):'لا يوجد مدفوع على الزيارة، فلا شيء يتغير في الخزنة.');
+ else msg+='\nلهذا المريض '+n+' زيارة. سيُحذف معه آخر زيارة فقط: رقم '+last.no+' بتاريخ '+_dt(last.date)+'.\nالزيارات الأقدم ('+(n-1)+') هتفضل في البرنامج وتظهر في قايمة «زيارات بلا مريض» في آخر شاشة المرضى، والمدير بيحذفها من هناك.\n'+(paidOf(last)>0?('المدفوع على آخر زيارة ('+money(paidOf(last))+') يُحذف معها، ويقل إجمالي الخزنة بنفس المبلغ.'):'لا يوجد مدفوع على آخر زيارة، فلا شيء يتغير في الخزنة.');
+ const ok=await _dlg(msg,[['موافق','g'],['إلغاء','s']]);
+ if(!ok)return;
+ S.visits.forEach(v=>{if(v.pid==id&&(!v.pname||!v.pcode)){if(!v.pname)v.pname=p.name||'';if(!v.pcode)v.pcode=p.code||''}});
+ S.trash.push({t:'patients',d:p,at:Date.now()});
+ if(last)S.trash.push({t:'visits',d:last,at:Date.now()});
+ S.patients=S.patients.filter(x=>x.id!=id);
+ if(last)S.visits=S.visits.filter(v=>v.id!=last.id);
+ const _amt=last?paidOf(last):0;
+ audLog('data','حذف مريض'+(last?' + آخر زيارة رقم '+last.no:''),who,(last?'الزيارة المحذوفة: '+last.no:'لا توجد زيارة محذوفة')+' | المبلغ المنقوص من الخزنة: '+money(_amt)+(_rsn?' | السبب: '+_rsn:''));
+ window._audSkip={v:{},c:{}};if(last)window._audSkip.v[last.id]=1;window._audSkip.c['patients|'+id]=1;
+ save();window._audSkip=null;draw();alert('تم الحذف. للاسترجاع: سلة المحذوفات في الإعدادات (يُرجع الزيارة أولًا ثم المريض).')
+ }finally{delete window._delBusy[_bk]}}
+const del=async(arr,id)=>{
+ window._delBusy=window._delBusy||{};const _bk=arr+':'+id;if(window._delBusy[_bk])return;window._delBusy[_bk]=1;
+ try{
+ let _rsn='',_rsnA='',_rsnO='';
+ if(arr=='patients'&&patHasRes(id)){if(!isMgr())return alert('لا يمكن حذف هذا المريض: تم تسجيل نتائج له. الحذف للمدير فقط.');const _p=pat(id)||{};const _r=await askReason('حذف مريض له نتائج مكتوبة. أدخل السبب (يُسجل في سجل التدقيق).');if(!_r)return;_rsn=_r;_rsnA='سبب حذف مريض له نتائج';_rsnO=(_p.code||'')+' | '+(_p.name||'')}
+ let _msg='هل تريد الحذف؟ سيُنقل إلى سلة المحذوفات',_pays=null;
+ if(arr=='visits'){const _v=S.visits.find(x=>x.id==id)||{};if(_v.status>=4){if(!canReopen())return alert('زيارة نتائجها معتمدة: الحذف يحتاج صلاحية "إعادة فتح النتائج المعتمدة"');const r=await askReason('حذف زيارة نتائجها معتمدة. أدخل السبب (يُسجل في سجل التدقيق).');if(!r)return;_rsn=r;_rsnA='سبب حذف زيارة معتمدة';const _oc=(pat(_v.pid)||{}).code||_v.pcode||'';_rsnO=(_oc?_oc+' | ':'')+'زيارة '+_v.no}
+  if(!isMgr())return alert('حذف زيارة من شاشة الزيارات متاح للمدير فقط.');
+  _pays=(_v.pays||[]).filter(x=>+x.amt>0);const _sum=_pays.reduce((a,x)=>a+ +x.amt,0);
+  _msg='حذف زيارة رقم '+_v.no+'؟ سيُنقل إلى سلة المحذوفات.\n'+(_sum>0?('المدفوع على الزيارة ('+money(_sum)+') لن يتأثر: سيُبقى في الخزنة كحركة "وارد" بنفس التاريخ، فإجمالي اليوم لا يتغير.'):'لا يوجد مدفوع على هذه الزيارة، فلا شيء يتغير في الخزنة.')}
+ if(CU&&!CU.admin&&!(CU.perms&&CU.perms.del)){alert('ليس لديك صلاحية الحذف');return}
+ if(!await ask(_msg))return;
+ if(_rsn)audLog('data',_rsnA,_rsnO,_rsn);
+ if(_pays&&_pays.length){const _no=(S.visits.find(v=>v.id==id)||{}).no;S.cash=S.cash||[];_pays.forEach(x=>S.cash.push({id:uid(),date:x.date||today(),type:'in',amt:+x.amt,note:'دفعة زيارة محذوفة رقم '+_no,t:Date.now()}));audLog('acc','تحويل دفعات زيارة محذوفة إلى حركة خزنة',(S.visits.find(v=>v.id==id)||{}).id,money(_pays.reduce((a,x)=>a+ +x.amt,0)))}
+ const i=S[arr].findIndex(x=>x.id==id);S.trash.push({t:arr,d:S[arr][i],at:Date.now()});S[arr].splice(i,1);save();draw()
+ }finally{delete window._delBusy[_bk]}}
 const V={};const AFTER={};AFTER.reg=()=>afterReg();V.prices=()=>prView();V.qc=()=>qcView();AFTER.qc=()=>qcAfter();
 
 // ---------- statistics (aggregates over the stored visits; no data leaves the device)
@@ -509,12 +553,17 @@ function tlAdd(arr,f){const o={id:uid()};let ok=false;Object.entries(f).forEach(
 async function tlDel(arr,id){if(!await ask('حذف السجل؟'))return;S[arr]=(S[arr]||[]).filter(x=>x.id!=id);save();draw()}
 function tlTog(arr,id){const x=(S[arr]||[]).find(y=>y.id==id);if(x){x.done=!x.done;save();draw()}}
 const ABBR_SEED=[['CBC','Complete Blood Count'],['ESR','Erythrocyte Sedimentation Rate'],['CUE','Complete Urine Examination'],['LFT','Liver Function Tests'],['KFT','Kidney Function Tests'],['HPF','High Power Field'],['LPF','Low Power Field'],['PT','Prothrombin Time'],['INR','International Normalized Ratio'],['HbA1c','Glycated Hemoglobin'],['TSH','Thyroid Stimulating Hormone'],['CRP','C-Reactive Protein']];
+const abTgt=a=>{if(!a||!a.t)return null;return (S.tests||[]).find(t=>t.id==a.t)||null};
+function abMatches(q){q=String(q||'').trim().toLowerCase();if(!q)return[];const out=[],seen=new Set();(S.abbr||[]).forEach(a=>{if(!a.t)return;const k=String(a.k||'').trim().toLowerCase();if(!k)return;const nk=k.replace(/[^a-z0-9]/g,''),nq=q.replace(/[^a-z0-9]/g,'');if(k===q||k.startsWith(q)||(nq&&nk===nq)){const t=abTgt(a);if(t&&!seen.has(t.id)){seen.add(t.id);out.push(t)}}});return out}
+function abOpts(cur){const L=(S.tests||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));const bad=!!(cur&&!abTgt({t:cur}));return (bad?'<option value="'+esc(cur)+'" selected>— الهدف غير موجود —</option>':'')+'<option value="">بدون هدف (قاموس)</option>'+L.map(t=>'<option value="'+t.id+'"'+(t.id==cur?' selected':'')+'>'+esc(t.name)+(t.sub&&t.sub.length?' (بانل)':'')+'</option>').join('')}
+function abAdd(){const k=val('ab_k').trim(),v=val('ab_v').trim(),t=val('ab_t');if(!k&&!v)return alert('أدخل الاختصار أو المعنى');const d={id:uid(),k,v};if(t)d.t=t;(S.abbr=S.abbr||[]).push(d);save();draw()}
+function abSetT(id,t){const a=(S.abbr||[]).find(x=>x.id==id);if(!a)return;if(t)a.t=t;else delete a.t;save();draw()}
 function abSeed(){const have=new Set((S.abbr||[]).map(x=>(x.k+'|'+x.v).toLowerCase()));const all=ABBR_SEED.slice();Object.keys(window.ABV||{}).forEach(n=>{const k=ABV[n];if(k&&k!==n)all.push([k,n.replace(/\s*\((?:[A-Za-z0-9\- ]{1,12})\)$/,'')])});const seen=new Set();let add=0;all.forEach(a=>{const key=(a[0]+'|'+a[1]).toLowerCase();if(have.has(key)||seen.has(key))return;seen.add(key);(S.abbr=S.abbr||[]).push({id:uid(),k:a[0],v:a[1]});add++});save();draw();if(add)alert('تمت إضافة '+add+' اختصاراً')}
 V.tools=()=>{const T=window.tl;const tabs=TL_TABS.map(t=>`<button class="${T.t==t[0]?'':'s'}" onclick="tlTab('${t[0]}')">${t[1]}</button>`).join('');let b='';
  if(T.t=='calc'){b=`<div class="tlc" style="max-width:420px"><input id="cl_in" dir="ltr" oninput="calcLive()" onkeydown="if(event.key=='Enter'){calcKey('=')}" placeholder="مثال: (12.5+7)*3" style="font-size:22px;min-height:48px"><div id="cl_out" dir="ltr" style="font-size:22px;font-weight:700;min-height:30px;color:#0f3d5e"></div><div class="tlk">${['7','8','9','÷','4','5','6','×','1','2','3','-','0','.','%','+','(',')','<','C'].map(k=>`<button class="s" onclick="calcKey('${k}')">${k}</button>`).join('')}<button class="g" style="grid-column:1/5" onclick="calcKey('=')">=</button></div><div id="cl_h" class="mut"></div></div>`}
  else if(T.t=='conv'){b=`<div class="tlc" style="max-width:560px"><div class="cxr"><select id="cv_k" onchange="convRun()">${Object.entries(CONV).map(([k,c])=>`<option value="${k}" ${T.cvf==k?'selected':''}>${c[0]} (${c[1]} / ${c[2]})</option>`).join('')}</select><input id="cv_v" type="number" step="any" oninput="convRun()" placeholder="القيمة" style="max-width:160px"></div><div id="cv_o" style="margin:10px 0;font-size:19px;line-height:1.8"></div><h4>الحرارة</h4><input id="cv_t" type="number" step="any" oninput="ctRun()" placeholder="درجة الحرارة" style="max-width:200px"><div id="cv_to" style="margin:6px 0;font-size:17px;line-height:1.8"></div></div>`}
  else if(T.t=='sw'){const s=window.sw;b=`<div class="tlc tmw"><div class="swp"><h4>ساعة إيقاف</h4><div id="sw_d" dir="ltr" class="swd">${swF(s.acc+(s.run?Date.now()-s.t0:0))}</div><button class="${s.run?'r':'g'}" onclick="swToggle()">${s.run?'إيقاف':'ابدأ'}</button><button class="s" onclick="swReset()">تصفير</button></div><div class="tmhd"><h4>مؤقتات تنازلية (${tms.length}/${TM_MAX})</h4><span><button onclick="tmAdd()" ${tms.length>=TM_MAX?'disabled':''}>+ إضافة مؤقت</button><button class="g" onclick="tmAll()">ابدأ الكل</button><button class="s" onclick="tmStopAll()">إيقاف الكل</button></span></div><div class="tmg">${tms.map(t=>`<div class="tmb${t.run?' run':''}${t.done?' done':''}" data-id="${t.id}"><div class="tmh"><input class="tmn" value="${esc(t.name)}" oninput="tmSet(${t.id},'name',this.value)" title="اسم المؤقت"><button class="sm r tmx" onclick="tmDel(${t.id})" title="حذف المؤقت">×</button></div><div class="tmt" id="tmd${t.id}" dir="ltr">${(t.run||t.left>0)?swF(tmLeft(t)):(t.done?'00:00.0':swF((parseFloat(t.min)||0)*60000))}</div><div class="tmm"><span>المدة (دقيقة)</span><input type="number" min="0" step="any" value="${esc(t.min)}" ${t.run?'disabled':''} oninput="tmSet(${t.id},'min',this.value)"></div><div class="tmk"><button class="${t.run?'r':'g'}" onclick="tmGo(${t.id})">${t.run?'إيقاف':'ابدأ'}</button><button class="s" onclick="tmReset(${t.id})">إعادة ضبط</button></div></div>`).join('')}</div></div>`}
- else if(T.t=='abbr'){const q=(T.q||'').toLowerCase(),L=(S.abbr||[]).filter(x=>!q||(x.k+' '+x.v).toLowerCase().includes(q));b=`<div class="tlc"><div class="cxr"><input id="ab_q" value="${esc(T.q||'')}" oninput="window.tl.q=this.value;draw();refocus('#ab_q')" placeholder="بحث"><input id="ab_k" dir="ltr" placeholder="الاختصار" style="max-width:150px"><input id="ab_v" dir="ltr" placeholder="المعنى"><button onclick="tlAdd('abbr',{k:'ab_k',v:'ab_v'})">+ إضافة</button><button class="s" onclick="abSeed()">إضافة اختصارات شائعة</button></div><div class="cxl" style="max-height:none">${L.slice(0,9).map(x=>`<div class="cxm"><b dir="ltr" style="min-width:90px">${esc(x.k)}</b><span dir="ltr" style="flex:1">${esc(x.v)}</span><button class="sm r" onclick="tlDel('abbr','${x.id}')">حذف</button></div>`).join('')||'<p class="mut">لا توجد اختصارات</p>'}</div></div>`}
+ else if(T.t=='abbr'){const q=(T.q||'').toLowerCase(),L=(S.abbr||[]).filter(x=>!q||(x.k+' '+x.v).toLowerCase().includes(q));const nT=L.filter(x=>x.t).length,nBad=L.filter(x=>x.t&&!abTgt(x)).length;b=`<div class="tlc"><div class="cxr"><input id="ab_q" value="${esc(T.q||'')}" oninput="window.tl.q=this.value;draw();refocus('#ab_q')" placeholder="بحث"><input id="ab_k" dir="ltr" placeholder="الاختصار" style="max-width:120px"><input id="ab_v" dir="ltr" placeholder="المعنى" style="max-width:190px"><select id="ab_t" style="max-width:250px" title="التحليل أو البانل الذي يفتحه هذا الاختصار في قائمة الاختيار">${abOpts('')}</select><button onclick="abAdd()">+ إضافة</button><button class="s" onclick="abSeed()">إضافة اختصارات شائعة</button></div><div class="cxl" style="max-height:none">${L.slice(0,9).map(x=>`<div class="cxm"><b dir="ltr" style="min-width:90px">${esc(x.k)}</b><span dir="ltr" style="flex:1">${esc(x.v)}</span>${x.t&&!abTgt(x)?'<span style="font-size:11.5px;color:#c62828;font-weight:700">الهدف غير موجود</span>':''}<select style="max-width:230px" onchange="abSetT('${x.id}',this.value)">${abOpts(x.t||'')}</select><button class="sm r" onclick="tlDel('abbr','${x.id}')">حذف</button></div>`).join('')||'<p class="mut">لا توجد اختصارات</p>'}</div><p class="mut" style="margin:6px 2px;font-size:12px">${L.length} اختصار | ${nT} لها هدف${nBad?' | <b style="color:#c62828">'+nBad+' هدف غير موجود</b>':''} — اختصار بلا هدف يبقى قاموس معاني فقط ولا يظهر في البحث.</p></div>`}
  else if(T.t=='book'){const q=(T.q||'').toLowerCase(),L=(S.book||[]).filter(x=>!q||(x.n+' '+x.p+' '+x.c).toLowerCase().includes(q));b=`<div class="tlc"><div class="cxr"><input id="bk_q" value="${esc(T.q||'')}" oninput="window.tl.q=this.value;draw();refocus('#bk_q')" placeholder="بحث"><input id="bk_n" placeholder="الاسم"><input id="bk_c" placeholder="الجهة/الوظيفة" style="max-width:200px"><input id="bk_p" dir="ltr" placeholder="التليفون" style="max-width:180px"><button onclick="tlAdd('book',{n:'bk_n',c:'bk_c',p:'bk_p'})">+ إضافة</button></div><div class="cxl" style="max-height:none">${L.slice(0,9).map(x=>`<div class="cxm"><b style="flex:1">${esc(x.n)}</b><span>${esc(x.c)}</span><span dir="ltr">${esc(x.p)}</span><button class="sm r" onclick="tlDel('book','${x.id}')">حذف</button></div>`).join('')||'<p class="mut">الدليل فاضي</p>'}</div></div>`}
  else if(T.t=='appt'){const t=today(),L=(S.appts||[]).slice().sort((a,b)=>(a.d+a.tm).localeCompare(b.d+b.tm));b=`<div class="tlc"><div class="cxr"><input id="ap_d" type="date" value="${t}" style="max-width:170px"><input id="ap_t" type="time" style="max-width:130px"><input id="ap_w" placeholder="الموضوع / الشخص"><button onclick="tlAdd('appts',{d:'ap_d',tm:'ap_t',w:'ap_w'})">+ إضافة</button></div><div class="cxl" style="max-height:none">${L.slice(0,9).map(x=>`<div class="cxm" style="${x.d<t&&!x.done?'background:#fdeeea':x.d==t&&!x.done?'background:#fff8e6':''}"><span dir="ltr">${x.d} ${x.tm||''}</span><b style="flex:1;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.w)}</b><button class="sm s" onclick="tlTog('appts','${x.id}')">${x.done?'إلغاء الإنجاز':'تم'}</button><button class="sm r" onclick="tlDel('appts','${x.id}')">حذف</button></div>`).join('')||'<p class="mut">لا توجد مواعيد</p>'}</div></div>`}
  else{const L=(S.buy||[]);b=`<div class="tlc"><div class="cxr"><input id="by_i" placeholder="الصنف"><input id="by_q" placeholder="الكمية" style="max-width:150px"><input id="by_s" placeholder="المورّد (اختياري)" style="max-width:220px"><button onclick="tlAdd('buy',{i:'by_i',q:'by_q',s:'by_s'})">+ إضافة</button></div><div class="cxl" style="max-height:none">${L.slice().reverse().slice(0,9).map(x=>`<div class="cxm"><b style="flex:1;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.i)}</b><span>${esc(x.q)}</span><span>${esc(x.s)}</span><button class="sm s" onclick="tlTog('buy','${x.id}')">${x.done?'غير مُستلم':'تم الشراء'}</button><button class="sm r" onclick="tlDel('buy','${x.id}')">حذف</button></div>`).join('')||'<p class="mut">قائمة الطلبات فاضية</p>'}</div></div>`}
@@ -647,8 +696,12 @@ function parseRange(r,o){o.lo='';o.hi='';o.loF='';o.hiF='';o.txt='';o.opts=null;
 function parseLeaf(seg){const p=seg.split(';');const o={name:p[0].trim(),unit:p[1]||'',cmt:'',cmtH:'',cmtL:'',cmtA:'',sampleO:''};parseRange(p[2]||'',o);
  p.slice(3).join(';').split(/;(?=[chlasx]=)/).forEach(x=>{const m=x.match(/^([chlasx])=([\s\S]*)$/);if(!m)return;({x:()=>{o.cmtX={};m[2].split('##').forEach(q=>{const k=q.indexOf('::');if(k>0)o.cmtX[q.slice(0,k).trim()]=q.slice(k+2).trim()})},c:()=>o.cmt=m[2],h:()=>o.cmtH=m[2],l:()=>o.cmtL=m[2],a:()=>o.cmtA=m[2],s:()=>o.sampleO=m[2]})[m[1]]()});return o}
 let _cat=null;
-function parseCatalog(){if(_cat)return _cat;const out=[];let cat='',smp='';(window.CATALOG_RAW||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]=='#'){const a=l.slice(1).split('|');cat=a[0];smp=a[1]||'';return}
- const gi=l.indexOf('>>');let t;if(gi>0){t={name:l.slice(0,gi).trim(),unit:'',lo:'',hi:'',loF:'',hiF:'',txt:'',opts:null,cmt:'',cmtH:'',cmtL:'',cmtA:'',sub:l.slice(gi+2).split('|').map(parseLeaf),subRaw:l.slice(gi+2).split('|').join('\n')};
+function parseCatalog(){if(_cat)return _cat;const out=[];let cat='',smp='';const _LN=(window.CATALOG_RAW||'').split('\n');const _M={},_MR={};
+ _LN.forEach(l=>{l=l.trim();if(!l||l[0]!='@')return;const tb=l.indexOf('\t');if(tb<2)return;const k=l.slice(1,tb).trim();const d=l.slice(tb+1).trim();_MR[k]=d;_M[k]=parseLeaf(d)});
+ const _leaf=q=>{q=q.trim();return (q.indexOf(';')<0&&_M[q])?JSON.parse(JSON.stringify(_M[q])):parseLeaf(q)};
+ const _raw=q=>{q=q.trim();return (q.indexOf(';')<0&&_MR[q])?_MR[q]:q};
+ _LN.forEach(l=>{l=l.trim();if(!l||l[0]=='@')return;if(l[0]=='#'){const a=l.slice(1).split('|');cat=a[0];smp=a[1]||'';return}
+ const gi=l.indexOf('>>');let t;if(gi>0){const _tk=l.slice(gi+2).split('|');t={name:l.slice(0,gi).trim(),unit:'',lo:'',hi:'',loF:'',hiF:'',txt:'',opts:null,cmt:'',cmtH:'',cmtL:'',cmtA:'',sub:_tk.map(_leaf),subRaw:_tk.map(_raw).join('\n')};
   const last=t.sub[t.sub.length-1];if(last&&last.cmt){t.cmt=last.cmt;last.cmt=''}}else t=parseLeaf(l);
  t.cat=cat;t.sample=t.sampleO||smp;delete t.sampleO;if(t.sub)t.sub.forEach(x=>delete x.sampleO);out.push(t)});_cat=out;return out}
 function editTest(id){const t=S.tests.find(x=>x.id==id)||{};modal(`<h3>${id?'تعديل':'إضافة'} تحليل</h3><div class="row"><div><label>الاسم</label><input id="t_n" value="${esc(t.name)}"></div><div><label>القسم</label><input id="t_cat" value="${esc(t.cat)}"></div><div><label>السعر</label><input id="t_p" type="number" value="${t.price||0}"></div><div><label>التكلفة</label><input id="t_c" type="number" value="${t.cost||0}"></div></div>
@@ -667,7 +720,7 @@ async function presets(){const C=parseCatalog();const by=new Map(S.tests.map(t=>
 // ---------- patients
 V.patients=()=>`<h3>المرضى</h3><div class="bar pbar"><input id="pq" placeholder="بحث بالاسم أو التليفون أو رقم الزيارة" oninput="q=this.value;draw();refocus('#pq')" value="${esc(q)}"><select id="pst" onchange="window.pstF=this.value;draw()"><option value="">كل الحالات</option><option value="no"${window.pstF=='no'?' selected':''}>لم تُدخل نتائج</option><option value="rv"${window.pstF=='rv'?' selected':''}>للمراجعة</option><option value="ok"${window.pstF=='ok'?' selected':''}>معتمد</option></select><label class="dtw${window.pdtF?' has':''}"><span>كل التواريخ</span><input type="date" id="pdt" value="${esc(window.pdtF||'')}" onchange="window.pdtF=this.value;draw()"></label></div>${LEGEND}
 <table><tr><th>الكود</th><th>الاسم</th><th>السن</th><th>النوع</th><th>تليفون</th><th>عدد الزيارات</th><th>مديونية</th><th></th></tr>
-${(window._pl=S.patients.filter(p=>(p.name+p.phone+(p.code||'')+S.visits.filter(v=>v.pid==p.id).map(v=>v.no).join(' ')).includes(q)&&(!window.pstF||stRow(patLast(p))=='st-'+window.pstF)&&(!window.pdtF||S.visits.some(v=>v.pid==p.id&&v.date==window.pdtF)))).slice(0,pgLim('p',q,200)).map(p=>{const vs=S.visits.filter(v=>v.pid==p.id);return `<tr class="${stRow(patLast(p))}"><td dir="ltr">${esc(p.code||'')}</td><td>${pnm(patLast(p),p.name)}</td><td>${ageAr(p)}</td><td>${p.sex=='F'?'أنثى':'ذكر'}</td><td>${esc(p.phone)}</td><td>${vs.length}</td><td>${money(vs.reduce((a,v)=>a+Math.max(0,due(v)),0))}</td><td><button class="sm s" onclick="printCard('${p.id}')">بطاقة</button> <button class="sm" onclick="regFor('${p.id}')">زيارة جديدة</button><button class="sm s" onclick="pxTog('${p.id}')">${(window.pxp||{})[p.id]?'إخفاء الزيارات ▴':'الزيارات ▾'}</button><button class="sm r" onclick="del('patients','${p.id}')">حذف</button></td></tr>${(window.pxp||{})[p.id]?pxRows(p,vs):''}`}).join('')}</table>${pgBtn('p',Math.min(PGL.p.n,_pl.length),_pl.length,200)}`;
+${(window._pl=S.patients.filter(p=>(p.name+p.phone+(p.code||'')+S.visits.filter(v=>v.pid==p.id).map(v=>v.no).join(' ')).includes(q)&&(!window.pstF||stRow(patLast(p))=='st-'+window.pstF)&&(!window.pdtF||S.visits.some(v=>v.pid==p.id&&v.date==window.pdtF)))).slice(0,pgLim('p',q,200)).map(p=>{const vs=S.visits.filter(v=>v.pid==p.id);return `<tr class="${stRow(patLast(p))}"><td dir="ltr">${esc(p.code||'')}</td><td>${pnm(patLast(p),p.name)}</td><td>${ageAr(p)}</td><td>${p.sex=='F'?'أنثى':'ذكر'}</td><td>${esc(p.phone)}</td><td>${vs.length}</td><td>${money(vs.reduce((a,v)=>a+Math.max(0,due(v)),0))}</td><td><button class="sm s" onclick="printCard('${p.id}')">بطاقة</button> <button class="sm" onclick="regFor('${p.id}')">زيارة جديدة</button><button class="sm s" onclick="pxTog('${p.id}')">${(window.pxp||{})[p.id]?'إخفاء الزيارات ▴':'الزيارات ▾'}</button>${patHasRes(p.id)?(isMgr()?`<button class="sm r" onclick="delPatient('${p.id}')" title="تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط (يُسجَّل في سجل التدقيق)">حذف 🔒</button>`:`<button class="sm r" disabled title="تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط" style="opacity:.45;cursor:not-allowed">حذف 🔒 للمدير</button>`):`<button class="sm r" onclick="delPatient('${p.id}')">حذف</button>`}</td></tr>${(window.pxp||{})[p.id]?pxRows(p,vs):''}`}).join('')}</table>${pgBtn('p',Math.min(PGL.p.n,_pl.length),_pl.length,200)}${orphanCard()}`;
 // ---------- reception
 let draft=null;
 // ---- patients list inside the reception screen (toggles over the tests pane)
@@ -709,8 +762,9 @@ V.reg=()=>{if(!draft)draft={items:[]};const d=draft;d.unit=d.unit||'سنة';d.dt
  </div><div class="rgL"><div class="rc3 bcard"><div class="bh">الحسابات</div><div class="bc1 acr" ${d.acct=='contract'?'style="grid-column:1/3"':''}><span>نوع الحساب</span><div class="dsc"><select id="r_ac" onchange="acctSet()"><option value="walk" ${d.acct=='walk'||!d.acct?'selected':''}>مباشر</option><option value="contract" ${d.acct=='contract'?'selected':''}>تعاقد</option><option value="disc" ${d.acct=='disc'?'selected':''}>بخصم</option></select>${d.acct=='contract'?`<select id="r_ce" onchange="acctSet()"><option value="">اختر الجهة...</option>${CT().map(c=>`<option value="${c.id}" ${d.cid==c.id?'selected':''}>${esc(c.name)} (${+c.pct||0}%)</option>`).join('')}</select>${canGo('contracts')?'<button class="sm s" title="إدارة جهات التعاقد" onclick="nav(\'contracts\')">⚙</button>':''}`:''}</div></div><div class="bc1"><span>الإجمالي</span><b id="b_sub"></b></div><div class="bc1"><span>خصم %</span><input id="r_dp" type="number" min="0" max="100" step="any" oninput="dscIn('pct')"><input id="r_dty" type="hidden" value="${d.dty=='pct'?'pct':'amt'}"><input id="r_ds" type="hidden" value="${d.discount||0}"></div><div class="bc1"><span>خصم (جنيه)</span><input id="r_da" type="number" min="0" step="any" oninput="dscIn('amt')"></div><div class="bc1 net"><span>الإجمالي بعد الخصم</span><b id="b_tot"></b></div><div class="bc1 pdn"><span>المدفوع الآن</span><input id="r_pd" type="number" min="0" value="${d.paid??''}" oninput="keep();renderBill()"></div><div class="bc1 rem" id="b_remc"><span>المتبقي</span><b id="b_rem"></b></div><div class="bc1 acb"><div class="dsc"><button class="s2b" onclick="saveVisit({acc:1})" title="حفظ الزيارة (بدون طباعة باركود)">حفظ</button><button class="g2b" onclick="saveVisit({acc:1,settle:1})" title="سداد كامل: إقفال الحساب كمدفوع بالكامل">سداد كامل</button></div></div></div>
  <div class="rtests">${rpl.open?rplPane():''}<div class="pane"${rpl.open?' style="display:none"':''}><div class="ph"><button class="sm s" style="margin:0 0 0 4px;white-space:nowrap;padding:0 8px;height:28px" onclick="addAllShown()" title="إضافة كل التحاليل المعروضة في القائمة">الكل +</button><input id="r_t" lang="en" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ابحث في كل التحاليل..." oninput="renderPick()" onkeydown="if(event.key=='Enter'){pickFirst()}"><small id="r_cnt"></small></div><div id="rtabs"></div><div id="pickl"></div></div>
  <div class="pane pch"><div class="ph"><b>تحاليل المريض</b> <small id="r_n2"></small>${cgSel()}<button class="sm r" style="margin:0 auto 0 0" onclick="clearAllTests()">حذف الكل</button></div><div id="chosen"></div></div></div></div></div>
-<div class="rpb"><b>طباعة</b><button class="pb1" style="background:#2e9b5f;color:#fff;font-weight:700;margin-left:6px" onclick="saveVisit({acc:1})" title="حفظ الزيارة (بدون طباعة)">حفظ</button><button class="pb1 bsv" onclick="saveVisit()">${d.editVid?'حفظ التعديلات':'حفظ الزيارة وطباعة الباركود'}</button><button class="pb1 b1" onclick="rPrint('bar')">باركود العينة</button><button class="pb1" onclick="rplToggle()" style="background:${rpl.open?'#2e8b57':'#1f6fb2'};color:#fff;font-weight:700">👥 قائمة المرضى</button><button class="pb1 b2" onclick="rPrint('rec')">إيصال المريض</button><button class="pb1 b3" onclick="rPrint('ws')">ورقة العمل (للكتابة باليد)</button></div>
+<div class="rpb"><b>طباعة</b><button class="pb1" style="background:#2e9b5f;color:#fff;font-weight:700;margin-left:6px" onclick="saveVisit({acc:1})" title="حفظ الزيارة (بدون طباعة)">حفظ</button><button class="pb1 bsv" onclick="saveVisit()">${d.editVid?'حفظ التعديلات':'حفظ الزيارة وطباعة الباركود'}</button><button class="pb1 b1" onclick="rPrint('bar')">باركود العينة</button><button class="pb1" onclick="rplToggle()" style="background:${rpl.open?'#2e8b57':'#1f6fb2'};color:#fff;font-weight:700">👥 قائمة المرضى</button><button class="pb1 b2" onclick="rPrint('rec')">إيصال المريض</button><button class="pb1 b3" onclick="rPrint('ws')">ورقة العمل (للكتابة باليد)</button>${d.pid?(patHasRes(d.pid)&&!isMgr()?`<button class="pb1" disabled title="حذف المريض من هنا يحذف معه آخر زيارة والمدفوع عليها، والزيارات الأقدم تفضل وتظهر في «زيارات بلا مريض» في آخر شاشة المرضى. تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط" style="background:#c0392b;color:#fff;font-weight:700;margin-inline-start:auto;opacity:.55;cursor:not-allowed">حذف المريض 🔒</button>`:`<button class="pb1" onclick="delPatFromReg()" title="حذف المريض من هنا يحذف معه آخر زيارة والمدفوع عليها، والزيارات الأقدم تفضل وتظهر في «زيارات بلا مريض» في آخر شاشة المرضى" style="background:#c0392b;color:#fff;font-weight:700;margin-inline-start:auto">حذف المريض</button>`):''}</div>
 </div>`};
+function delPatFromReg(){const id=draft&&draft.pid;if(!id)return;const n0=S.patients.length;delPatient(id).then(()=>{if(S.patients.length<n0){draft={items:[]};q='';view='patients';draw()}})}
 function afterReg(){sexUi();renderPick();renderChosen();renderBill();renderClin();dobWk()}
 function sexUi(){const f=val('r_s')=='F';['r_preg','r_lmp'].forEach(i=>{const e=$('#'+i);if(e){e.disabled=!f;e.style.opacity=f?1:.4}})}
 function dobWk(){const e=$('#r_wk');if(!e)return;const l=val('r_lmp');if(!l){e.textContent='';return}const d=(Date.now()-new Date(l).getTime())/864e5;e.textContent=d>0&&d<330?'(أسبوع '+Math.floor(d/7)+')':''}
@@ -718,13 +772,14 @@ function dobAge(){const b=val('r_dob');if(b){const t=new Date(b),n=new Date();le
 let _clT=null;function clinSoon(){clearTimeout(_clT);_clT=setTimeout(renderClin,250)}
 function renderClin(){keep();dobWk();const e=$('#clinbox');if(!e||!draft)return;const a=CDS.clinAlerts({meds:draft.meds,flags:draft.flags,fast:draft.fast,preg:draft.preg,lmp:draft.lmp},{sex:draft.sex},draft.items.map(i=>i.name));e.innerHTML=a.length?`<div class="cds-w al"><b>تنبيهات (للمراجعة):</b><ul style="margin:2px 0">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
 const T_AL={urine:'Urine Complete Analysis (CUE)',cue:'Urine Complete Analysis (CUE)',ua:'Urine Complete Analysis (CUE)',stool:'Stool Complete Examination',cse:'Stool Complete Examination',semen:'Semen Analysis',cbcd:'CBC with Differential',diff:'CBC with Differential',kft:'Kidney Function Tests (KFT)',lft:'Liver Function Tests (LFT)',lipid:'Lipid Profile',thyroid:'Thyroid Profile'};
-function tFind0(t){t=(t||'').trim().toLowerCase();if(!t)return S.tests.slice();const al=(T_AL[t]||'').toLowerCase();const sc=x=>{const n=x.name.toLowerCase();if(al&&n==al)return 0;if(n==t)return 1;if(n.startsWith(t)||(' '+n).includes(' '+t)&&x.sub&&x.sub.length)return x.sub&&x.sub.length?2:3;return x.sub&&x.sub.length?4:5};return S.tests.map((x,i)=>[x,i]).filter(a=>(a[0].name+' '+(a[0].cat||'')).toLowerCase().includes(t)||(al&&a[0].name.toLowerCase()==al)).sort((a,b)=>sc(a[0])-sc(b[0])||a[1]-b[1]).map(a=>a[0])}
+function leafPans(q){q=String(q||'').trim().toLowerCase();window._leafHit=window._leafHit||{};if(q.length<3)return[];const out=[];(S.tests||[]).forEach(t=>{if(!t.sub||!t.sub.length)return;const hit=t.sub.find(l=>String(l.name||'').toLowerCase().includes(q));if(hit){out.push(t);window._leafHit[t.id]=hit.name}});return out}
+function tFind0(t){window._leafHit={};t=(t||'').trim().toLowerCase();if(!t)return S.tests.slice();const al=(T_AL[t]||'').toLowerCase();const sc=x=>{const n=x.name.toLowerCase();if(al&&n==al)return 0;if(n==t)return 1;if(n.startsWith(t)||(' '+n).includes(' '+t)&&x.sub&&x.sub.length)return x.sub&&x.sub.length?2:3;return x.sub&&x.sub.length?4:5};const base=S.tests.map((x,i)=>[x,i]).filter(a=>(a[0].name+' '+(a[0].cat||'')).toLowerCase().includes(t)||(al&&a[0].name.toLowerCase()==al)).sort((a,b)=>sc(a[0])-sc(b[0])||a[1]-b[1]).map(a=>a[0]);const ab=abMatches(t),lf=leafPans(t),seen=new Set(),out=[];ab.concat(lf).forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);out.push(x)}});base.forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);out.push(x)}});return out}
 function renderPick(){const e=$('#pickl');if(!e)return;rtabDraw();if(window.rtab=='P')return renderPkPick();const t=($('#r_t')?val('r_t'):'').trim().toLowerCase(),have=new Set(draft.items.map(i=>i.tid));const L=tFind(t);
- e.innerHTML=L.map(x=>`<div class="pi ${have.has(x.id)?'on':''}${window.pickK==x.id?' sel':''}" data-tid="${x.id}" onclick="pickSel('${x.id}')" ondblclick="addTest('${x.id}')"><span>${esc(x.name)}</span><span>${have.has(x.id)?'✓':''}</span></div>`).join('')||'<p style="padding:10px;color:#888">لا توجد نتائج</p>';const c=$('#r_cnt');if(c)c.textContent=L.length+' / '+S.tests.length}
-function renderChosen(){const e=$('#chosen');if(!e)return;const ex=S.ext||[];e.innerHTML=draft.items.length?`<table>${draft.items.map((i,k)=>i.pk?(i.pkp?chosenPk(i,draft.items):''):`<tr ondblclick="rmTest(${k})"><td>${esc(i.name)}</td><td>${money(i.price)}</td><td class="xo"><label title="العينة تُرسل إلى معمل أو جهة خارجية"><input type="checkbox" ${i.ext?'checked':''} onchange="extTog(${k},this.checked)"> خارجي</label>${i.ext?`<select onchange="draft.items[${k}].ext=this.value;keep()">${ex.map(x=>`<option value="${x.id}" ${i.ext==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</td><td style="width:30px">${draft.editVid&&hasRes(i)?'<span>🔒</span>':''}</td></tr>`).join('')}</table>`:'<p style="padding:10px;color:#888">لا توجد تحاليل مضافة</p>';const c=$('#r_n2');if(c)c.textContent='('+draft.items.length+')'}
+ e.innerHTML=L.map(x=>`<div class="pi ${have.has(x.id)?'on':''}${window.pickK==x.id?' sel':''}" data-tid="${x.id}" onclick="pickSel('${x.id}')" ondblclick="addTest('${x.id}')"><span>${esc(x.name)}${window._leafHit&&window._leafHit[x.id]?`<i style="font-style:normal;color:#5b6b7b;font-size:11px"> › ${esc(window._leafHit[x.id])}</i>`:''}</span><span>${have.has(x.id)?'✓':''}</span></div>`).join('')||'<p style="padding:10px;color:#888">لا توجد نتائج</p>';const c=$('#r_cnt');if(c)c.textContent=L.length+' / '+S.tests.length}
+function renderChosen(){const e=$('#chosen');if(!e)return;const ex=S.ext||[];e.innerHTML=draft.items.length?`<table>${draft.items.map((i,k)=>i.pk?(i.pkp?chosenPk(i,draft.items):''):`<tr ondblclick="rmTest(${k})"><td>${esc(i.name)}</td><td>${money(i.price)}</td><td class="xo"><label title="العينة تُرسل إلى معمل أو جهة خارجية"><input type="checkbox" ${i.ext?'checked':''} onchange="extTog(${k},this.checked)"> خارجي</label>${i.ext?`<select onchange="draft.items[${k}].ext=this.value;keep()">${ex.map(x=>`<option value="${x.id}" ${i.ext==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</td><td style="width:30px">${hasRes(i)?'<span title="نتيجته مكتوبة: الحذف للمدير فقط">🔒</span>':''}</td></tr>`).join('')}</table>`:'<p style="padding:10px;color:#888">لا توجد تحاليل مضافة</p>';const c=$('#r_n2');if(c)c.textContent='('+draft.items.length+')'}
 function extTog(k,on){const ex=S.ext||[];if(on&&!ex.length){alert('لا توجد جهات خارجية مسجلة. أضف الجهة من قسم "الجهات الخارجية والعينات المرسلة" أولاً.');renderChosen();return}draft.items[k].ext=on?ex[0].id:'';renderChosen()}
 function addAllShown(){if(window.rtab=='P')return;const t=($('#r_t')?val('r_t'):'').trim().toLowerCase(),L=tFind(t);if(L.length>25&&!confirm('سيتم إضافة '+L.length+' تحليل. هل تريد المتابعة؟'))return;L.forEach(x=>{if(!draft.items.some(i=>i.tid==x.id)){const tt=S.tests.find(y=>y.id==x.id);if(!tt)return;const c=JSON.parse(JSON.stringify(tt));delete c.id;delete c.subRaw;draft.items.push(Object.assign(c,{tid:tt.id,res:''}));if(c.sub)c.sub.forEach(y=>y.res='')}});keep();renderPick();renderChosen();renderBill();renderClin()}
-function clearAllTests(){if(!draft.items.length)return;if(draft.editVid&&draft.items.some(hasRes)){alert('بعض التحاليل عليها نتائج ولا يمكن حذفها');return}if(!confirm('حذف كل التحاليل المختارة؟'))return;draft.items=[];renderPick();renderChosen();renderBill();renderClin()}
+function clearAllTests(){if(!draft.items.length)return;const _rv=draft.items.filter(hasRes);if(_rv.length){if(!isMgr())return alert('بعض التحاليل عليها نتائج مكتوبة: حذفها للمدير فقط');audLog('data','حذف كل التحاليل (فيها نتائج)',_rv.map(i=>i.name).join('، ').slice(0,200),'')}if(!confirm('حذف كل التحاليل المختارة؟'))return;draft.items=[];renderPick();renderChosen();renderBill();renderClin()}
 function syncExtV(v){S.send=S.send||[];S.send=S.send.filter(s=>!(s.vid==v.id&&s.status!='done'));const p=pat(v.pid)||{};(v.items||[]).forEach((i,k)=>{if(i.ext&&!i.tmp&&!S.send.some(s=>s.vid==v.id&&s.k==k))S.send.push({id:uid(),vid:v.id,k,party:i.ext,date:v.date,code:(p.code||'')+' '+v.no,test:i.name,cost:+i.extCost||0,status:'sent',paid:0,t:Date.now()})})}
 function rememberDoc(pid,did){const p=S.patients.find(x=>x.id==pid);if(p&&did)p.lastDoc=did}
 function dscIn(k){const t=$('#r_dty'),s=$('#r_ds'),e=$(k=='pct'?'#r_dp':'#r_da');if(!t||!s||!e)return;t.value=k;s.value=e.value;keep();if(draft)draft.auto=false;renderBill()}
@@ -736,7 +791,7 @@ function _covered(t){const have=new Set();draft.items.forEach(i=>{if(i.tmp)retur
 // KFT: ordering Urea + Creatinine brings the derived parameters with them (BUN, BUN/Creatinine ratio, eGFR).
 // The user can still drop any of them afterwards.
 function kftLink(it){try{if(!it||!it.sub||!/^Kidney Function/i.test(String(it.name||'')))return;const on=n=>it.sub.some(l=>!l.dis&&nmz(l.name)==nmz(n));if(!(on('Urea')&&on('Creatinine')))return;it.sub.forEach(l=>{const n=nmz(l.name);if(n=='bun'||n=='bun/creatinine ratio'||n=='egfr (ckd-epi)')delete l.dis})}catch(e){}}
-function addTest(id){keep();const t=S.tests.find(x=>x.id==id);if(!t)return;if(draft.items.some(i=>i.tid==id)||_covered(t)){_dupMsg(t.name);return}if(t.sub&&t.sub.length){const tn=new Set(t.sub.map(l=>nmz(l.name))),gone=[];draft.items=draft.items.filter(i=>{if(i.tmp||!i.sub||!i.sub.length||i.sub.some(l=>String(l.res||'').trim()!==''))return true;if(i.sub.every(l=>tn.has(nmz(l.name)))){gone.push(i.name);return false}return true});if(gone.length)try{const e=document.createElement('div');e.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#8a4b00;color:#fff;padding:8px 18px;border-radius:10px;z-index:99999;font-size:14px';e.textContent='"'+gone.join('، ')+'" داخل "'+t.name+'" (تم استبداله لعدم التكرار)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}catch(x){}}const c=JSON.parse(JSON.stringify(t));delete c.id;delete c.subRaw;draft.items.push(Object.assign(c,{tid:t.id,res:''}));if(c.sub){c.sub.forEach(x=>x.res='');kftLink(c);absorbSingles(draft.items,c);{const nm=new Set(c.sub.map(l=>nmz(l.name)));let ab=0;for(let k=draft.items.length-1;k>=0;k--){const P=draft.items[k];if(P===c||!P.sub||P.tmp||P.pk||draft.editVid&&hasRes(P))continue;if(P.sub.length&&P.sub.every(l=>nm.has(nmz(l.name)))){P.sub.forEach(l=>{const o=c.sub.find(x=>nmz(x.name)==nmz(l.name));if(o&&String(l.res||'').trim()&&!String(o.res||'').trim())['res','flag','auto','calc'].forEach(x=>{if(x in l)o[x]=l[x]});});ab+=+P.price||0;draft.items.splice(k,1)}}if(ab&&!(+c.price))c.price=ab}}{const e=$('#r_t');if(e){e.value=''}}renderPick();{const e=$('#r_t');if(e)e.focus()}renderChosen();renderBill();renderClin();relAsk(t.name)}
+function addTest(id){keep();const t=S.tests.find(x=>x.id==id);if(!t)return;if(draft.items.some(i=>i.tid==id)||_covered(t)){_dupMsg(t.name);return}if(t.sub&&t.sub.length){const tn=new Set(t.sub.map(l=>nmz(l.name))),gone=[];draft.items=draft.items.filter(i=>{if(i.tmp||!i.sub||!i.sub.length||i.sub.some(l=>String(l.res||'').trim()!==''))return true;if(i.sub.every(l=>tn.has(nmz(l.name)))){gone.push(i.name);return false}return true});if(gone.length)try{const e=document.createElement('div');e.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#8a4b00;color:#fff;padding:8px 18px;border-radius:10px;z-index:99999;font-size:14px';e.textContent='"'+gone.join('، ')+'" داخل "'+t.name+'" (تم استبداله لعدم التكرار)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}catch(x){}}const c=JSON.parse(JSON.stringify(t));delete c.id;delete c.subRaw;if(window._leafHit&&window._leafHit[id])c._focus=window._leafHit[id];draft.items.push(Object.assign(c,{tid:t.id,res:''}));if(c.sub){c.sub.forEach(x=>x.res='');kftLink(c);absorbSingles(draft.items,c);{const nm=new Set(c.sub.map(l=>nmz(l.name)));let ab=0;for(let k=draft.items.length-1;k>=0;k--){const P=draft.items[k];if(P===c||!P.sub||P.tmp||P.pk||draft.editVid&&hasRes(P))continue;if(P.sub.length&&P.sub.every(l=>nm.has(nmz(l.name)))){P.sub.forEach(l=>{const o=c.sub.find(x=>nmz(x.name)==nmz(l.name));if(o&&String(l.res||'').trim()&&!String(o.res||'').trim())['res','flag','auto','calc'].forEach(x=>{if(x in l)o[x]=l[x]});});ab+=+P.price||0;draft.items.splice(k,1)}}if(ab&&!(+c.price))c.price=ab}}{const e=$('#r_t');if(e){e.value=''}}renderPick();{const e=$('#r_t');if(e)e.focus()}renderChosen();renderBill();renderClin();relAsk(t.name)}
 function hasRes(i){const L=i.sub?i.sub:[i];return L.some(x=>(String(x.res||'').trim()!==''&&x.res!==x.dd)||(x.fx&&x.fx.some(f=>f.f&&f.f!==x.dd)))}
 function editVisit(id){const v=S.visits.find(x=>x.id==id);if(!v)return;const p=pat(v.pid)||{},dc=S.doctors.find(x=>x.id==v.doctor)||{};if(typeof closeM=='function')closeM();draft=null;fillDraft(p);const c=v.clin||{};Object.assign(draft,{items:v.items.slice(),editVid:id,prior:paid(v),dtitle:dc.title||'',dname:dc.name||'',notes:v.notes||'',dty:v.dt||'amt',discount:v.dv||0,acct:v.acct||'walk',cid:v.cid||'',auto:false,paid:'',fast:c.fast||'',preg:c.preg||'',ph:c.ph||'',lmp:c.lmp||'',meds:c.meds||p.meds||'',flags:(c.flags||p.flags||[]).slice()});nav('reg')}
 const arN=t=>String(t||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
@@ -757,7 +812,7 @@ function acDoc(){const e=$('#acd');if(!e)return;const t=arN(val('r_dn'));const s
 function acDKey(ev){const e=$('#acd');if(!e||e.style.display!='block')return;if(ev.key=='ArrowDown'||ev.key=='ArrowUp'){ev.preventDefault();adI=(adI+(ev.key=='ArrowDown'?1:-1)+adL.length)%adL.length;[...e.children].forEach((c,i)=>c.classList.toggle('on',i==adI))}else if(ev.key=='Enter'&&adI>=0){ev.preventDefault();acDPick(adI)}else if(ev.key=='Escape')acDHide()}
 function acDPick(i){const d=adL[i];if(!d)return;$('#r_dn').value=d.name;if(d.title)$('#r_dt').value=d.title;keep();acDHide()}
 function acPick(i){const p=acL[i];if(!p)return;keep();fillDraft(p);acHide();draw()}
-function rmTest(k){if(draft.editVid&&hasRes(draft.items[k])){alert('لا يمكن حذف هذا التحليل لأن عليه نتيجة');return}draft.items.splice(k,1);renderPick();renderChosen();renderBill();renderClin()}
+function rmTest(k){const _it=draft.items[k];if(_it&&hasRes(_it)){if(!isMgr())return alert('لا يمكن حذف هذا التحليل: نتيجته مكتوبة. الحذف للمدير فقط.');audLog('data','حذف تحليل مكتوب نتيجته',_it.name+(draft.editVid?' | زيارة تعديل':''),'')}draft.items.splice(k,1);renderPick();renderChosen();renderBill();renderClin()}
 
 const HID_COMP=new Set(['MCV','MCH','MCHC','RDW-CV','RDW-SD','MPV','PDW','Neutrophils Absolute','Lymphocytes Absolute','Monocytes Absolute','Eosinophils Absolute','Basophils Absolute']);
 const ROUTINE=['CBC with Differential','Hemoglobin','Platelet Count','ESR (Westergren)','Glucose Fasting (FBS)','Glucose Random (RBS)','Glucose 2h Postprandial (2hPP)','HbA1c','Urea','Creatinine','Uric Acid','Liver Function Tests (LFT)','Kidney Function Tests (KFT)','ALT (SGPT)','AST (SGOT)','Bilirubin Total','Bilirubin Direct','ALP','Albumin','Lipid Profile','Cholesterol Total','Triglycerides','HDL Cholesterol','LDL Cholesterol (Calculated)','Urine Complete Analysis (CUE)','Stool Complete Examination','Stool Occult Blood (FOBT)','H. pylori Ag (Stool)','Urine Culture and Sensitivity','TSH','Free T4 (FT4)','Free T3 (FT3)','Thyroid Profile','Vitamin D 25-OH','Vitamin B12','Ferritin','Serum Iron','Calcium Total','Sodium (Na)','Potassium (K)','CRP Quantitative','Rheumatoid Factor (Quantitative)','ASO Titer','HBsAg','HCV Ab','Widal Test','Pregnancy Test Serum (hCG)','Pregnancy Test Urine (hCG)','Prolactin','FSH','LH','Estradiol (E2)','Progesterone','Testosterone Total','Semen Analysis','PSA Total','Prothrombin Time (PT)','aPTT','Blood Group ABO and Rh','Reticulocyte Count','Amylase','Lipase','Magnesium','Phosphorus','D-Dimer'];
@@ -801,14 +856,17 @@ async function saveVisit(o){o=o||{};keep();const d=draft;if(!d.name.trim())retur
  let p=S.patients.find(x=>x.id==d.pid);if(!p){p={id:uid(),code:newCode()};S.patients.push(p)}if(!p.code)p.code=newCode();Object.assign(p,{name:d.name.trim(),age:d.age,unit:d.unit,sex:d.sex,phone:d.phone,nid:d.nid,dob:d.dob,adr:d.adr,meds:d.meds,flags:d.flags});
  let did='';const nm=(d.dname||'').trim();if(nm){let dc=S.doctors.find(x=>x.name.trim().toLowerCase()==nm.toLowerCase());const tt=(d.dtitle||'').trim();if(!dc){dc={id:uid(),name:nm,pct:0,title:tt||DT_DEF};S.doctors.push(dc)}else{if(tt)dc.title=tt;if(!dc.title)dc.title=DT_DEF}did=dc.id}
  if(d.editVid){const v=S.visits.find(x=>x.id==d.editVid);if(v){const old=new Set(v.items),added=d.items.some(i=>!old.has(i));Object.assign(v,{doctor:did,notes:d.notes,items:d.items,discount:b.dis,dt:d.dty=='pct'?'pct':'amt',dv:+d.discount||0,...acctF(d),clin:Object.assign({},v.clin,{fast:d.fast,preg:p.sex=='F'?d.preg:'',ph:p.sex=='F'?(d.ph||''):'',lmp:p.sex=='F'?d.lmp:'',meds:d.meds,flags:d.flags})});if(added&&v.status>=4)v.status=3;if(+d.paid>0)v.pays.push({date:today(),amt:+d.paid});if(o.settle)v.acctClosed=true;syncExtV(v);if(d.pid)rememberDoc(d.pid,did);save();draft=null;window._lastSaved={vid:v.id,no:v.no,name:p.name};view='reg';draw();_msg();return}}
- const v={id:uid(),no:nextNo(),br:curBranch(),rpw:opt('rpw',false)?rpwNew():'',date:today(),time:new Date().toTimeString().slice(0,5),pid:p.id,doctor:did,notes:d.notes,items:d.items,discount:b.dis,dt:d.dty=='pct'?'pct':'amt',dv:+d.discount||0,...acctF(d),pays:[],status:1,clin:{fast:d.fast,preg:p.sex=='F'?d.preg:'',ph:p.sex=='F'?(d.ph||''):'',lmp:p.sex=='F'?d.lmp:'',meds:d.meds,flags:d.flags}};
+ const v={id:uid(),no:nextNo(),br:curBranch(),rpw:opt('rpw',false)?rpwNew():'',date:today(),time:new Date().toTimeString().slice(0,5),pid:p.id,pcode:p.code||'',pname:(d.name||'').trim(),doctor:did,notes:d.notes,items:d.items,discount:b.dis,dt:d.dty=='pct'?'pct':'amt',dv:+d.discount||0,...acctF(d),pays:[],status:1,clin:{fast:d.fast,preg:p.sex=='F'?d.preg:'',ph:p.sex=='F'?(d.ph||''):'',lmp:p.sex=='F'?d.lmp:'',meds:d.meds,flags:d.flags}};
  if(+d.paid>0)v.pays.push({date:today(),amt:+d.paid});if(o.settle)v.acctClosed=true;ensureSamples(v);S.visits.push(v);syncExtV(v);rememberDoc(p.id,did);save();draft=null;window._lastSaved={vid:v.id,no:v.no,name:p.name};view='reg';draw();if(o.acc)_msg();else printLabels(v.id)}
 // patient history (previous visits and results)
 function patHist(pid){const p=S.patients.find(x=>x.id==pid)||{};const vs=S.visits.filter(v=>v.pid==pid).sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
  modal(`<h3>سجل المريض: ${esc(p.name)} <small dir="ltr">(${esc(p.code||'')})</small></h3><table><tr><th>رقم الزيارة</th><th>التاريخ</th><th>التحاليل</th><th></th></tr>${vs.map(v=>`<tr class="${stRow(v)}"><td>${v.no}</td><td>${v.date} ${v.time||''}</td><td>${esc(v.items.map(i=>i.name).join('، '))}</td><td><button class="sm" onclick="goRes('${v.id}')">نتائج</button><button class="sm s" onclick="printReport('${v.id}')">طباعة</button></td></tr>`).join('')||'<tr><td colspan="4">لا توجد زيارات</td></tr>'}</table><p><button class="s" onclick="closeM()">إغلاق</button> <button class="g" onclick="cumOpen('${pid}')">تقرير تراكمي</button></p>`)}
 function pxNames(it){const n=it.map(i=>String(i.name||'')),o=[];let L=0;for(const x of n){if(o.length&&L+x.length>62)break;o.push(x);L+=x.length+2}const r=n.length-o.length;return esc(o.join('، '))+(r>0?' <b class="pxm">+'+r+'</b>':'')}
 function pxTog(id){window.pxp=window.pxp||{};if(window.pxp[id])delete window.pxp[id];else window.pxp[id]=1;draw()}
-function pxRows(p,vs){const l=vs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||'')||((+b.no||0)-(+a.no||0)));return `<tr class="pxr"><td colspan="8"><table class="pxt"><tr><th>رقم</th><th>التاريخ والوقت</th><th>التحاليل</th><th>الإجمالي</th><th>المتبقي</th><th></th></tr>${l.map(v=>`<tr class="${stRow(v)}"><td>${v.no}</td><td>${v.date} ${v.time||''}</td><td class="pxn" title="${esc(v.items.map(i=>i.name).join('، '))}">${pxNames(v.items)}</td><td>${money(total(v))}</td><td class="${due(v)>0?'warn':''}">${money(due(v))}</td><td><button class="sm" onclick="openResRO('${v.id}')">عرض النتائج</button><button class="sm s" onclick="printLabels('${v.id}')">باركود</button><button class="sm s" onclick="printReceipt('${v.id}')">إيصال</button><button class="sm g" onclick="payM('${v.id}')">دفع</button><button class="sm s" onclick="editVisit('${v.id}')">تعديل</button><button class="sm r" onclick="del('visits','${v.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6">لا توجد زيارات</td></tr>'}</table></td></tr>`}
+function orphanCard(){if(!isMgr())return '';const orph=(S.visits||[]).filter(v=>!S.patients.some(p=>p.id==v.pid));if(!orph.length)return '';
+ const rows=orph.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||((+b.no||0)-(+a.no||0))).map(v=>`<tr><td>${v.no||''}</td><td dir="ltr">${v.date||''} ${v.time||''}</td><td dir="ltr">${esc(v.pcode||'')}${v.pname?' — '+esc(v.pname):''}${(!v.pcode&&!v.pname)?'<span class="mut">—</span>':''}</td><td class="orph-t-n" title="${esc((v.items||[]).map(i=>i.name).join('، '))}">${pxNames(v.items)}</td><td>${money(total(v))}</td><td class="${paidOf(v)>0?'':'mut'}">${money(paidOf(v))}</td><td><button class="sm r" onclick="del('visits','${v.id}')" title="الحذف لا يمس الخزنة: المدفوع يتحول لحركة وارد بنفس التاريخ">حذف</button></td></tr>`).join('');
+ return `<div class="card" style="margin-top:10px;border:1px solid #d9a3a0;background:#fdf1f0;border-radius:8px;padding:8px 12px"><b>زيارات بلا مريض (${orph.length})</b><div class="mut" style="font-size:12px;margin:2px 0 6px">دي زيارات سجل صاحبها اتحذف. الحذف من هنا <b>لا يمس الخزنة</b>: المدفوع عليها بيتحول لحركة «وارد» بنفس التاريخ فإجمالي اليوم يبقى زي ما هو. الحذف للمدير فقط.</div><style>.orph-t{table-layout:auto!important;width:100%}.orph-t th,.orph-t td{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:right;vertical-align:top;padding:4px 8px;font-size:12.5px;line-height:1.4;border-bottom:1px solid #e3c9c6}.orph-t th{font-weight:700;background:#f7e2df}.orph-t td.orph-t-n{overflow:visible!important;white-space:normal!important;word-break:break-word;max-width:none!important;width:auto}</style><table class="orph-t"><tr><th>رقم</th><th>التاريخ والوقت</th><th>كود/اسم المريض</th><th>التحاليل</th><th>الإجمالي</th><th>المدفوع</th><th></th></tr>${rows}</table></div>`}
+function pxRows(p,vs){const l=vs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||'')||((+b.no||0)-(+a.no||0)));return `<tr class="pxr"><td colspan="8"><table class="pxt"><tr><th>رقم</th><th>التاريخ والوقت</th><th>التحاليل</th><th>الإجمالي</th><th>المتبقي</th><th></th></tr>${l.map(v=>`<tr class="${stRow(v)}"><td>${v.no}</td><td>${v.date} ${v.time||''}</td><td class="pxn" title="${esc(v.items.map(i=>i.name).join('، '))}">${pxNames(v.items)}</td><td>${money(total(v))}</td><td class="${due(v)>0?'warn':''}">${money(due(v))}</td><td><button class="sm" onclick="openResRO('${v.id}')">عرض النتائج</button><button class="sm s" onclick="printLabels('${v.id}')">باركود</button><button class="sm s" onclick="printReceipt('${v.id}')">إيصال</button><button class="sm g" onclick="payM('${v.id}')">دفع</button><button class="sm s" onclick="editVisit('${v.id}')">تعديل</button>${isMgr()?`<button class="sm r" onclick="del('visits','${v.id}')" title="حذف الزيارة للمدير فقط — المدفوع يبقى في الخزنة">حذف</button>`:`<button class="sm r" disabled title="حذف الزيارة من شاشة الزيارات متاح للمدير فقط" style="opacity:.45;cursor:not-allowed">حذف 🔒</button>`}</td></tr>`).join('')||'<tr><td colspan="6">لا توجد زيارات</td></tr>'}</table></td></tr>`}
 function payM(id){const v=S.visits.find(x=>x.id==id);modal(`<h3>دفع - زيارة ${v.no}</h3><p>الإجمالي ${money(total(v))} | المدفوع ${money(paid(v))} | المتبقي <b>${money(due(v))}</b></p><label>المبلغ</label><input id="pay" type="number" value="${Math.max(0,due(v))}"><p><button class="g" onclick="doPay('${id}')">تسجيل</button><button class="s" onclick="closeM()">إلغاء</button></p>`)}
 function doPay(id){const v=S.visits.find(x=>x.id==id),a=+val('pay');if(!(a>0))return;v.pays.push({date:today(),amt:a});save();closeM();draw()}
 // ---------- results
@@ -975,7 +1033,7 @@ function cdsTxt(id,k,t){const v=S.visits.find(x=>x.id==id);v.cds.txt[k]=t;save()
 function autoTimes(v){if(v.status>=4)return;v.items.forEach(i=>(i.sub?i.sub:[i]).forEach(l=>{if(l.dis||l.autoT===0)return;if(/^Time (of Collection|Received in Lab)$/.test(l.name)&&String(l.res||'').trim()===''){l.res=(v.date||'')+' '+(v.time||'');l.autoT=1;l.autoSrc='وقت تسجيل الزيارة'}}))}
 function normDef(v){autoTimes(v);if(v.status>=4)return;v.items.forEach(i=>{if(i.tmp)return;if(!/^(urine|stool|semen)/i.test(i.name)||/culture|sensitivity/i.test(i.name))return;(i.sub?i.sub:[i]).forEach(l=>{if(l.dd!==undefined||l.dis||!l.opts||!l.opts.length)return;if(String(l.res||'').trim()!==''||(l.fx&&l.fx.length&&l.fx[0].f))return;const nn=l.nn||1;let o=null;for(let q=0;q<Math.min(nn,l.opts.length);q++){if(/^(negative|normal|absent|nil|not seen|clear|complete)/i.test(l.opts[q])||/^(color|appearance|consistency|viscosity|liquefaction)$/i.test(l.name)){o=l.opts[q];break}}if(o==null)return;l.dd=o;if(l.grades){l.fx=[{f:o,g:''}];l.res=composeFx(l)}else l.res=o})})}
 function _openRes(id,ks){window._morph=[];window._morphPg=null;const v=S.visits.find(x=>x.id==id),p=pat(v.pid),lock=v.status>=4;const LK=k=>okI(v,k);normDef(v);window._rv=id;window._rks=ks;calcAuto(v);
- const row=(l,key,k,j,ind)=>{const f=flag(l,p);if(isCult(l))return `<tr class="cultr"><td id="rc${key}" colspan="5">${resCtl(l,key,LK(k)||l.dis,id,k,j)}<span id="fl${key}" style="display:none"></span></td></tr>`;return `<tr${l.dis?' class="dis"':''}${LK(k)||l.dis||l.opts||l.grades?'':` ondblclick="rngEdit('${id}',${k},${j==null?'null':j})"`}${/^isi$/i.test(String(l.name).trim())?' style="display:none"':''}><td class="${ONE.test((v.items[k]||{}).name||'')?'nm1':''}" title="${esc(l.name)}">${esc(abn((v.items[k]||{}).name,l.name))}<span id="tb${key}" class="trw">${trMark(id,l)}</span>${l.unit?`<span class="unu">${esc(l.unit)}</span>`:''}${j==null?`<span class="cmb" onclick="cmTog(${k})" title="تعليق">💬</span>`:''}</td><td id="rc${key}" class="${l.auto?'autoc':''}${l.est?' estc':''}${l.opts?' mfx':''}" title="${l.est?'تقديري (Hb × 3) - وليست قيمة مقاسة':l.auto?'محسوب تلقائيًا'+(l.fnote?': '+esc(l.fnote):''):''}">${resCtl(l,key,LK(k)||l.dis,id,k,j)}</td><td class="rg" ${bd(rangeTxt(l,p))}>${LK(k)||l.dis||l.opts||l.grades?esc(rangeTxt(l,p)).replace(/\n/g,'<br>'):`<a class="rgl" id="rg${key}" title="تعديل المدى" onclick="rngEdit('${id}',${k},${j==null?'null':j})">${esc(rangeTxt(l,p))}${l.rng?' ✎':''}</a>`}</td><td class="un" style="display:none">${esc(l.unit)}</td><td id="fl${key}" class="${f}">${flagTxt(f)}</td></tr>`};
+ const row=(l,key,k,j,ind)=>{const f=flag(l,p);const _it=(v.items[k]||{});const _foc=!!(_it._focus&&String(l.name).trim()==String(_it._focus).trim());if(isCult(l))return `<tr class="cultr"><td id="rc${key}" colspan="5">${resCtl(l,key,LK(k)||l.dis,id,k,j)}<span id="fl${key}" style="display:none"></span></td></tr>`;return `<tr${(l.dis||_foc)?` class="${l.dis?'dis':''}${l.dis&&_foc?' ':''}${_foc?'leafpick':''}"`:''}${LK(k)||l.dis||l.opts||l.grades?'':` ondblclick="rngEdit('${id}',${k},${j==null?'null':j})"`}${/^isi$/i.test(String(l.name).trim())?' style="display:none"':''}><td class="${ONE.test((v.items[k]||{}).name||'')?'nm1':''}" title="${esc(l.name)}">${esc(abn((v.items[k]||{}).name,l.name))}<span id="tb${key}" class="trw">${trMark(id,l)}</span>${(l.unit&&!/\s*Absolute\s*$/i.test(String(l.name||'')))?`<span class="unu">${esc(l.unit)}</span>`:''}${j==null?`<span class="cmb" onclick="cmTog(${k})" title="تعليق">💬</span>`:''}</td><td id="rc${key}" class="${l.auto?'autoc':''}${l.est?' estc':''}${l.opts?' mfx':''}" title="${l.est?'تقديري (Hb × 3) - وليست قيمة مقاسة':l.auto?'محسوب تلقائيًا'+(l.fnote?': '+esc(l.fnote):''):''}">${resCtl(l,key,LK(k)||l.dis,id,k,j)}</td><td class="rg" ${bd(rangeTxt(l,p))}>${LK(k)||l.dis||l.opts||l.grades?esc(rangeTxt(l,p)).replace(/\n/g,'<br>'):`<a class="rgl" id="rg${key}" title="تعديل المدى" onclick="rngEdit('${id}',${k},${j==null?'null':j})">${esc(rangeTxt(l,p))}${l.rng?' ✎':''}</a>`}</td><td class="un" style="display:none">${esc(l.unit)}</td><td id="fl${key}" class="${f}">${flagTxt(f)}</td></tr>`};
  const TH='<tr><th>التحليل</th><th>النتيجة</th><th>الوحدة</th><th>المدى</th><th></th></tr>';
  const cols=(rows,brk,fn,nm)=>{if(!rows.length)return'';let n=fn||(brk?brk.length+1:rows.length>=14?3:rows.length>=7?2:1),parts=[];if(brk){let s=0;brk.forEach(b=>{parts.push(rows.slice(s,s+b));s+=b});parts.push(rows.slice(s))}else{const bs=Math.floor(rows.length/n),ex=rows.length%n;let s=0;for(let q=0;q<n;q++){const c=bs+(q<ex?1:0);if(c)parts.push(rows.slice(s,s+c));s+=c}}
   return `<div class="cg" style="grid-template-columns:repeat(${parts.length},minmax(0,1fr))">${parts.map(r=>{const us=[...new Set((r.join('').match(/class="unu">([^<]*)</g)||[]).map(x=>x.replace(/^class="unu">/,'').replace(/<$/,'').trim()))].filter(Boolean);const su=(us.length==1&&r.length>1&&!/^Lipid Profile$/i.test(String(nm||'')))?us[0]:'';const htm=su?`<div class="cgh">${esc(su)}</div>`:'';const rr=su?r.map(x=>x.replace(/<span class="unu">[^<]*<\/span>/g,'')):r;return `<div class="cgcol">${htm}<table class="cmp dn">${TH}${rr.join('')}</table></div>`}).join('')}</div>`};
@@ -998,7 +1056,7 @@ function _openRes(id,ks){window._morph=[];window._morphPg=null;const v=S.visits.
  flush();
  modal(`${patBar(v,p,id)}<div id="alrt"></div>
  <datalist id="rgl"><option value="over"><option value="Nil"><option value="Occasional"></datalist><datalist id="cntl">${['0-1','0-2','1-2','2-4','4-6','6-8','8-10','10-15','15-20','20-30','30-50','>50','Nil','Occasional'].map(x=>`<option value="${x}">`).join('')}</datalist><div class="rflex"><div class="rcol">${resCol(id)}</div><div class="rflexm">${pgHtml(PG)}<div id="hcbhost" class="hcbstrip"></div></div></div>
- ${rfoot(id,ks)}`);{const mb=$('#mbox');mb.style.maxWidth='min(1640px,calc(98*13.66px))';mb.style.width='calc(98*13.66px)';mb.style.display='flex';mb.style.flexDirection='column';mb.style.maxHeight='calc(calc(100*var(--vh,1vh)) - 52px)';mb.style.height='calc(calc(100*var(--vh,1vh)) - 52px)';mb.style.paddingTop='8px';mb.style.paddingBottom='8px';mb.style.overflow='hidden';window._pgN=PG.length;window._pgI=0;window._pgMP=new Set(PG.map(x=>x.pn||x.t)).size>1;window._pgNames=PG.map(x=>x.pn||x.t);window._pgMeta=PG.map(x=>({k:x.k,hv:x.hv,ch:x.ch}));setTimeout(pgFit,30)}v.items.forEach((i,k)=>{sumChk(v,k);histRefresh(v,k)});if(!ks)cdsRender(id);if(window._ro)roApply(id);if(!lock&&!window._ro)setTimeout(()=>{const f=[...document.querySelectorAll('#mbox #pgw input:not([type=checkbox]):not([type=hidden]),#mbox #pgw select')].find(e=>!e.disabled&&!e.readOnly&&e.offsetParent!==null);if(f&&document.activeElement!==f)try{f.focus({preventScroll:true})}catch(_){}},80)}
+ ${rfoot(id,ks)}`);{const mb=$('#mbox');mb.style.maxWidth='min(1640px,calc(98*13.66px))';mb.style.width='calc(98*13.66px)';mb.style.display='flex';mb.style.flexDirection='column';mb.style.maxHeight='calc(calc(100*var(--vh,1vh)) - 52px)';mb.style.height='calc(calc(100*var(--vh,1vh)) - 52px)';mb.style.paddingTop='8px';mb.style.paddingBottom='8px';mb.style.overflow='hidden';window._pgN=PG.length;window._pgI=0;window._pgMP=new Set(PG.map(x=>x.pn||x.t)).size>1;window._pgNames=PG.map(x=>x.pn||x.t);window._pgMeta=PG.map(x=>({k:x.k,hv:x.hv,ch:x.ch}));setTimeout(pgFit,30)}v.items.forEach((i,k)=>{sumChk(v,k);histRefresh(v,k)});if(!ks)cdsRender(id);if(window._ro)roApply(id);if(!lock&&!window._ro)setTimeout(()=>{const pr=document.querySelector('#mbox tr.leafpick');let f=null;if(pr){const c=pr.querySelector('input:not([type=checkbox]):not([type=hidden]),select');if(c&&!c.disabled&&!c.readOnly&&c.offsetParent!==null)f=c}if(!f)f=[...document.querySelectorAll('#mbox #pgw input:not([type=checkbox]):not([type=hidden]),#mbox #pgw select')].find(e=>!e.disabled&&!e.readOnly&&e.offsetParent!==null);if(f&&document.activeElement!==f)try{f.focus({preventScroll:true});if(pr&&pr.scrollIntoView)pr.scrollIntoView({block:'nearest'})}catch(_){}},80)}
 let pend=[];
 function okI(v,k){const i=v.items[k];return v.status>=4||!!(i&&(i.ok||(i.tmp&&i.src.every(x=>v.items[x]&&v.items[x].ok))))}
 function rfoot(id,ks){const v=S.visits.find(x=>x.id==id),lock=v.status>=4;if(!ks)return `<div class="rf"><span id="cdsbox" class="cdsf"></span><button onclick="saveRes('${id}',0)">حفظ</button><textarea id="rnote" rows="1" placeholder="ملاحظات التقرير" ${lock?'disabled':''}>${esc(v.rnote||'')}</textarea>
@@ -1373,6 +1431,7 @@ function microHints(){const v=S.visits.find(x=>x.id==window._rv);if(!v)return;
   const m=/^tb(\d+)(?:_(\d+))?$/.exec(t.id);if(!m)return;
   let l=null;try{l=getLeaf(v,+m[1],m[2]==null?null:+m[2])}catch(e){}
   if(!l||!l.unit)return;
+  if(/\s*Absolute\s*$/i.test(String(l.name||'')))return;
   const sp=document.createElement('span');sp.className='unu';sp.setAttribute('data-hint','1');sp.textContent=l.unit;td.appendChild(sp)})}
 function cFit(p){const S=(e,k,v)=>e.style.setProperty(k,v,'important');const CH=24,RH=29;
  const _nm=((p.querySelector('.ph2 b')||{}).textContent||'?').trim();
@@ -1936,7 +1995,138 @@ function panelGrid(p){try{
  });
  _fit();
 }catch(e){try{window.__pgErr=String(e&&e.stack||e)}catch(_){}try{console.warn('[panelGrid]',e)}catch(_){}}}
-function pgFit(){window._pfN=(window._pfN||0)+1;if(window._pfN>5){try{console.warn('[pgFit] capped: 5 calls in under 800ms')}catch(e){}return}clearTimeout(window._pfT);window._pfT=setTimeout(()=>{window._pfN=0},800);noSpell();microHints();cmPageSync();expandLabels();fitLabelCols();try{wbcFix()}catch(e){}alignRows();fitStrip();try{alrFit()}catch(e){}try{rfFit()}catch(e){}const w=$('#pgw');if(!w)return;const p=[...w.children].find(x=>x.style.display!='none');if(!p)return;p.style.zoom=1;p.classList.remove('tight','tight2');const _tb=p.querySelector('.ph2 b');p.classList.toggle('urpg',!!(_tb&&/^Urine Complete Analysis/.test(_tb.textContent)));document.body.classList.toggle('cbcfullpage',!!(_tb&&/^CBC/.test(_tb.textContent)));try{cFit(p)}catch(e){}try{panelGrid(p)}catch(e){}const _rf=w.closest('.rflexm');const _pn=w.parentElement&&w.parentElement.querySelector('.pgn');let a=w.clientHeight;if(_rf){const rh=_rf.clientHeight;const ph=_pn?_pn.getBoundingClientRect().height:0;if(rh>50)a=Math.max(120,Math.floor(rh-ph-6))}if(!p.classList.contains('urpg')&&p.scrollHeight>a+2){p.classList.add('tight');if(p.scrollHeight>a+2)p.classList.add('tight2')}}
+function colFix(){try{
+ if(!window._cfWrap){window._cfWrap=1;['alignRows','fitLabelCols','cFit','panelGrid'].forEach(fn=>{const o=window[fn];if(typeof o!=='function')return;window[fn]=function(){const r=o.apply(this,arguments);try{colFix()}catch(e){};return r}})}
+ const cards=[...document.querySelectorAll('#mbox .gcard')];
+ const band=c=>((c.querySelector('.gband')||{}).textContent||'').trim();
+ const cRed=cards.find(c=>/^Red cell indices/i.test(band(c)));
+ const cPlt=cards.find(c=>/^Platelets/i.test(band(c)));
+ const cWbc=cards.find(c=>/White cells/i.test(band(c)));
+ const cHis=cards.find(c=>/^Histograms/i.test(band(c)));
+ if(cRed&&cPlt&&cWbc&&cRed.parentElement===cWbc.parentElement){
+  const box=cRed.parentElement;
+  box.style.setProperty('grid-template-columns','1fr 1fr 1fr','important');
+  box.style.setProperty('gap','5px','important');
+  const area=(el,a)=>{el.style.setProperty('grid-area',a,'important');el.style.setProperty('min-width','0','important');el.style.setProperty('justify-self','stretch','important');el.style.setProperty('width','100%','important')};
+  area(cRed,'1 / 1 / 2 / 2');area(cPlt,'2 / 1 / 3 / 2');area(cWbc,'1 / 2 / 3 / 3');
+  if(cHis){const hp=cHis.parentElement;
+   if(hp===box)area(cHis,'1 / 3 / 3 / 4');
+   else if(hp&&hp.parentElement===box){hp.style.setProperty('grid-area','1 / 3 / 3 / 4','important');hp.style.setProperty('min-width','0','important');hp.style.setProperty('align-self','start','important')}
+   const hFix=()=>{cHis.querySelectorAll('svg').forEach(sv=>{sv.style.setProperty('height','96px','important');sv.style.setProperty('width','100%','important');sv.style.setProperty('display','block','important')});
+    cHis.querySelectorAll('.hist').forEach(hd=>hd.style.setProperty('height','auto','important'))};
+   hFix();setTimeout(hFix,60);setTimeout(hFix,300);
+  }
+ }
+ const tabs=[...document.querySelectorAll('#mbox #pgw .cbcpg .gcard table.cmp')];
+ let RW=0,NW=0;
+ /* natural widths of the range column, measured once */
+ tabs.forEach(t=>{const keep=t.getAttribute('style')||'';
+  t.style.tableLayout='auto';t.style.width='max-content';t.style.direction='ltr';
+  [...t.rows].forEach(r=>{const c=[...r.cells];if(!c.length)return;
+   const rc=c.find(x=>x.classList&&x.classList.contains('rg'));
+   if(rc&&rc.style.display!=='none')RW=Math.max(RW,rc.offsetWidth);
+   const nc=c[0];if(nc&&nc.style.display!=='none')NW=Math.max(NW,nc.offsetWidth)});
+  t.setAttribute('style',keep)});
+ RW=Math.ceil(RW)+8;
+ /* ---- 0) let the page take its natural height (banner removed) ---- */
+ try{
+  const pgw0=document.querySelector('#pgw');
+  if(pgw0){pgw0.style.setProperty('height','auto','important');pgw0.style.setProperty('max-height','none','important');pgw0.style.setProperty('overflow','visible','important');}
+  const pgel=document.querySelector('#pgw .pg');
+  if(pgel){pgel.style.setProperty('height','auto','important');pgel.style.setProperty('max-height','none','important');}
+ }catch(e){}
+ /* ---- A) stretch cards in their grid row: kills the gap under red cell ---- */
+ try{const gcs=document.querySelector('#pgw .gcs');if(gcs)gcs.style.setProperty('align-items','stretch','important');
+  gcs.querySelectorAll(':scope>.gcard').forEach(c=>c.style.setProperty('align-self','stretch','important'));}catch(e){}
+ /* ---- B) rebuild the histogram column with our own container ---- */
+ try{
+  const hw=document.querySelector('#pgw .hcolwrap');
+  if(hw&&hw.parentNode){
+   const card=hw.querySelector('.gcard');
+   const extra=[...hw.children].filter(c=>c!==card);
+   const box=document.createElement('div');
+   box.className='hxcol';
+   box.style.cssText='display:flex!important;flex-direction:column!important;gap:4px!important;grid-area:1 / 3 / 3 / 4!important;align-self:stretch!important;min-height:0!important;height:auto!important;overflow:hidden!important';
+   hw.parentNode.insertBefore(box,hw);
+   if(card){card.classList.add('hxcard');box.appendChild(card);
+    card.style.setProperty('flex','1 1 auto','important');card.style.setProperty('min-height','0','important');
+    card.style.setProperty('height','auto','important');card.style.setProperty('width','100%','important');
+    card.style.setProperty('max-width','none','important');card.style.setProperty('display','flex','important');
+    card.style.setProperty('flex-direction','column','important');card.style.setProperty('overflow','hidden','important');}
+   extra.forEach(x=>box.appendChild(x));
+   hw.remove();
+   const card2=box.querySelector('.gcard');
+   if(card2){
+    card2.style.setProperty('display','block','important');
+    card2.style.setProperty('height','auto','important');
+    card2.style.setProperty('min-height','0','important');
+    const hist=card2.querySelector('.hist');
+    if(hist){
+     hist.style.setProperty('display','block','important');
+     hist.style.setProperty('height','396px','important');
+     hist.style.setProperty('min-height','396px','important');
+     hist.style.setProperty('max-height','none','important');
+     hist.style.setProperty('overflow','hidden','important');
+     const hc=hist.querySelector('.hcol');
+     if(hc){hc.style.setProperty('display','block','important');hc.style.setProperty('height','396px','important');}
+     hist.querySelectorAll('svg').forEach(sv=>{
+      sv.style.setProperty('display','block','important');
+      sv.style.setProperty('height','128px','important');
+      sv.style.setProperty('min-height','128px','important');
+      sv.style.setProperty('max-height','128px','important');
+      sv.style.setProperty('width','100%','important');
+      sv.style.setProperty('margin','0 0 6px 0','important');
+     });
+    }
+   }
+  }
+ }catch(e){window._hxErr=String(e);}
+ tabs.forEach(t=>{
+  const cg0=t.querySelector('colgroup');if(cg0)cg0.remove();
+  t.style.tableLayout='fixed';t.style.width='100%';t.style.direction='ltr';
+  const W=(el,k,v)=>el.style.setProperty(k,v,'important');
+  [...t.rows].forEach(r=>{
+   const k=[...r.cells];if(!k.length)return;
+   if(r.querySelector('th')){
+    const rgH=k.find(x=>/المدى/.test(x.textContent||''));
+    const unH=k.find(x=>/الوحدة/.test(x.textContent||''));
+    if(unH){unH.remove()}
+    if(rgH){r.appendChild(rgH);W(rgH,'width',RW+'px');W(rgH,'text-align','right')}
+    if(k[0])W(k[0],'width','auto');
+    if(k[1])W(k[1],'width','84px');
+    if(k[2])W(k[2],'width','26px');
+   } else {
+    const rc=k.find(x=>x.classList&&x.classList.contains('rg'));
+    const uc=k.find(x=>x.classList&&(x.classList.contains('un')||x.classList.contains('unu')));
+    /* the unit is already printed inline with the name; drop the hidden unit cell
+       so the range is the last column and lines up with the card edge */
+    if(uc){uc.remove()}
+    if(rc){r.appendChild(rc)}
+    if(k[0]){W(k[0],'width','auto');W(k[0],'text-align','left')}
+    if(k[1]){W(k[1],'width','84px');W(k[1],'text-align','center')}
+    if(k[2]){W(k[2],'width','26px');W(k[2],'text-align','center')}
+    if(rc){W(rc,'width',RW+'px');W(rc,'text-align','right');W(rc,'padding-right','0');rc.style.direction='ltr'}
+   }
+  });
+ });
+ if(!cWbc)return;const cg=cWbc.querySelector('.cg');if(!cg)return;
+ const cols=[...cg.querySelectorAll('.cgcol')];if(!cols.length)return;
+ const nm=r=>((r.cells[0]||{}).textContent||'');
+ const hrow=t=>{const tr=document.createElement('tr');tr.className='cghead';const td=document.createElement('td');td.colSpan=4;
+  td.style.cssText='font-size:11px;font-weight:700;color:#7f8fa0;padding:7px 6px 1px;text-align:left!important;border-top:1px solid #e3eaf2';td.textContent=t;tr.appendChild(td);return tr};
+ cg.style.setProperty('display','grid','important');cg.style.setProperty('grid-template-columns','1fr','important');
+ if(!cWbc.dataset.cg){
+  cols.forEach((col,ci)=>{const tb=col.querySelector('table');if(!tb)return;col.style.marginBottom='3px';
+   const rs=[...tb.rows].filter(r=>r.cells.length>=4);
+   if(ci===0){const wr=rs.find(r=>/^\s*WBC/i.test(nm(r)));const pr=rs.find(r=>nm(r).indexOf('%')>=0);
+    if(wr)wr.parentNode.insertBefore(hrow('Total count'),wr);
+    if(pr)pr.parentNode.insertBefore(hrow('Differential %'),pr)}
+   else{const f=rs[0];if(f)f.parentNode.insertBefore(hrow('Absolute counts'),f)}});
+  cWbc.dataset.cg='1';
+ }
+ window._colDbg={RW:RW,NW:Math.round(NW)};if(!window._cfRun){window._cfRun=1;let n=0;const re=()=>{n++;try{colFix()}catch(e){};if(n<4)setTimeout(re,300)};setTimeout(re,300)}
+}catch(e){window._colErr=String(e)}}
+function pgFit(){window._pfN=(window._pfN||0)+1;if(window._pfN>5){try{console.warn('[pgFit] capped: 5 calls in under 800ms')}catch(e){}return}clearTimeout(window._pfT);window._pfT=setTimeout(()=>{window._pfN=0},800);noSpell();microHints();cmPageSync();expandLabels();fitLabelCols();try{wbcFix()}catch(e){}alignRows();fitStrip();try{alrFit()}catch(e){}try{rfFit()}catch(e){}const w=$('#pgw');if(!w)return;const p=[...w.children].find(x=>x.style.display!='none');if(!p)return;p.style.zoom=1;p.classList.remove('tight','tight2');const _tb=p.querySelector('.ph2 b');p.classList.toggle('urpg',!!(_tb&&/^Urine Complete Analysis/.test(_tb.textContent)));document.body.classList.toggle('cbcfullpage',!!(_tb&&/^CBC/.test(_tb.textContent)));try{cFit(p)}catch(e){}try{panelGrid(p)}catch(e){}const _rf=w.closest('.rflexm');const _pn=w.parentElement&&w.parentElement.querySelector('.pgn');let a=w.clientHeight;if(_rf){const rh=_rf.clientHeight;const ph=_pn?_pn.getBoundingClientRect().height:0;if(rh>50)a=Math.max(120,Math.floor(rh-ph-6))}if(!p.classList.contains('urpg')&&p.scrollHeight>a+2){p.classList.add('tight');if(p.scrollHeight>a+2)p.classList.add('tight2')}try{colFix()}catch(e){}}
 function _cmCtx(){const n=(window._pgI||0);const pe=$('#pg'+n);if(!pe)return null;let k=pe.dataset.k;
  if(k===''||k===undefined||k===null){const t=pe.querySelector('td[id^="rc"]');const m=t&&/^rc(\d+)$/.exec(t.id);if(m)k=m[1]}if(k===''||k===undefined||k===null)return null;const tt=pe.querySelector('.ph2 b');const v=S.visits.find(x=>x.id==window._rv);if(!v)return null;const it=v.items[k];if(!it)return null;return{k:+k,it:it,key:String((tt&&tt.textContent||'').trim()),pid:v.pid}}
 function cmPageSync(){try{document.querySelectorAll('textarea.cm').forEach(t=>{if(t.dataset.ed!='1'&&t.value&&String(t.value).trim()==String(autoCmt((S.visits.find(x=>x.id===window._rv)||{items:[]}).items[(t.id||'').replace('cm','')]||{},pat((S.visits.find(x=>x.id===window._rv)||{}).pid))).trim())t.value=''})}catch(e){}try{alertSync()}catch(e){}try{virSync()}catch(e){}const q=_cmCtx();{const _hh=document.getElementById('hcbhost');if(_hh)_hh.classList.toggle('cbcfull',!!(q&&/^CBC/.test(q.it.name)))}const all=document.querySelectorAll('#hcbhost .cmw');if(!q){[].forEach.call(all,w=>{w.style.setProperty('display','none','important')});[].forEach.call(document.querySelectorAll('#hcbhost .icw'),x=>x.style.setProperty('display','none','important'));return}const icAll=document.querySelectorAll('#hcbhost .icw');[].forEach.call(icAll,x=>x.style.setProperty('display','none','important'));const _st=document.querySelector('.hcbstrip');const iw=$('#icw'+q.k);let _icOn=false;if(iw){iw.style.setProperty('display','none','important')}/* merged into the suggestion card */if(_st){if(_icOn)_st.classList.add('withic');else _st.classList.remove('withic')}const _sg=document.querySelector('#hcbhost .hcbsug');if(_sg)_sg.style.setProperty('display',(/^CBC/i.test(q.it.name)&&_sg.children.length)?'flex':'none','important');const w=$('#cmw'+q.k);[].forEach.call(all,x=>{if(x!==w)x.style.setProperty('display','none','important')});if(w){w.style.setProperty('display',(/^CBC/i.test(q.it.name)&&_sg&&_sg.children.length)?'none':'flex','important');const sm=w.querySelector('small');if(sm)sm.textContent=q.key+':'}const ta=$('#cm'+q.k);if(!ta)return;if(ta.dataset.pgk===q.key)return;const st=q.it.pcm||(q.it.pcm={});const own=(q.key===q.it.name);if(own){let _cv=(q.it.comment!==undefined?q.it.comment:autoCmt(q.it,pat(q.pid)));if(q.it.name=='Semen Analysis')_cv=String(_cv||'').replace(/Reference values: WHO 5th edition[^.]*\.[^.]*\.[^.]*\.(\s*Total count[^.]*\.)?(\s*Total motility[^.]*\.)?/i,'').trim();ta.value=_cv;ta.dataset.ed=(q.it.comment!==undefined)?'1':'0'}else{ta.value=(st[q.key]!==undefined?st[q.key]:'');ta.dataset.ed=(st[q.key]!==undefined)?'1':'0'}ta.dataset.pgk=q.key;ta.style.setProperty('height','auto','important');ta.style.setProperty('height',Math.min(104,Math.max(52,ta.scrollHeight+4))+'px','important')}
@@ -2018,7 +2208,7 @@ function rngEdit(id,k,j){if(CU&&!CU.admin&&!(CU.perms&&CU.perms.editRange)){aler
  ${rnBox('rnbx2',l.name,p,0)}
  <div style="margin:8px 0"><label class="ck"><input type="radio" name="rg_m" value="v" checked> على هذه النتيجة فقط (لا يُحفظ في الكتالوج)</label><label class="ck"><input type="radio" name="rg_m" value="c"> تغيير في الكتالوج لكل النتائج الجاية</label></div>
  <div class="dbt"><button class="g" id="rg_ok">تطبيق</button><button class="s" id="rg_x">إلغاء</button></div></div>`;
- const close=()=>{o.style.display='none';o.innerHTML='';try{window.LP&&LP.refocus&&LP.refocus()}catch(e){}};
+ const close=()=>{o.style.display='none';o.innerHTML='';if(!document.hasFocus())try{window.LP&&LP.refocus&&LP.refocus()}catch(e){}};
  $('#rg_x').onclick=close;
  const upd=()=>{const t=Object.assign({},l,{lo:val('rg_lo').trim(),hi:val('rg_hi').trim(),loF:val('rg_lof').trim(),hiF:val('rg_hif').trim(),txt:''});const f=flag(t,p),e=$('#rg_flag');if(!e)return;const has=String(l.res??'').trim()!=='';e.textContent=f||(has?'طبيعي':'-');e.style.background=f?'#fde4e4':'#e6f4ec';e.style.color=f?'#c00000':'#1c8a5a'};
  ['rg_lo','rg_hi','rg_lof','rg_hif'].forEach(x=>{const e=$('#'+x);if(e)e.oninput=upd});
@@ -2150,9 +2340,10 @@ function doMv(id,s){const n=+val('mq');if(!(n>0))return;const x=S.stock.find(a=>
 const sBack=()=>`<p style="margin:0 0 8px"><button class="s" onclick="sset='';draw()">→ الإعدادات</button></p>`;
 const sCk=(id,on,t)=>`<label class="ck"><input type="checkbox" id="${id}" ${on?'checked':''}> ${t}</label>`;
 function hdrLines(s,side,prev){const a=Array.isArray(s['hdr'+side])?s['hdr'+side]:[];return a.map(x=>x&&String(x.t||'').trim()?`<div style="font-size:${Math.max(8,Math.min(40,+x.sz||14))}${prev?'px':'px'};color:${/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#111'};font-weight:700;line-height:1.2;white-space:nowrap">${esc(x.t)}</div>`:'').join('')}
-function hdrLinesHtml(s,prev){const lg=`<div style="width:${prev?60:84}px;height:${prev?60:84}px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden">${s.logo?`<img src="${s.logo}" style="max-width:100%;max-height:100%">`:(prev?'<b style="color:#0b5394;border:2px solid #0b5394;border-radius:9px;padding:14px 6px">LOGO</b>':'')}</div>`;return `<div ${prev?'':'class="hdr" '}style="display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;${prev?'':'padding:0 0 4px;'}"><div style="flex:1;text-align:left">${hdrLines(s,'L',prev)}</div>${lg}<div style="flex:1;text-align:right">${hdrLines(s,'R',prev)}</div></div>`}
+function hdrLgSet(v){S.settings.hdrLgPct=Math.max(1,+v||100);save();draw()}
+function hdrLinesHtml(s,prev){const _b=prev?60:84,_px=Math.round(_b*(Math.max(1,+(s.hdrLgPct||100))/100));const lg=`<div style="width:${_px}px;height:${_px}px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden">${s.logo?`<img src="${s.logo}" style="max-width:100%;max-height:100%">`:(prev?'<b style="color:#0b5394;border:2px solid #0b5394;border-radius:9px;padding:14px 6px">LOGO</b>':'')}</div>`;return `<div ${prev?'':'class="hdr" '}style="display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;${prev?'':'padding:0 0 4px;'}"><div style="flex:1;text-align:left">${hdrLines(s,'L',prev)}</div>${lg}<div style="flex:1;text-align:right">${hdrLines(s,'R',prev)}</div></div>`}
 function hdrLineSet(side,i,f,v){const k='hdr'+side;const a=S.settings[k]=Array.isArray(S.settings[k])?S.settings[k]:[];while(a.length<4)a.push({t:'',sz:14,c:'#111111'});a[i]=Object.assign({t:'',sz:14,c:'#111111'},a[i]);a[i][f]=f=='sz'?Math.max(8,Math.min(40,+v||14)):v;save();const e=$('#hdrp');if(e)e.innerHTML=hdrPrev(S.settings)}
-function hdrLinesEd(s){const row=(side,i)=>{const x=(Array.isArray(s['hdr'+side])?s['hdr'+side][i]:null)||{t:'',sz:14,c:'#111111'};return `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;direction:ltr"><input value="${esc(x.t||'')}" placeholder="${side=='L'?'Left':'Right'} line ${i+1}" oninput="hdrLineSet('${side}',${i},'t',this.value)" style="flex:1"><input type="number" min="8" max="40" value="${x.sz||14}" title="Font size" oninput="hdrLineSet('${side}',${i},'sz',this.value)" style="width:58px"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#111111'}" title="Color" oninput="hdrLineSet('${side}',${i},'c',this.value)" style="width:42px;padding:0;height:30px"></div>`};return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px"><div><b style="font-size:12px">Left (text / size / color)</b>${[0,1,2,3].map(i=>row('L',i)).join('')}</div><div><b style="font-size:12px">Right (text / size / color)</b>${[0,1,2,3].map(i=>row('R',i)).join('')}</div></div><div style="font-size:12px;color:#556;margin-top:4px">اللوجو في المنتصف (ارفعه من الأسفل)</div>`}
+function hdrLinesEd(s){const row=(side,i)=>{const x=(Array.isArray(s['hdr'+side])?s['hdr'+side][i]:null)||{t:'',sz:14,c:'#111111'};return `<div style="display:flex;gap:6px;align-items:center;margin:3px 0;direction:ltr"><input value="${esc(x.t||'')}" placeholder="${side=='L'?'Left':'Right'} line ${i+1}" oninput="hdrLineSet('${side}',${i},'t',this.value)" style="flex:1"><input type="number" min="8" max="40" value="${x.sz||14}" title="Font size" oninput="hdrLineSet('${side}',${i},'sz',this.value)" style="width:58px"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#111111'}" title="Color" oninput="hdrLineSet('${side}',${i},'c',this.value)" style="width:42px;padding:0;height:30px"></div>`};return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px"><div><b style="font-size:12px">Left (text / size / color)</b>${[0,1,2,3].map(i=>row('L',i)).join('')}</div><div><b style="font-size:12px">Right (text / size / color)</b>${[0,1,2,3].map(i=>row('R',i)).join('')}</div></div><div style="margin-top:8px;padding-top:6px;border-top:1px solid #d5dde7"><label style="font-size:12px">حجم اللوجو: <b dir="ltr" style="display:inline-block">${Math.round(+(s.hdrLgPct||100))}%</b></label><input type="range" min="40" max="300" step="5" value="${Math.round(+(s.hdrLgPct||100))}" oninput="hdrLgSet(this.value)" style="width:100%">${(+s.hdrLgPct||100)>200?'<div style="font-size:11.5px;color:#b26a00">الحجم كبير جدًا وقد يزاحم النص.</div>':''}</div><div style="font-size:12px;color:#556;margin-top:4px">اللوجو في المنتصف (ارفعه من الأسفل)</div>`}
 function hdrHtml(s){if(s.hdrOn!==true)return '';const hm=s.hdrMode||'logo';if(hm=='lines')return hdrLinesHtml(s,false);
  if(hm=='image')return s.hdrImg?`<div class="hdr" style="padding:0 0 4px"><img src="${s.hdrImg}" style="width:100%;max-height:34mm;object-fit:contain;display:block"></div>`:'';
  const ini=(s.name||'LAB').replace(/[^A-Za-z\u0600-\u06FF ]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
@@ -2218,7 +2409,7 @@ async function bkList(){const i=await LP.info();$('#bkl').innerHTML='<p>'+(i.bac
 async function bkRestore(n){if(!/^qls-[\w.-]+\.(db|json)$/.test(n))return;const d=await LP.readBackup(n);if(!d)return alert('النسخة غير سليمة');if(!await ask('سيتم استبدال البيانات الحالية بالنسخة '+n+' (ستُحفظ نسخة أمان من الحالية قبل ذلك). متابعة؟'))return;try{const o=JSON.parse(d);if(!validData(o))throw 0;await flushAsync();await LP.safetyCopy();S=Object.assign(defaults(),o);_dirty=true;await flushAsync();alert('تم الاسترجاع');draw()}catch(e){alert('فشل الاسترجاع')}}
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,SJR)],{type:'application/json'}));a.download='qls-backup-'+today()+'.json';a.click()}
 function importData(f){if(!f)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(!validData(o))throw 0;if(!await ask('سيتم استبدال كل البيانات الحالية. هل أنت متأكد؟'))return;S=Object.assign(defaults(),o);save();draw()}catch(e){alert('ملف غير صالح')}};r.readAsText(f)}
-function restore(){const t=S.trash.pop();if(!t)return;S[t.t].push(t.d);save();draw()}
+function restore(){const t=S.trash.pop();if(!t)return;S[t.t].push(t.d);save();draw();const L={patients:'مريض',visits:'زيارة'};alert('تم استرجاع '+(L[t.t]||'عنصر')+': '+((t.d&&(t.d.name||('زيارة '+t.d.no)))||''))}
 // ---------- printing
 function code39(t){const P={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
  let x=0,out='';const s='*'+t.toUpperCase()+'*';for(const c of s){const p=P[c]||P['-'];for(let i=0;i<9;i++){const w=p[i]=='w'?3:1;if(i%2==0)out+=`<rect x="${x}" y="0" width="${w}" height="40"/>`;x+=w}x+=1}
@@ -2330,7 +2521,7 @@ function audDiff(){if(!S)return;if(window._audMute){_audS=S;_aud=audSnap();retur
   if(a.ok!==b.ok&&a.st===b.st)audLog('st',(a.ok.split('1').length>b.ok.split('1').length)?'إعادة فتح لوحة معتمدة':'اعتماد لوحة',a.pn+' | زيارة '+a.no,(window._audReason?'السبب: '+window._audReason:''));
   if(a.paid!==b.paid)audLog('pay',a.paid>b.paid?'تسجيل دفعة':'تعديل/حذف دفعة',a.pn+' | زيارة '+a.no,money(b.paid)+' ← '+money(a.paid));
   if(a.its!==b.its)audLog('price','تعديل بنود/أسعار الزيارة',a.pn+' | زيارة '+a.no,_sh(b.its)+' ← '+_sh(a.its))}
- for(const id in o.v)if(!n.v[id])audLog('data','حذف زيارة',o.v[id].pn+' | زيارة '+o.v[id].no,'');
+ for(const id in o.v)if(!n.v[id]){if(window._audSkip&&window._audSkip.v&&window._audSkip.v[id])continue;audLog('data','حذف زيارة',o.v[id].pn+' | زيارة '+o.v[id].no,'')}
  for(const id in n.t){const a=n.t[id],b=o.t[id];if(!b)audLog('price','تحليل جديد',a[0],'السعر '+a[1]);else if(a[1]!==b[1])audLog('price','تغيير سعر',a[0],b[1]+' ← '+a[1])}
  for(const id in o.t)if(!n.t[id])audLog('price','حذف تحليل',o.t[id][0],'');
  for(const k in n.l){const a=n.l[k],b=o.l[k];if(b&&a[2]!==b[2])audLog('price','تعديل مدى/وحدة',a[0]+' / '+a[1],b[2]+' ← '+a[2])}
@@ -2338,7 +2529,8 @@ function audDiff(){if(!S)return;if(window._audMute){_audS=S;_aud=audSnap();retur
  for(const id in n.u){const a=n.u[id],b=o.u[id];if(!b)audLog('usr','إضافة مستخدم',a[0],a[1]);else{if(a[1]!==b[1]||a[2]!==b[2])audLog('usr','تغيير الدور/الصلاحيات',a[0],b[1]+' ← '+a[1]);if(a[3]!==b[3])audLog('usr','تغيير كلمة المرور',a[0],'(مخفي)')}}
  for(const id in o.u)if(!n.u[id])audLog('usr','حذف مستخدم',o.u[id][0],'');
  for(const k in n.c){const a=n.c[k],b=o.c[k];if(!b)audLog('data','إضافة '+AUCN[a[0]],a[1],'');else if(a[2]!==b[2])audLog('data','تعديل '+AUCN[a[0]],a[1],'')}
- for(const k in o.c)if(!n.c[k])audLog('data','حذف '+AUCN[o.c[k][0]],o.c[k][1],'')}
+ for(const k in o.c)if(!n.c[k]){if(window._audSkip&&window._audSkip.c&&window._audSkip.c[k])continue;audLog('data','حذف '+AUCN[o.c[k][0]],o.c[k][1],'')}
+ window._audSkip=null}
 try{_audS=S;_aud=audSnap()}catch(e){}
 const AUF={q:'',c:'',f:'',t:'',pg:0};
 function audRows(){const q=AUF.q.trim().toLowerCase(),f=AUF.f?new Date(AUF.f+'T00:00:00').getTime():0,t=AUF.t?new Date(AUF.t+'T23:59:59').getTime():1e15;
@@ -3207,8 +3399,9 @@ body.night td:has(>.tag.st1),body.night td:has(>.tag.st2),body.night td:has(>.st
 #top .qsep{width:1px;height:24px;background:#ffffff33;margin:0 4px}
 #top .qlab{border-radius:6px;display:block;object-fit:contain}
 #main{background-image:var(--wm,none);background-repeat:repeat;background-size:300px 240px}
+tr.leafpick td{background:#fff2b8!important}body.night tr.leafpick td{background:#4a4320!important}
 body.night #main{background-image:var(--wm,none)}
-@media print{#main{background-image:none!important}#licbar{display:none!important}}
+@media print{html,body,#main{background-image:none!important}#licbar{display:none!important}}
 #licbar{flex:none;height:28px;box-sizing:border-box;position:relative;z-index:60;background:#F2F6F9;border-top:1px solid #DCE5EC;display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;line-height:1;white-space:nowrap;overflow:hidden;padding:0 12px}
 #licbar .lb1{font-weight:700;color:#33475B}#licbar .lb2{color:#4E6070}#licbar .lb3{color:#6C7D8B}#licbar .lbs{font-style:normal;color:#B9C6D0}
 body.night #licbar{background:#111A21;border-top-color:#23323D}body.night #licbar .lb1{color:#CFE0EA}body.night #licbar .lb2{color:#A9BDCA}body.night #licbar .lb3{color:#8199A8}body.night #licbar .lbs{color:#3E5462}
@@ -3307,8 +3500,6 @@ html body #mbox #pgw .gcs.gfill[data-pn^="CBC"]>.gcard:nth-child(4){grid-row:1/s
 html body #mbox #pgw .gcs.gfill[data-pn^="CBC"]>.gcard>.cg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;min-width:0!important}
 html body #mbox #pgw .gcs.gfill[data-pn^="CBC"]>.gcard>.cg>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important}
 /* the comment row inside the CBC card grid gives up 96px */
-html body #mbox #pgw .gcs.gfill[data-pn^="CBC"]>:not(.gcard){max-height:14px!important;height:14px!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding-top:0!important;padding-bottom:0!important}
-html body #mbox #pgw .gcs.gfill[data-pn^="CBC"]>:not(.gcard) *{max-height:14px!important;min-height:0!important}
 /* cards area 520 tall on CBC */
 html body #mbox #pgw .gcs.gfill[data-pn^="CBC"]{height:auto!important;max-height:none!important}
 /* the comment row: one compact 36px line at the bottom, no overlap */
@@ -3414,5 +3605,103 @@ html body #mbox #pgw .ph2{margin-bottom:-1px!important}
 html body #mbox #pgw .pgt .ph2{margin-bottom:0!important;padding-bottom:0!important}
 html body #mbox #pgw .pgt .gcard .gband{margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:15px!important}
 html body #mbox #pgw .pgt .ph2{margin:0!important;padding:0!important;height:auto!important}
+
+/* round: remove the top critical banner on the results screen (user request) */
+#mbox #alrt{display:none!important}
+html body #mbox #pgw{height:auto!important;max-height:none!important;overflow:visible!important}
+#mbox #hcbhost{margin-top:26px!important}
+#mbox #pgw .cbcpg .gcard table{table-layout:fixed!important}
+#mbox #pgw .cbcpg .gcard table td.rg{text-align:right!important;white-space:nowrap!important}
+#mbox #pgw .ph2{height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:3px!important}
+#mbox #pgw .gcs{margin-top:6px!important}
+#mbox #pgw .hxcol{grid-area:1 / 3 / 3 / 4!important;display:block!important;align-self:start!important;min-height:0!important;height:auto!important;overflow:visible!important}
+#mbox #pgw .hxcol>.hxcard{display:block!important;height:auto!important;min-height:0!important;width:100%!important;max-width:none!important;align-self:start!important;overflow:hidden!important;border-radius:8px}
+#mbox #pgw .hxcol>.hxcard>.hcardtop{display:flex!important;gap:6px!important;padding:2px 6px!important}
+#mbox #pgw .hxcol>.hxcard>.hist{display:block!important;height:396px!important;min-height:396px!important;max-height:396px!important;padding:2px 4px!important;overflow:hidden!important}
+#mbox #pgw .hxcol>.hxcard>.hist .hcol{display:block!important;gap:0!important}
+#mbox #pgw .hxcol>.hxcard>.hist svg{display:block!important;height:128px!important;min-height:128px!important;max-height:128px!important;width:100%!important;margin:0 0 6px 0!important}
+#mbox #pgw .gcs>.gcard{align-self:stretch!important}
 </style>
+
+<!-- ===== CBC two-box strip: printable comment (left) + technician-only summary (right) ===== -->
+<style>
+#mbox #hcbhost.cbcfull>.hcbsug{grid-column:2!important;grid-row:1!important;align-self:stretch!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;height:auto!important;background:transparent!important;border:0!important}
+#mbox #hcbhost.cbcfull>#cbcAlerts{grid-column:1!important;grid-row:1!important;margin:0!important;background:#fff!important;border:1px solid #d8e0ea!important;border-radius:6px!important;padding:3px 8px!important;box-sizing:border-box!important;height:auto!important;width:auto!important}
+#mbox #hcbhost.cbcfull>.cmw,#mbox #hcbhost.cbcfull>.icw{display:none!important}
+#mbox #hcbhost.cbcfull .hcbsug .hcb{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:6px;row-gap:2px;padding:3px 8px 4px!important;border:1px solid #d8e0ea!important;border-radius:6px;background:#fff;height:70px!important;max-height:70px!important;overflow:hidden;width:100%!important;box-sizing:border-box}
+#mbox #hcbhost.cbcfull .hcbsug .hcb>div:first-child{grid-column:1;grid-row:1;align-self:center;margin:0!important;font-size:12px!important;line-height:15px!important;min-height:0!important}
+#mbox #hcbhost.cbcfull .hcbsug .hcb>textarea{grid-column:1 / -1;grid-row:2;height:32px!important;min-height:32px!important;max-height:32px!important;font-size:11.5px!important;line-height:1.3!important;padding:2px 6px!important;margin:0!important;width:100%!important;box-sizing:border-box;overflow-y:auto!important;resize:none!important}
+#mbox #hcbhost.cbcfull .hcbsug .hcb>div:last-child{grid-column:2;grid-row:1;margin:0!important;flex-wrap:nowrap!important;align-items:center!important}
+#mbox #hcbhost.cbcfull .hcbsug .hcb .sm{height:22px!important;min-height:22px!important;padding:0 8px!important;line-height:20px!important;font-size:11.5px!important}
+#mbox #hcbhost.cbcfull .hcbsug .hcb .hcbp{font-size:11.5px!important;font-weight:400!important;line-height:20px!important;height:22px!important;display:inline-flex!important;align-items:center!important;gap:4px!important;margin:0!important;padding:0!important}
+#mbox #hcbhost.cbcfull .hcbsug .hcb .hcbp input{margin:0!important}
+#cbcAlerts.sum .ah{font-size:12px!important;margin:0 0 1px!important;height:auto!important;line-height:15px!important}
+#cbcAlerts.sum .ag{display:block!important}
+#cbcAlerts.sum .ac{display:block!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:transparent!important}
+#cbcAlerts.sum .ac .tx{display:block!important;font-size:12px!important;line-height:17px!important;color:#1f2d3d!important}
+#cbcAlerts.sum .icn{display:block!important;font-size:11px!important;line-height:14px!important;margin:2px 0 0!important;color:#a00}
+body.night #cbcAlerts.sum{background:#202c38!important;border-color:#33465c!important}
+body.night #cbcAlerts.sum .ac .tx{color:#dbe7f3!important}
+body.night #cbcAlerts.sum .icn{color:#f2a0a0}
+body.night #mbox #hcbhost.cbcfull .hcbsug .hcb{background:#202c38;border-color:#33465c!important}
+@media print{#cbcAlerts{display:none!important}}
+</style>
+<script>
+(function(){
+ /* technician-only case summary: fixed rules, first match wins. Screen only, never printed. */
+ function caseSummary(v,i){
+  var p=pat(v.pid);
+  var mine=(i.sub||[i]).filter(function(l){return String(l.res==null?'':l.res).trim()!==''});
+  if(!mine.length)return null;
+  var L=function(re){return mine.find(function(x){return re.test(String(x.name||'').trim())})};
+  var F=function(re){var l=L(re);return l?flag(l,p):''};
+  var hb=F(/^hemoglobin$/i),mcv=F(/^mcv$/i),wbc=F(/^wbc( count)?$/i),plt=F(/^platelets?( count)?$/i),neut=F(/^neutrophils?(\s*%)?$/i);
+  var hl=L(/^hemoglobin$/i),hbv=hl?parseFloat(hl.res):null;
+  var sev=hbv==null||isNaN(hbv)?'':(hbv<7?'شديد':hbv<10?'متوسط':'خفيف');
+  var any=mine.some(function(l){var f=flag(l,p);return f==='H'||f==='L'||f==='A'});
+  var S1='',R1='';
+  if(hb=='L'&&wbc=='H'&&plt=='L'){S1='فقر دم '+sev+' مع ارتفاع الكريات البيضاء ونقص الصفائح، صورة تناسب عدوى أو التهاب';R1='مراجعة الطبيب، إعادة العد، صورة الدم'}
+  else if(hb=='L'&&mcv=='L'){S1='فقر دم '+sev+' مع صغر حجم الكريات، صورة تناسب نقص الحديد';R1='مراجعة الطبيب، حديد وفيريتين، صورة الدم'}
+  else if(hb=='L'&&mcv=='H'){S1='فقر دم '+sev+' مع كبر حجم الكريات، يحتاج تقييم فيتامين B12 والفولات';R1='مراجعة الطبيب، B12 وفولات، صورة الدم'}
+  else if(hb=='L'){S1='فقر دم '+sev+' مع حجم كريات طبيعي';R1='مراجعة الطبيب، إعادة العد، صورة الدم'}
+  else if(wbc=='H'&&neut=='H'){S1='ارتفاع الكريات البيضاء مع زيادة العدلات، صورة تناسب التهاب أو عدوى بكتيرية';R1='مراجعة الطبيب، إعادة العد'}
+  else if(plt=='L'){S1='نقص الصفائح، يحتاج تقييم خطر النزف';R1='مراجعة الطبيب، صورة الدم، إعادة العد'}
+  else if(plt=='H'){S1='ارتفاع الصفائح، والسبب الغالب تفاعلي';R1='مراجعة الطبيب، إعادة العد'}
+  else if(any){S1='توجد نتائج خارج المدى بدون نمط محدد';R1='مراجعة الطبيب، إعادة العد عند الحاجة'}
+  else {S1='الصورة داخل المدى';R1='لا توصيات'}
+  return {summary:S1,recs:R1};
+ }
+ var _ic=window.icAlerts;
+ window.icAlerts=function(v,i){
+  if(i&&/^CBC/i.test(String(i.name||''))){var s=caseSummary(v,i);return s?[{k:'sum',t:s.summary},{k:'sum',t:'التوصيات: '+s.recs}]:[]}
+  return _ic.apply(this,arguments)};
+ var _ah=window.alertHtml;
+ window.alertHtml=function(list){
+  if(list&&list.length&&list[0].k==='sum')
+   return '<div class="ah">التنبيهات</div><div class="ag">'+list.map(function(a){return '<div class="ac"><span class="tx" dir="rtl">'+a.t+'</span></div>'}).join('')+'</div><div class="icn">اقتراح آلي للفني، وليس تشخيصًا، ولا يُطبع في التقرير.</div>';
+  return _ah.apply(this,arguments)};
+ var SH=function(e,k,v){e.style.setProperty(k,v,'important')};
+ window.twoBox=function(){try{
+  var h=document.getElementById('hcbhost');if(!h||!h.querySelector('.hcbstrip.cbcfull')&&!h.classList.contains('cbcfull'))return;
+  var al=document.getElementById('cbcAlerts');if(al&&al.querySelector('.ah')&&al.querySelector('.icn'))al.classList.add('sum');
+  /* CBC rows: 29px -> 24px (cells 22px) */
+  var X=24;
+  [].slice.call(document.querySelectorAll('#mbox #pgw .cbcpg .gcard table.cmp tr')).forEach(function(tr){
+   SH(tr,'height',X+'px');
+   [].slice.call(tr.cells).forEach(function(td){SH(td,'height',X+'px');SH(td,'padding-top','0px');SH(td,'padding-bottom','0px')});
+   [].slice.call(tr.querySelectorAll('input:not([type=checkbox])')).forEach(function(i){SH(i,'height',(X-2)+'px');SH(i,'min-height',(X-2)+'px')});
+   [].slice.call(tr.querySelectorAll('select')).forEach(function(s){SH(s,'height',(X-2)+'px');SH(s,'min-height',(X-2)+'px')});
+  });
+  SH(h,'margin-top','8px');['height','max-height','min-height'].forEach(function(k){SH(h,k,'auto')});
+  SH(h,'display','grid');SH(h,'grid-template-columns','minmax(0,1fr) minmax(0,1fr)');SH(h,'column-gap','10px');SH(h,'align-items','stretch');SH(h,'overflow','visible');
+  var sg=h.querySelector('.hcbsug');if(sg){SH(sg,'max-height','none');SH(sg,'overflow','visible');SH(sg,'display','block')}
+  if(!al&&sg){SH(sg,'grid-column','1 / -1')}else if(sg){sg.style.removeProperty('grid-column')}
+ }catch(e){window._tbErr=String(e)}};
+ var _pf=window.pgFit;
+ window.pgFit=function(){var r=_pf.apply(this,arguments);[350,900].forEach(function(t){setTimeout(window.twoBox,t)});return r};
+ var _as=window.alertSync;
+ window.alertSync=function(){var r=_as.apply(this,arguments);setTimeout(window.twoBox,50);return r};
+ window.addEventListener('load',function(){[1500,2500].forEach(function(t){setTimeout(window.twoBox,t)})});
+})();
+</script>
 </body></html>
