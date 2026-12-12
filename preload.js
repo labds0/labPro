@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('LP', {
   save: s => ipcRenderer.invoke('lp-save', s),
   saveSync: s => ipcRenderer.sendSync('lp-save-sync', s),
   info: () => ipcRenderer.invoke('lp-info'),
+  casaPanelRead: () => ipcRenderer.invoke('lp-casa-read'),
+  casaPanelWrite: t => ipcRenderer.invoke('lp-casa-write', t),
   openUrl: u => ipcRenderer.invoke('lp-open-url', u),
   qvPost: (b, k, p, body, m) => ipcRenderer.invoke('lp-qv-post', b, k, p, body, m),
   openDir: () => ipcRenderer.invoke('lp-open'),

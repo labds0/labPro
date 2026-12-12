@@ -46,6 +46,21 @@ ipcMain.on('lp-load', e => { try { e.returnValue = store.load(); } catch (err) {
 ipcMain.handle('lp-save', (e, s) => store.save(s));
 ipcMain.on('lp-save-sync', (e, s) => { e.returnValue = store.save(s); });
 ipcMain.handle('lp-info', () => store.info());
+// QLS: publish the semen panel limits for the CASA program (schema qls.semenpanel/1).
+// Atomic: write panel.json.tmp in the same folder, fsync, then rename over panel.json - never a partial file.
+const casaFile = () => path.join(DIR, 'casa', 'panel.json');
+ipcMain.handle('lp-casa-read', () => { try { return fs.readFileSync(casaFile(), 'utf8'); } catch (e) { return null; } });
+ipcMain.handle('lp-casa-write', (e, txt) => {
+  try {
+    if (!DIR) return { ok: false, err: 'no_dir' };
+    const f = casaFile(), t = f + '.tmp';
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    const fd = fs.openSync(t, 'w');
+    try { fs.writeSync(fd, String(txt)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    fs.renameSync(t, f);
+    return { ok: true, path: f };
+  } catch (err) { return { ok: false, err: String(err) }; }
+});
 // QLS: never blur() the window to "refocus" it. On Windows blur() deactivates the active window, and with no other
 // window to hand focus to it drops behind to the taskbar - that is the "program minimizes after save" report.
 // Restore/show/focus only; a no-op when the window is already in front.
