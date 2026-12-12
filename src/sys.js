@@ -198,3 +198,33 @@ function roApply(id){const mb=document.getElementById('mbox');if(!mb)return;cons
  mb.querySelectorAll('button').forEach(b=>{const t=(b.textContent||'').trim(),oc=b.getAttribute('onclick')||'';if(/^حفظ$/.test(t)||/coagDlg|imgAdd|pcrDlg|pcrDel|imgDel|imgRep|rngEdit|editVisit|bfOpen|cmLib/.test(oc)||/تعديل \/ إضافة/.test(t)||/^من جديد/.test(t))b.style.display='none'});
  mb.querySelectorAll('a.rgl').forEach(a=>{a.removeAttribute('onclick');a.style.pointerEvents='none'});
  if(!document.getElementById('roban')){const d=document.createElement('div');d.id='roban';d.style.cssText='background:#fff3cd;color:#6b4e00;border:1px solid #e6c65c;border-radius:6px;padding:4px 10px;margin:4px 0;font-size:12.5px;font-weight:700';d.textContent='عرض ومراجعة فقط: لا يمكن إدخال أو تعديل النتائج من صفحة الزيارات. لإدخال النتائج استخدم صفحة إدخال النتائج.';mb.insertBefore(d,mb.firstChild.nextSibling||null)}}
+/* ---- PT calibration bar (approved mockup): inline ISI + PT Control in the panel header ---- */
+function calBar(k){try{var c=S.settings.coag||{};return '<span id="calw'+k+'" style="margin:0 0 0 10px;display:inline-flex;align-items:center;gap:6px">'
+ +'<button id="calb'+k+'" onclick="calOpen('+k+')" style="height:20px;padding:0 10px;border-radius:10px;border:1px solid #cfd8e3;background:#fff;color:#1f2d3d;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">&#9881; معايرة PT</button>'
+ +'<span id="calf'+k+'" style="display:none;align-items:center;gap:6px;font-size:11px;color:#e8eef5">'
+ +'<b style="color:#fff">معايرة PT</b>'
+ +'<span style="color:#c8d4e2">ISI</span><input id="cal_isi_'+k+'" value="'+esc(c.isi||'')+'" style="width:52px;height:18px;border:1px solid #cfd8e3;border-radius:4px;text-align:center;font-size:11px">'
+ +'<span style="color:#9fb0c4;font-size:10px">لا يُطبع</span>'
+ +'<span style="color:#c8d4e2">PT Control</span><input id="cal_ptc_'+k+'" value="'+esc(c.ptc||'')+'" style="width:52px;height:18px;border:1px solid #cfd8e3;border-radius:4px;text-align:center;font-size:11px">'
+ +'<span style="color:#9fb0c4;font-size:10px">يُطبع</span>'
+ +'<button onclick="calApply('+k+')" style="height:18px;padding:0 9px;border-radius:5px;border:1px solid #0b6b5a;background:#0b6b5a;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">تطبيق</button>'
+ +'<button onclick="calClose('+k+')" style="height:18px;padding:0 9px;border-radius:5px;border:1px solid #8fa2b8;background:transparent;color:#dfe8f2;font-size:11px;cursor:pointer;font-family:inherit">إلغاء</button>'
+ +'</span></span>'}catch(e){return ''}}
+function calOpen(k){var b=document.getElementById('calb'+k),f=document.getElementById('calf'+k);if(b)b.style.display='none';if(f)f.style.display='inline-flex'}
+function calClose(k){var b=document.getElementById('calb'+k),f=document.getElementById('calf'+k);if(b)b.style.display='';if(f)f.style.display='none'}
+function calApply(k){try{
+ var isi=(document.getElementById('cal_isi_'+k)||{}).value,ptc=(document.getElementById('cal_ptc_'+k)||{}).value;
+ S.settings.coag=S.settings.coag||{};S.settings.coag.isi=String(isi||'').trim();S.settings.coag.ptc=String(ptc||'').trim();save();
+ var v=S.visits.find(function(x){return x.id===window._rv});if(v&&v.items[k]&&v.items[k].sub){
+  var idxPT=-1;
+  v.items[k].sub.forEach(function(l,j){var n=String(l.name||'').trim();
+   var setv=null;
+   if(/^ISI$/i.test(n)&&String(isi||'').trim()!==''){l.res=String(isi).trim();setv=l.res}
+   if(/^PT Control/i.test(n)&&String(ptc||'').trim()!==''){l.res=String(ptc).trim();setv=l.res}
+   if(setv!=null){var ei=document.getElementById('res'+k+'_'+j);if(ei)ei.value=setv}
+   if(/^PT \(Patient\)/i.test(n))idxPT=j});
+  save();
+  if(idxPT>=0){var el=document.getElementById('res'+k+'_'+idxPT);if(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
+ }
+ calClose(k);try{pgFit()}catch(e){}
+}catch(e){}}

@@ -47,7 +47,7 @@ Globulin>>Total Protein|Albumin [g/dL]|Globulin
 A/G Ratio>>Total Protein|Albumin [g/dL]|A/G Ratio
 Bilirubin Indirect>>Bilirubin Total|Bilirubin Direct|Bilirubin Indirect
 AST/ALT Ratio>>AST (SGOT)|ALT (SGPT)|AST/ALT Ratio
-Liver Function Tests (LFT)>>ALT|AST|ALP|GGT|Bilirubin Total|Bilirubin Direct|Total Protein|Albumin [g/dL]|Globulin|A/G Ratio|Bilirubin Indirect|AST/ALT Ratio|Cholinesterase|5'-Nucleotidase|Ammonia
+Liver Function Tests (LFT)>>ALT (SGPT)|AST (SGOT)|ALP|GGT|Bilirubin Total|Bilirubin Direct|Total Protein|Albumin [g/dL]|Globulin|A/G Ratio|Bilirubin Indirect|AST/ALT Ratio|Cholinesterase|5'-Nucleotidase|Ammonia
 Kidney Function Tests (KFT)>>Urea|Creatinine|Uric Acid|Sodium|Potassium|BUN|BUN/Creatinine Ratio|eGFR (CKD-EPI)
 Lipid Profile>>Cholesterol Total|Triglycerides|HDL|LDL (calculated)|VLDL|Non-HDL Cholesterol|Cholesterol/HDL Ratio|LDL/HDL Ratio|TG/HDL Ratio|Apolipoprotein A1|Apolipoprotein B|Lipoprotein (a)
 LDL Cholesterol (Calculated)>>Cholesterol Total|HDL Cholesterol|Triglycerides|LDL Cholesterol (Calculated)
@@ -58,8 +58,8 @@ Pancreatic Enzymes>>Amylase|Lipase
 Special Chemistry>>Lactate|Homocysteine|Ceruloplasmin|Alpha-1 Antitrypsin|Fructosamine
 Prostatic Enzymes>>Acid Phosphatase Total|Prostatic Acid Phosphatase
 #Electrolytes and Minerals|Serum
-Electrolytes Panel>>Sodium|Potassium|Chloride [mmol/L]|Bicarbonate|Anion Gap|Potassium (K)|Calcium Ionized|Magnesium
-Anion Gap>>Sodium (Na)|Chloride (Cl)|Bicarbonate (HCO3)|Anion Gap
+Electrolytes Panel>>Sodium|Potassium|Chloride [mmol/L]|Bicarbonate|Anion Gap|Calcium Ionized|Magnesium
+Anion Gap>>Sodium|Chloride|Bicarbonate|Anion Gap
 Arterial Blood Gases>>pH [7.35-7.45]|pCO2|pO2|HCO3|O2 Saturation|Base Excess
 Trace Elements>>Zinc|Copper|Selenium|Lead (Blood)|Mercury (Blood)|Lithium
 #Iron and Vitamins|Serum
@@ -80,8 +80,8 @@ Thyroid Profile>>TSH|Total T3|Total T4|Free T3|Free T4|T3 Uptake|Free Thyroxine 
 Thyroid Autoantibodies>>Anti-TPO|Anti-Thyroglobulin|TSH Receptor Antibodies (TRAb)|Anti-Thyroid Microsomal
 Thyroid Markers>>Thyroglobulin|Calcitonin
 #Hormones|Serum
-Female Hormone Profile>>FSH|LH|Estradiol|Prolactin|Progesterone|Testosterone [ng/dL]
-Hormones Panel>>TSH|Free T4 (FT4)|Free T3 (FT3)|Prolactin|LH|FSH|Estradiol (E2)|Progesterone|Testosterone Total|Cortisol AM|DHEA-S
+Female Hormone Profile>>FSH|LH|Estradiol (E2)|Prolactin|Progesterone|Testosterone [ng/dL]
+Hormones Panel>>TSH|Free T4|Free T3|Total T3|Total T4|Prolactin|LH|FSH|Growth Hormone (GH)|Growth Hormone 0 min|Growth Hormone 30 min|Growth Hormone 60 min|Growth Hormone 90 min|Growth Hormone 120 min|Estradiol (E2)|Progesterone|Testosterone Total|Testosterone Free|Beta-hCG Quantitative|Cortisol AM|Cortisol PM|ACTH|DHEA-S|Insulin Fasting|Vitamin D 25-OH
 Infertility Profile Male>>FSH|LH|Testosterone [ng/dL#2]|Prolactin
 Pituitary, Adrenal and Parathyroid Panel>>Cortisol PM|Cortisol Free (Urine 24h)|ACTH|Aldosterone|Renin Activity|Parathyroid Hormone (PTH)|Growth Hormone (GH)|IGF-1|Macroprolactin
 Androgen and Gonadal Panel>>Testosterone Free|17-OH Progesterone|Androstenedione|Inhibin B
@@ -178,7 +178,7 @@ Newborn Screening>>Newborn Screening TSH|Newborn Screening PKU (Phenylalanine)|N
 Inherited Metabolic Screening>>Amino Acids Plasma|Organic Acids (Urine)|Acylcarnitine Profile|Very Long Chain Fatty Acids|Lysosomal Enzymes Panel|Plasma Free Carnitine
 Advanced Genomic Testing>>Whole Exome Sequencing
 #Other Tests|Serum
-Osmolal Gap>>Serum Osmolality|Sodium (Na)|Glucose Fasting (FBS)|Urea|Osmolal Gap
+Osmolal Gap>>Serum Osmolality|Sodium|Glucose Fasting (FBS)|Urea|Osmolal Gap
 Urine Calcium/Creatinine Ratio>>Urine Calcium (Spot)|Urine Creatinine (Spot)|Urine Calcium/Creatinine Ratio
 Liver and Protein Markers>>Serum Bile Acids|Serum Free Hemoglobin|Haptoglobin|Pre-Albumin
 Enzyme Isoenzymes>>Amylase Isoenzymes|Alkaline Phosphatase Isoenzymes|LDH Isoenzymes
@@ -199,7 +199,7 @@ Free Androgen Index>>Testosterone Total|SHBG|Free Androgen Index
 Calcium Corrected (for Albumin)>>Calcium Total|Albumin [g/dL]|Calcium Corrected (for Albumin)
 TG/HDL Ratio>>Triglycerides|HDL Cholesterol|TG/HDL Ratio
 BUN/Creatinine Ratio>>Creatinine|Urea|BUN/Creatinine Ratio
-Osmolality (Calculated)>>Sodium (Na)|Glucose Fasting (FBS)|Urea|Osmolality (Calculated)
+Osmolality (Calculated)>>Sodium|Glucose Fasting (FBS)|Urea|Osmolality (Calculated)
 FeUrea>>Urine Urea (Spot)|Creatinine|Urea|Urine Creatinine (Spot)|FeUrea
 24-Hour Urine Collection (Calculated)>>Urine Volume 24h|Urine Creatinine (conc.)|Urine Protein (conc.)|Urine Urea (conc.)|Urine Uric Acid (conc.)|Urine Sodium (conc.)|Urine Potassium (conc.)|Urine Calcium (conc.)|Urine Phosphorus (conc.)|Serum Creatinine (for clearance)|Urine Protein 24h|Urine Creatinine 24h|Urine Urea 24h|Urine Uric Acid 24h|Urine Sodium 24h|Urine Potassium 24h|Urine Calcium 24h|Urine Phosphorus 24h|Creatinine Clearance
 #Common additions|Serum
@@ -320,7 +320,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @D-Dimer	D-Dimer;ng/mL FEU;0-500;h=Raised D-dimer is non-specific. Normal value helps exclude VTE.
 @Bleeding Time	Bleeding Time;min;2-7
 @Clotting Time	Clotting Time;min;4-9
-@Mixing Study PT/aPTT	Mixing Study PT/aPTT;;t:Corrects / Does not correct
+@Mixing Study PT/aPTT	Mixing Study PT/aPTT;;o:Corrects/Partially corrects/Does not correct
 @Heparin Anti-Xa	Heparin Anti-Xa;IU/mL;0.3-0.7
 @Protein C Activity	Protein C Activity;%;70-140
 @Protein S Activity	Protein S Activity;%;60-140
@@ -361,8 +361,6 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @AST (SGOT)	AST (SGOT);U/L;0-40/0-32
 @ALT (SGPT)	ALT (SGPT);U/L;0-41/0-33
 @AST/ALT Ratio	AST/ALT Ratio;;0.7-1.4
-@ALT	ALT;U/L;0-41/0-33
-@AST	AST;U/L;0-40/0-32
 @ALP	ALP;U/L;40-129/35-104
 @GGT	GGT;U/L;8-61/5-36
 @Cholinesterase	Cholinesterase;U/L;5300-12900
@@ -371,7 +369,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Urea	Urea;mg/dL;15-45
 @Uric Acid	Uric Acid;mg/dL;3.5-7.2/2.6-6;h=Hyperuricemia: risk of gout.
 @Sodium	Sodium;mmol/L;135-145
-@Potassium	Potassium;mmol/L;3.5-5.1
+@Potassium	Potassium;mmol/L;3.5-5.1;h=Check for hemolysis before reporting hyperkalemia.
 @BUN	BUN;mg/dL;7-21
 @BUN/Creatinine Ratio	BUN/Creatinine Ratio;;10-20
 @Cholesterol Total	Cholesterol Total;mg/dL;<200;h=Desirable <200
@@ -404,9 +402,6 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Potassium (K)	Potassium (K);mmol/L;3.5-5.1;h=Check for hemolysis before reporting hyperkalemia.
 @Calcium Ionized	Calcium Ionized;mmol/L;1.12-1.32
 @Magnesium	Magnesium;mg/dL;1.7-2.2
-@Sodium (Na)	Sodium (Na);mmol/L;135-145
-@Chloride (Cl)	Chloride (Cl);mmol/L;98-107
-@Bicarbonate (HCO3)	Bicarbonate (HCO3);mmol/L;22-29
 @pH [7.35-7.45]	pH;;7.35-7.45
 @pCO2	pCO2;mmHg;35-45
 @pO2	pO2;mmHg;80-100
@@ -488,12 +483,9 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Calcitonin	Calcitonin;pg/mL;<10
 @FSH	FSH;mIU/mL;1.5-12.4;c=Female ranges depend on cycle phase.
 @LH	LH;mIU/mL;1.7-8.6
-@Estradiol	Estradiol;pg/mL;<40
 @Prolactin	Prolactin;ng/mL;4-15.2/4.8-23.3;h=Raised prolactin: exclude pregnancy, drugs and macroprolactin.
 @Progesterone	Progesterone;ng/mL;<1.4;c=Female ranges depend on cycle phase.
 @Testosterone [ng/dL]	Testosterone;ng/dL;8-60
-@Free T4 (FT4)	Free T4 (FT4);ng/dL;0.93-1.7
-@Free T3 (FT3)	Free T3 (FT3);pg/mL;2-4.4
 @Estradiol (E2)	Estradiol (E2);pg/mL;<40;c=Female ranges depend on cycle phase.
 @Testosterone Total	Testosterone Total;ng/dL;249-836/8-60
 @Cortisol AM	Cortisol AM;ug/dL;6.2-19.4
@@ -506,6 +498,11 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Renin Activity	Renin Activity;ng/mL/h;0.5-4
 @Parathyroid Hormone (PTH)	Parathyroid Hormone (PTH);pg/mL;15-65
 @Growth Hormone (GH)	Growth Hormone (GH);ng/mL;0-8
+@Growth Hormone 0 min	Growth Hormone 0 min;ng/mL;
+@Growth Hormone 30 min	Growth Hormone 30 min;ng/mL;
+@Growth Hormone 60 min	Growth Hormone 60 min;ng/mL;
+@Growth Hormone 90 min	Growth Hormone 90 min;ng/mL;
+@Growth Hormone 120 min	Growth Hormone 120 min;ng/mL;
 @IGF-1	IGF-1;ng/mL;100-300
 @Macroprolactin	Macroprolactin;%;<60
 @Testosterone Free	Testosterone Free;pg/mL;47-244/0.3-1.9
@@ -851,20 +848,20 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Collected at	Collected at;;o:In lab/Outside
 @Spillage during collection	Spillage during collection;;o:No/Yes
 @Color [o:Grayish whit]	Color;;o:Grayish white/Opalescent/Yellowish/Brownish/Reddish@2
-@Semen Volume	Semen Volume;mL;1.4-6
+@Semen Volume	Semen Volume;mL;1.5-6
 @Appearance [o:Normal/Turbi]	Appearance;;o:Normal/Turbid/Bloody
 @Reaction (pH)	Reaction (pH);;7.2-8
 @Viscosity [o:Normal/Incre]	Viscosity;;o:Normal/Increased
 @Liquefaction	Liquefaction;;o:Complete/Incomplete/Not liquefied
-@Sperm Concentration	Sperm Concentration;million/mL;>16
+@Sperm Concentration	Sperm Concentration;million/mL;>15
 @Total Sperm Count	Total Sperm Count;million;>39
 @Total Motile Sperm Count (TMSC)	Total Motile Sperm Count (TMSC);million;t:Report
 @Total Progressive Motile Count (TPMC)	Total Progressive Motile Count (TPMC);million;t:Report
-@Progressive Motility (PR)	Progressive Motility (PR);%;>30
+@Progressive Motility (PR)	Progressive Motility (PR);%;>32
 @Non-Progressive Motility (NP)	Non-Progressive Motility (NP);%;t:Report
 @Immotile (IM)	Immotile (IM);%;t:Report
-@Total Motility (PR+NP)	Total Motility (PR+NP);%;>42
-@Vitality (live)	Vitality (live);%;>54
+@Total Motility (PR+NP)	Total Motility (PR+NP);%;>40
+@Vitality (live)	Vitality (live);%;>58
 @Normal Forms (morphology)	Normal Forms (morphology);%;>4
 @Head Defects	Head Defects;%;t:Report
 @Midpiece Defects	Midpiece Defects;%;t:Report
@@ -875,8 +872,8 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Other Findings	Other Findings;;t:Report
 @MAR test (IgG)	MAR test (IgG);%;t:Report
 @Fructose	Fructose;µmol/ejaculate;t:Report;c=Reference values: WHO 5th edition lower reference limits (volume 1.5 mL, concentration 15 M/mL in the 2010 edition). The limits shown follow the catalog and must be confirmed by the laboratory. Total count = concentration x volume. Total motility = PR + NP.
-@Sperm Count	Sperm Count;million/mL;>16
-@Sperm Motility	Sperm Motility;%;>42
+@Sperm Count	Sperm Count;million/mL;>15
+@Sperm Motility	Sperm Motility;%;>40
 @Sperm Morphology	Sperm Morphology;%;>4
 @Semen Fructose	Semen Fructose;mg/dL;>13
 @Seminal Zinc	Seminal Zinc;umol/ejaculate;>2.4

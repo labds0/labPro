@@ -574,7 +574,11 @@ function genericAlerts(v,p,i,ctx){
  mine.forEach(l=>{
   const f=flag(l,p);if(!f)return;
   const rg=range?range(l,p):null;
-  const rt=(rg&&rg[0]!=null&&rg[1]!=null&&String(rg[0])!==String(rg[1]))?(es(rg[0])+' - '+es(rg[1])):'';
+  let rt='';
+  if(rg&&rg[0]!=null&&rg[1]!=null&&String(rg[0])!==String(rg[1])){
+   const _tx=String(l.txt==null?'':l.txt).trim();
+   if(/^[<>]/.test(_tx))rt=es(_tx);else rt=es(rg[0])+' - '+es(rg[1]);
+  }
   const nm=es(String(l.name||'').trim());
   const item=nm+' '+b(es(l.res))+(l.unit?' '+es(l.unit):'')+(rt?' (المدى '+rt+')':'');
   const n=N(l.res);

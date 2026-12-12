@@ -26,7 +26,9 @@
     [/^lactate$/i, /mmol/i, null, 4],
     [/^inr$/i, null, null, 5],
     [/^aptt$/i, /sec/i, null, 100],
-    [/^fibrinogen$/i, /mg\/dl/i, 100, null]
+    [/^fibrinogen$/i, /mg\/dl/i, 100, null],
+    // Troponin critical high: above 100 ng/L (Main approved 2026-12-12). This is the single place to change it.
+    [/^troponin [it](\s*\(hs\))?$/i, /ng\/l/i, null, 100]
   ];
   // consecutive-result change limits: [name regex, absolute change, relative change (fraction) or null, max days or null, label]
   const DELTA = [

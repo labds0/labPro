@@ -11,7 +11,7 @@
     ucr: [/^urine creatinine \((spot|conc\.)\)$/i, /mg\/dl/i], ualb: [/^urine albumin \(spot\)$|^microalbumin \(urine\)$/i], uprot: [/^urine protein \((spot|conc\.)\)$/i, /mg\/dl/i], uca: [/^urine calcium \((spot|conc\.)\)$/i, /mg\/dl/i],
     una: [/^urine sodium \((spot|conc\.)\)$/i], uk: [/^urine potassium \((spot|conc\.)\)$/i], uurea: [/^urine urea \((spot|conc\.)\)$/i, /mg\/dl/i], uua: [/^urine uric acid \(conc\.\)$/i], uph: [/^urine phosphorus \(conc\.\)$/i], vol: [/^urine volume 24h$/i]
   };
-  U.psaf=[/^psa free$/i];U.psat=[/^psa total$/i];U.cd4=[/^cd4 count$/i];U.cd8=[/^cd8 count$/i];U.ret=[/^reticulocyte count$/i];U.hct=[/^hct$|^hematocrit/i];
+  U.psaf=[/^psa free$/i];U.psat=[/^psa total$/i];U.cd4=[/^cd4 count$/i];U.cd8=[/^cd8 count$/i];U.ret=[/^reticulocyte count$/i];U.hct=[/^hct$|^hematocrit/i];U.hb=[/^(hemoglobin|hb)$/i,/g\/dl/i];U.seg=[/^segmented$/i];U.t4t=[/^total t4$/i,/ug\/dl/i];U.t3u=[/^t3 uptake$/i,/%/];U.ua=[/^uric acid$/i,/mg\/dl/i];U.klk=[/^free light chains kappa$/i];U.kll=[/^free light chains lambda$/i];U.rbc=[/^(rbc|rbc count|red blood cells?( count)?)$/i,/10\^/i];
   U.wbc=[/^wbc( count)?$/i];U.neu=[/^neutrophils$/i];U.lym=[/^lymphocytes$/i];U.mon=[/^monocytes$/i];U.eos=[/^eosinophils$/i];U.bas=[/^basophils$/i];U.band=[/^bands$/i];U.seg=[/^neutrophils \(segmented\)$/i];
   U.sconc=[/^sperm concentration$/i];U.svol=[/^semen volume$/i,/ml/i];U.spr=[/^progressive motility \(pr\)$/i];U.snp=[/^non-progressive motility \(np\)$/i];
   // PT concentration: uses the lab's own calibration curve when entered (log-log interpolation between points), otherwise the approximate control/patient x 100.
@@ -82,6 +82,16 @@
     R(/^ast\/alt ratio$/i, ['ast', 'alt'], 2, g => g.ast / g.alt, 'AST / ALT (De Ritis ratio)'),
     R(/^free\/total psa ratio$|^psa ratio$/i, ['psaf', 'psat'], 1, g => g.psaf / g.psat * 100, 'Free PSA / total PSA x 100'),
     R(/^cd4\/cd8 ratio$/i, ['cd4', 'cd8'], 2, g => g.cd4 / g.cd8, 'CD4 count / CD8 count'),
+    R(/^segmented absolute$/i, ['wbc', 'seg'], 2, g => g.wbc * g.seg / 100, 'Absolute count = WBC x segmented % / 100. 10^3/uL'),
+    R(/^absolute neutrophil count \(anc\)$/i, ['wbc', 'neu'], 0, g => g.wbc * g.neu / 100 * 1000, 'ANC (/uL) = WBC (10^3/uL) x neutrophils % / 100 x 1000'),
+    R(/^reticulocyte absolute$/i, ['ret', 'rbc'], 0, g => g.ret / 100 * g.rbc * 1000, 'Reticulocyte absolute (10^9/L) = retic % / 100 x RBC (10^6/uL) x 1000'),
+    R(/^kappa\/lambda ratio$/i, ['klk', 'kll'], 2, g => g.kll > 0 ? g.klk / g.kll : null, 'Kappa/Lambda = free light chains kappa / lambda (mg/L)'),
+    R(/^uric acid\s*\/\s*creatinine ratio$/i, ['ua', 'cr'], 2, g => g.cr > 0 ? g.ua / g.cr : null, 'Uric acid / creatinine ratio (both mg/dL)'),
+    R(/^urea clearance$/i, ['uurea', 'urea', 'vol'], 0, g => g.urea > 0 ? (g.uurea / g.urea) * (g.vol / 1440) : null, 'Urea clearance (mL/min) = (urine urea / serum urea) x (24h volume mL / 1440). Not normalized to body surface area'),
+    R(/^free thyroxine index$/i, ['t4t','t3u'], 2, g => g.t4t * g.t3u / 100, 'Free thyroxine index (T7) = total T4 (ug/dL) x T3 uptake (%) / 100'),
+    R(/^mchc$/i, ['hb', 'hct'], 1, g => g.hct > 0 ? g.hb / g.hct * 100 : null, 'MCHC = hemoglobin (g/dL) / hematocrit (%) x 100'),
+    R(/^mcv$/i, ['hct', 'rbc'], 0, g => g.rbc > 0 ? g.hct / g.rbc * 10 : null, 'MCV = hematocrit (%) / RBC (10^6/uL) x 10. fL'),
+    R(/^mch$/i, ['hb', 'rbc'], 1, g => g.rbc > 0 ? g.hb / g.rbc * 10 : null, 'MCH = hemoglobin (g/dL) / RBC (10^6/uL) x 10. pg'),
     R(/^corrected reticulocyte count$/i, ['ret', 'hct'], 2, g => g.ret * g.hct / 45, 'Corrected retic % = retic % x HCT / 45'),
     R(/^total sperm count$/i, ['sconc', 'svol'], 1, g => g.sconc * g.svol, 'Total sperm count (million) = concentration (million/mL) x semen volume (mL)'),
     R(/^total motility \(pr\+np\)$/i, ['spr', 'snp'], 0, g => g.spr + g.snp, 'Total motility = progressive (PR) + non-progressive (NP)'),
@@ -105,7 +115,7 @@
     for (let pass = 0; pass < 3; pass++) {
       LV.forEach(e => {
         const sp = spec(e.l.name); if (!sp) return;
-        if (String(e.l.res || '').trim() !== '' && e.l.auto === 0) return;   // typed by the user (auto=0): never overwritten
+        /* a typed value is replaced by the calculation once every input is present */
         const g = {};
         for (const key of sp.inp) {
           const u = U[key]; let val = null;
