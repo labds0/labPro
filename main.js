@@ -199,7 +199,10 @@ function boot() {
   if (st.ok) { try { store = createStore(DIR); } catch (e) {} create(); setupUpdates(); }
   else openActivation(st);
 }
-function appMeta() { try { const p = require('./package.json'); return { version: String(p.version || ''), released: String((p.qls || {}).released || ''), build: String((p.qls || {}).build || '') }; } catch (e) { return { version: '', released: '', build: '' }; } }
+/* version is the only place a release number is written: the build stamp is derived from it
+   plus the release date (released 2026-12-12 + 1.0.24 -> 2026.12.12-24), so the two can never disagree. */
+function qlsBuild(v, rel) { const d = String(rel || '').slice(0, 10).replace(/-/g, '.'); const n = String(v || '').split('.')[2]; return (d && n) ? (d + '-' + n) : ''; }
+function appMeta() { try { const p = require('./package.json'); const v = String(p.version || ''), rel = String((p.qls || {}).released || ''); return { version: v, released: rel, build: qlsBuild(v, rel) }; } catch (e) { return { version: '', released: '', build: '' }; } }
 ipcMain.handle('lic-info', () => { const m = appMeta(); return LICST ? { ok: !!LICST.ok, type: LICST.type || '', exp: LICST.exp || '', grace: !!LICST.grace, leftMs: (LICST.type === 'emg' && LICST.exp) ? (Date.parse(LICST.exp) - Date.now()) : 0, lab: LICST.lab || null, issued: LICST.issued || '', dev: LICST.dev || '', version: m.version, released: m.released, build: m.build, dir: DIR || '', exe: process.execPath || '' } : null; });
 ipcMain.handle('about-info', () => {
   let size = 0; try { for (const n of fs.readdirSync(DIR)) { try { const st = fs.statSync(path.join(DIR, n)); if (st.isFile()) size += st.size; } catch (e) {} } } catch (e) {}

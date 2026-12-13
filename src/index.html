@@ -145,12 +145,17 @@ body.big .qcw input:not([type=checkbox]),body.big .qcw select{padding:3px 8px;mi
 #pgw .cmp.dn input[list]{
  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='6'><path d='M0 0h9L4.5 6z' fill='%23576b74'/></svg>")!important;
  background-repeat:no-repeat!important;background-position:right 3px center!important}
+/* from / to: two real entry boxes of equal width with a dash between them, not one box with a
+   label. Each half is a typable input with its own border. */
 #pgw .cmp.dn span.rng{
- box-sizing:border-box!important;height:24px!important;border:1px solid #9db3c4!important;border-radius:4px!important;
- background-color:#fff!important;padding:0 14px 0 3px!important;
- background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='11'><path d='M0 0h9L4.5 4z' fill='%23576b74'/><path d='M0 11h9L4.5 7z' fill='%23576b74'/></svg>")!important;
- background-repeat:no-repeat!important;background-position:right 3px center!important}
-#pgw .cmp.dn span.rng input{border:0!important;background:transparent!important;height:20px!important;font-size:12px!important}
+ box-sizing:border-box!important;height:24px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:0!important;
+ background-image:none!important;display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:4px!important}
+#pgw .cmp.dn span.rng input{border:1px solid #9db3c4!important;border-radius:4px!important;background:#fff!important;
+ height:22px!important;min-height:22px!important;box-sizing:border-box!important;padding:0 5px!important;
+ flex:none!important;width:100%!important;min-width:0!important;max-width:none!important;font-size:12px!important}
+#pgw .cmp.dn span.rng i{flex:0 0 auto!important;font-style:normal!important;color:#576b74!important}
+#mbox #pgw .cmp.dn span.rng,#mbox #pgw table.cmp span.rng{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;background-image:none!important;padding:0!important}
+#mbox #pgw .cmp.dn span.rng input,#mbox #pgw table.cmp span.rng input{text-align:center!important}
 </style>
 <style id="contlayout">
 /* Alternative 1: one continuous table. Sections are heading rows, not boxes. */
@@ -420,6 +425,13 @@ function qCmStyle(cm){
   if(t=='LABEL'){ch.style.setProperty('grid-column','4','important');ch.style.setProperty('grid-row',String(_r1),'important');ch.style.setProperty('justify-self','start','important');ch.style.setProperty('margin','0','important');return}
   if(t=='TEXTAREA'){ch.style.setProperty('grid-column','1/-1','important');ch.style.setProperty('grid-row',String(_r2),'important');ch.style.setProperty('width','100%','important');ch.style.setProperty('max-width','none','important');ch.style.setProperty('flex','none','important');ch.style.setProperty('height','39px','important');ch.style.setProperty('min-height','39px','important');ch.style.setProperty('max-height','39px','important');ch.style.setProperty('box-sizing','border-box','important');ch.style.setProperty('line-height','13px','important');ch.style.setProperty('border','1px solid var(--q-in-line)','important');ch.style.setProperty('border-radius','4px','important');ch.style.setProperty('background','var(--q-in)','important');ch.style.setProperty('color','var(--q-fg)','important');ch.style.setProperty('padding','2px 6px','important');ch.style.setProperty('resize','none','important');return}
  });
+ /* the label column is auto-sized by the grid, and on a narrow window it collapsed under the
+    label's own text, so the select sat on top of it: give the first column the label's real width */
+ try{var sml=cm.querySelector('small');
+  if(sml){var _cvv=document.createElement('canvas').getContext('2d'),_cs2=getComputedStyle(sml);
+   _cvv.font=_cs2.font||(_cs2.fontStyle+' '+_cs2.fontWeight+' '+_cs2.fontSize+' '+_cs2.fontFamily);
+   var lw=Math.ceil(_cvv.measureText((sml.textContent||'').trim()).width)+16;
+   cm.style.setProperty('grid-template-columns',lw+'px auto 1fr auto','important')}}catch(e){}
  var al=cm.querySelector('#alrt')||document.getElementById('alrt');
  if(al&&al.parentElement!==cm){cm.appendChild(al)}
  if(al){
@@ -907,7 +919,8 @@ V.home=()=>{const z=Math.round(Math.max(40,Math.min((window.HH?HH():innerHeight)
 
 
 // ---------- about (read-only)
-const ABOUT_DEMO={version:'1.0.22',released:'2026-12-08',build:'2026.12.08-22',ok:true,type:'perm',issued:'2026-11-12',dev:'A3F9-2C7D-8B41-7C21'};
+const ABOUT_DEMO=(()=>{const version='1.0.24',released='2026-12-12';/* build stamp derived, never typed twice */
+ return {version,released,build:released.replace(/-/g,'.')+'-'+version.split('.')[2],ok:true,type:'perm',issued:'2026-11-12',dev:'A3F9-2C7D-8B41-7C21'}})();
 const ABOUT_ENV_DEMO={engine:'sqlite',sqlite:'3.45.1',electron:'31',node:'20',os:'Windows 10/11 64-bit',install:'D:\\Quality Laboratory System',dataBytes:24.6*1048576};
 const abDate=d=>{try{const t=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(t)?'—':t.toLocaleDateString('ar-EG-u-nu-latn',{day:'2-digit',month:'long',year:'numeric'})}catch(e){return '—'}};
 const abSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
@@ -1017,7 +1030,7 @@ function parseRange(r,o){o.lo='';o.hi='';o.loF='';o.hiF='';o.txt='';o.opts=null;
  else if(r[0]=='<'){o.lo=0;o.hi=+r.slice(1);o.txt=r}else if(r[0]=='>'){o.lo=+r.slice(1);o.hi=1e9;o.txt=r}
  else{let tx='';const ti=r.indexOf('|t:');if(ti>=0){tx=r.slice(ti+3);r=r.slice(0,ti)}const [m,f]=r.split('/');const a=m.match(/^(-?[\d.]+)-(-?[\d.]+)$/);if(a){o.lo=+a[1];o.hi=+a[2]}if(f){const b=f.match(/^(-?[\d.]+)-(-?[\d.]+)$/);if(b){o.loF=+b[1];o.hiF=+b[2]}}if(tx)o.txt=tx}}
 function parseLeaf(seg){const p=seg.split(';');const o={name:p[0].trim(),unit:p[1]||'',cmt:'',cmtH:'',cmtL:'',cmtA:'',sampleO:''};parseRange(p[2]||'',o);
- p.slice(3).join(';').split(/;(?=[chlasx]=)/).forEach(x=>{const m=x.match(/^([chlasx])=([\s\S]*)$/);if(!m)return;({x:()=>{o.cmtX={};m[2].split('##').forEach(q=>{const k=q.indexOf('::');if(k>0)o.cmtX[q.slice(0,k).trim()]=q.slice(k+2).trim()})},c:()=>o.cmt=m[2],h:()=>o.cmtH=m[2],l:()=>o.cmtL=m[2],a:()=>o.cmtA=m[2],s:()=>o.sampleO=m[2]})[m[1]]()});return o}
+ p.slice(3).join(';').split(/;(?=[chlasxnpt]=)/).forEach(x=>{const m=x.match(/^([chlasxnpt])=([\s\S]*)$/);if(!m)return;({x:()=>{o.cmtX={};m[2].split('##').forEach(q=>{const k=q.indexOf('::');if(k>0)o.cmtX[q.slice(0,k).trim()]=q.slice(k+2).trim()})},c:()=>o.cmt=m[2],h:()=>o.cmtH=m[2],l:()=>o.cmtL=m[2],a:()=>o.cmtA=m[2],s:()=>o.sampleO=m[2],t:()=>{o.txt=m[2]},n:()=>{o.grad=1},p:()=>{o.orgs=String(m[2]||'').split('|').map(z=>z.trim()).filter(Boolean)}})[m[1]]()});return o}
 let _cat=null;
 function parseCatalog(){if(_cat)return _cat;const out=[];let cat='',smp='';const _LN=(window.CATALOG_RAW||'').split('\n');const _M={},_MR={};
  _LN.forEach(l=>{l=l.trim();if(!l||l[0]!='@')return;const tb=l.indexOf('\t');if(tb<2)return;const k=l.slice(1,tb).trim();const d=l.slice(tb+1).trim();_MR[k]=d;_M[k]=parseLeaf(d)});
@@ -1101,7 +1114,7 @@ function renderPick(){const e=$('#pickl');if(!e)return;rtabDraw();if(window.rtab
  e.innerHTML=L.map(x=>`<div class="pi ${have.has(x.id)?'on':''}${window.pickK==x.id?' sel':''}" data-tid="${x.id}" onclick="pickSel('${x.id}')" ondblclick="addTest('${x.id}')"><span>${esc(x.name)}${window._leafHit&&window._leafHit[x.id]?`<i style="font-style:normal;color:#5b6b7b;font-size:11px"> › ${esc(window._leafHit[x.id])}</i>`:(t&&x.name.toLowerCase().indexOf(t)<0&&T_AL[t]?`<i style="font-style:normal;color:#5b6b7b;font-size:11px"> ≈ ${esc(T_AL[t])}</i>`:'')}</span><span>${have.has(x.id)?'✓':''}</span></div>`).join('')||'<p style="padding:10px;color:#888">لا توجد نتائج</p>';const c=$('#r_cnt');if(c)c.textContent=L.length+' / '+S.tests.length}
 function renderChosen(){const e=$('#chosen');if(!e)return;const ex=S.ext||[];e.innerHTML=draft.items.length?`<table>${draft.items.map((i,k)=>i.pk?(i.pkp?chosenPk(i,draft.items):''):`<tr ondblclick="rmTest(${k})"><td>${esc(i.name)}</td><td>${money(i.price)}</td><td class="xo"><label title="العينة تُرسل إلى معمل أو جهة خارجية"><input type="checkbox" ${i.ext?'checked':''} onchange="extTog(${k},this.checked)"> خارجي</label>${i.ext?`<select onchange="draft.items[${k}].ext=this.value;keep()">${ex.map(x=>`<option value="${x.id}" ${i.ext==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</td><td style="width:30px">${hasRes(i)?'<span title="نتيجته مكتوبة: الحذف للمدير فقط">🔒</span>':''}</td></tr>`).join('')}</table>`:'<p style="padding:10px;color:#888">لا توجد تحاليل مضافة</p>';const c=$('#r_n2');if(c)c.textContent='('+draft.items.length+')'}
 function extTog(k,on){const ex=S.ext||[];if(on&&!ex.length){alert('لا توجد جهات خارجية مسجلة. أضف الجهة من قسم "الجهات الخارجية والعينات المرسلة" أولاً.');renderChosen();return}draft.items[k].ext=on?ex[0].id:'';renderChosen()}
-function addAllShown(){if(window.rtab=='P')return;const t=($('#r_t')?val('r_t'):'').trim().toLowerCase(),L=tFind(t);if(L.length>25&&!confirm('سيتم إضافة '+L.length+' تحليل. هل تريد المتابعة؟'))return;L.forEach(x=>{if(!draft.items.some(i=>i.tid==x.id)){const tt=S.tests.find(y=>y.id==x.id);if(!tt)return;const c=JSON.parse(JSON.stringify(tt));delete c.id;delete c.subRaw;draft.items.push(Object.assign(c,{tid:tt.id,res:''}));if(c.sub)c.sub.forEach(y=>y.res='')}});keep();renderPick();renderChosen();renderBill();renderClin()}
+function addAllShown(){if(window.rtab=='P')return;if(!needPat())return;const t=($('#r_t')?val('r_t'):'').trim().toLowerCase(),L=tFind(t);if(L.length>25&&!confirm('سيتم إضافة '+L.length+' تحليل. هل تريد المتابعة؟'))return;L.forEach(x=>{if(!draft.items.some(i=>i.tid==x.id)){const tt=S.tests.find(y=>y.id==x.id);if(!tt)return;const c=JSON.parse(JSON.stringify(tt));delete c.id;delete c.subRaw;draft.items.push(Object.assign(c,{tid:tt.id,res:''}));if(c.sub)c.sub.forEach(y=>y.res='')}});keep();renderPick();renderChosen();renderBill();renderClin()}
 function clearAllTests(){if(!draft.items.length)return;const _rv=draft.items.filter(hasRes);if(_rv.length){if(!isMgr())return alert('بعض التحاليل عليها نتائج مكتوبة: حذفها للمدير فقط');audLog('data','حذف كل التحاليل (فيها نتائج)',_rv.map(i=>i.name).join('، ').slice(0,200),'')}if(!confirm('حذف كل التحاليل المختارة؟'))return;draft.items=[];renderPick();renderChosen();renderBill();renderClin()}
 function syncExtV(v){S.send=S.send||[];S.send=S.send.filter(s=>!(s.vid==v.id&&s.status!='done'));const p=pat(v.pid)||{};(v.items||[]).forEach((i,k)=>{if(i.ext&&!i.tmp&&!S.send.some(s=>s.vid==v.id&&s.k==k))S.send.push({id:uid(),vid:v.id,k,party:i.ext,date:v.date,code:(p.code||'')+' '+v.no,test:i.name,cost:+i.extCost||0,status:'sent',paid:0,t:Date.now()})})}
 function rememberDoc(pid,did){const p=S.patients.find(x=>x.id==pid);if(p&&did)p.lastDoc=did}
@@ -1115,7 +1128,28 @@ function _covered(t){const have=new Set();draft.items.forEach(i=>{if(i.tmp)retur
 // The user can still drop any of them afterwards.
 function kftLink(it){try{if(!it||!it.sub||!/^Kidney Function/i.test(String(it.name||'')))return;const on=n=>it.sub.some(l=>!l.dis&&nmz(l.name)==nmz(n));if(!(on('Urea')&&on('Creatinine')))return;it.sub.forEach(l=>{const n=nmz(l.name);if(n=='bun'||n=='bun/creatinine ratio'||n=='egfr (ckd-epi)')delete l.dis})}catch(e){}}
 function addRemovePlan(t){const out=[];if(!t||!t.sub)return out;const nm=new Set(t.sub.map(function(l){return nmz(l.name)}));draft.items.forEach(function(P){if(P.tmp||P.pk||P.tid==t.id)return;if(P.sub&&P.sub.length){if(draft.editVid&&hasRes(P))return;if(P.sub.every(function(l){return nm.has(nmz(l.name))}))out.push({name:P.name,res:hasRes(P)})}else{let hit=false;t.sub.forEach(function(l){if(!hit&&leafHit(l,P)>0)hit=true});if(hit)out.push({name:P.name,res:String(P.res||'').trim()!==''})}});return out}
-function addTest(id){keep();const t=S.tests.find(x=>x.id==id);if(!t)return;if(draft.items.some(i=>i.tid==id)||_covered(t)){_dupMsg(t.name);return}
+/* Name, age and sex are required before any test can be added to a visit.
+   The message names the exact missing field and the cursor lands on it. */
+function needPat(){
+ const g=id=>{const e=$('#'+id);return e?String(e.value==null?'':e.value).trim():''};
+ const n=g('r_n'),a=g('r_a'),sx=g('r_s');
+ let id='',msg='';
+ if(!n){id='r_n';msg='مطلوب اسم المريض قبل إضافة أي تحليل — اكتب الاسم الأول.'}
+ else if(!a){id='r_a';msg='مطلوب سن المريض قبل إضافة أي تحليل — اكتب السن.'}
+ else if(!sx){id='r_s';msg='مطلوب تحديد نوع المريض (ذكر / أنثى) قبل إضافة أي تحليل.'}
+ if(!id)return true;
+ const e=$('#'+id);
+ if(e){try{e.scrollIntoView({block:'center'});e.focus();e.style.outline='2px solid #c0392b';e.style.outlineOffset='1px';
+  setTimeout(function(){try{e.style.outline='';e.style.outlineOffset=''}catch(_){}},2600)}catch(_){}}
+ let t=document.getElementById('needmsg');
+ if(!t){t=document.createElement('div');t.id='needmsg';
+  t.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#8a1f1f;color:#fff;padding:9px 18px;border-radius:10px;z-index:99999;font:700 13.5px Cairo,Arial,sans-serif;box-shadow:0 8px 22px #00000033;direction:rtl;text-align:right;max-width:90vw';
+  document.body.appendChild(t)}
+ t.textContent=msg;t.style.display='block';
+ clearTimeout(window.__needT);window.__needT=setTimeout(function(){try{t.style.display='none'}catch(_){}},4000);
+ return false;
+}
+function addTest(id){if(!needPat())return;keep();const t=S.tests.find(x=>x.id==id);if(!t)return;if(draft.items.some(i=>i.tid==id)||_covered(t)){_dupMsg(t.name);return}
  const _rm=addRemovePlan(t);if(_rm.length&&!confirm('إضافة "'+t.name+'" هتشيل من الزيارة: '+_rm.map(function(x){return '"'+x.name+'"'+(x.res?' (عليه نتائج)':'')}).join('، ')+'.\nأي نتائج مكتوبة على البنود المشابهة هتتنقل لبنود البانل.\nهل تريد المتابعة؟'))return;if(t.sub&&t.sub.length){const tn=new Set(t.sub.map(l=>nmz(l.name))),gone=[];draft.items=draft.items.filter(i=>{if(i.tmp||!i.sub||!i.sub.length||i.sub.some(l=>String(l.res||'').trim()!==''))return true;if(i.sub.every(l=>tn.has(nmz(l.name)))){gone.push(i.name);return false}return true});if(gone.length)try{const e=document.createElement('div');e.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#8a4b00;color:#fff;padding:8px 18px;border-radius:10px;z-index:99999;font-size:14px';e.textContent='"'+gone.join('، ')+'" داخل "'+t.name+'" (تم استبداله لعدم التكرار)';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}catch(x){}}const c=JSON.parse(JSON.stringify(t));delete c.id;delete c.subRaw;if(window._leafHit&&window._leafHit[id])c._focus=window._leafHit[id];draft.items.push(Object.assign(c,{tid:t.id,res:''}));if(c.sub){c.sub.forEach(x=>x.res='');kftLink(c);absorbSingles(draft.items,c);{const nm=new Set(c.sub.map(l=>nmz(l.name)));let ab=0;for(let k=draft.items.length-1;k>=0;k--){const P=draft.items[k];if(P===c||!P.sub||P.tmp||P.pk||draft.editVid&&hasRes(P))continue;if(P.sub.length&&P.sub.every(l=>nm.has(nmz(l.name)))){P.sub.forEach(l=>{const o=c.sub.find(x=>nmz(x.name)==nmz(l.name));if(o&&String(l.res||'').trim()&&!String(o.res||'').trim())['res','flag','auto','calc'].forEach(x=>{if(x in l)o[x]=l[x]});});ab+=+P.price||0;draft.items.splice(k,1)}}if(ab&&!(+c.price))c.price=ab}}renderPick();{const e=$('#r_t');if(e)e.focus()}renderChosen();renderBill();renderClin();relAsk(t.name)}
 function hasRes(i){const L=i.sub?i.sub:[i];return L.some(x=>(String(x.res||'').trim()!==''&&x.res!==x.dd)||(x.fx&&x.fx.some(f=>f.f&&f.f!==x.dd)))}
 function editVisit(id){const v=S.visits.find(x=>x.id==id);if(!v)return;const p=pat(v.pid)||{},dc=S.doctors.find(x=>x.id==v.doctor)||{};if(typeof closeM=='function')closeM();draft=null;fillDraft(p);const c=v.clin||{};Object.assign(draft,{items:v.items.slice(),editVid:id,prior:paid(v),dtitle:dc.title||'',dname:dc.name||'',notes:v.notes||'',dty:v.dt||'amt',discount:v.dv||0,acct:v.acct||'walk',cid:v.cid||'',auto:false,paid:'',fast:c.fast||'',preg:c.preg||'',ph:c.ph||'',lmp:c.lmp||'',meds:c.meds||p.meds||'',flags:(c.flags||p.flags||[]).slice()});nav('reg')}
@@ -1218,7 +1252,7 @@ function flag(i,p){const r=String(i.res==null?'':i.res).trim();if(r==='')return'
  if(i.cnt){const n=r.match(/\d+(\.\d+)?/g);if(g&&n)return +n[n.length-1]>g[1]?'A':'';return''}
  const n=parseFloat(r);if(g&&!isNaN(n)&&/^[-+]?[\d.]+$/.test(r))return n<g[0]?'L':n>g[1]?'H':'';if(!/^[-+]?[\d.]+$/.test(r)&&/^(positive|reactive|detected|present|abnormal|\+{1,4}$)/i.test(r)&&!/^(positive|reactive|detected|present)/i.test(String(i.txt||'')))return 'A';return''}
 const flagTxt=f=>f=='A'?'':f;
-function rangeTxt(i,p){if(phOn(i,p)){const r=phRow(i);return r?phTxt(r):''}if(!i.rng){const bo=bandOf(i,p);if(bo&&bo.t)return bo.t;if(bo&&!(i.opts&&i.opts.length)&&bo.lo!==''&&bo.lo!=null&&bo.hi!==''&&bo.hi!=null)return(+bo.lo==0&&+bo.hi==0)?'0':bo.lo+' - '+bo.hi}const g=getRange(i,p);return i.opts&&i.opts.length?(isPara(i)?paraNorm(i):i.opts[0]):i.txt?i.txt:g?(g[0]==0&&g[1]==0?'0':g[0]+' - '+g[1]):''}
+function rangeTxt(i,p){if(phOn(i,p)){const r=phRow(i);return r?phTxt(r):''}if(!i.rng){const bo=bandOf(i,p);if(bo&&bo.t)return bo.t;if(bo&&!(i.opts&&i.opts.length)&&bo.lo!==''&&bo.lo!=null&&bo.hi!==''&&bo.hi!=null)return(+bo.lo==0&&+bo.hi==0)?'0':bo.lo+' - '+bo.hi}const g=getRange(i,p);return (i.grad&&i.txt)?i.txt:i.opts&&i.opts.length?(isPara(i)?paraNorm(i):i.opts[0]):i.txt?i.txt:g?(g[0]==0&&g[1]==0?'0':g[0]+' - '+g[1]):''}
 function autoCmt(i,p){const a=[];if(i.cmt)a.push(i.cmt);leafs(i).forEach(l=>{const f=flag(l,p);const c=f=='H'?l.cmtH:f=='L'?l.cmtL:f=='A'?l.cmtA:'';if(c&&!a.includes(c))a.push(c);if(l.cmtX){const fl=l.fx&&l.fx.length?l.fx.map(x=>x.f):[l.res];fl.forEach(k=>{const t=l.cmtX[k];if(t&&!a.includes(t))a.push(t)})}});return a.join(' ')}
 const catSt=(l)=>flag(l,{})=='A'?'color:#c00000;font-weight:bold':'';
 const ABX={ENT:['Amoxicillin/Clavulanate','Ampicillin','Piperacillin/Tazobactam','Cefazolin','Cefuroxime','Cefoxitin','Ceftriaxone','Cefotaxime','Ceftazidime','Cefepime','Imipenem','Meropenem','Ertapenem','Gentamicin','Amikacin','Ciprofloxacin','Levofloxacin','Trimethoprim/Sulfamethoxazole','Nitrofurantoin','Fosfomycin','Colistin','Tigecycline'],
@@ -1320,15 +1354,55 @@ function abPrint(l){if(!isCult(l))return'';const c=l.cx||{},sp=c.spec!==undefine
  const cell=a=>a?`<td class="an">${esc(a)}</td><td class="as ${R[a]=='R'?'cat':''}">${R[a]}</td>`:'<td></td><td></td>';let t='';
  ['S','I','R'].forEach(g=>{const rows=all.filter(a=>R[a]==g);if(!rows.length)return;t+=`<tr class="abg2"><td colspan="4">${ord[g]} (${g})</td></tr>`;for(let i=0;i<rows.length;i+=2)t+=`<tr>${cell(rows[i])}${cell(rows[i+1])}</tr>`});
  return `<div class="abp"><div class="abh">Antibiotic Sensitivity: <i>${esc(o)}</i></div><table class="abt"><thead><tr><th>Antibiotic</th><th>Result</th><th>Antibiotic</th><th>Result</th></tr></thead><tbody>${t}</tbody></table><div class="abk">Antibiotics are listed in order of susceptibility: S, then I, then R.</div></div>`}).join('')}
-const composeFx=l=>{const P=isPara(l),nn=l.nn||1,o=l.opts||[];return (l.fx||[]).filter(x=>x.f&&!(P&&o.indexOf(x.f)<nn)).map(x=>x.g?`${x.f} (${x.g})`:x.f).join('; ')};
+const composeFx=l=>{const P=isPara(l),nn=l.nn||1,o=l.opts||[];return (l.fx||[]).filter(x=>{const _n=String(x.nm==null?'':x.nm).trim();return (x.f&&!(P&&o.indexOf(x.f)<nn))||!!_n}).map(x=>{const _n=String(x.nm==null?'':x.nm).trim();const _b=x.g?`${x.f} (${x.g})`:x.f;if(!_n)return _b;return _b?_b+' - '+_n:_n}).join('; ')};
 const PARA_RE=/^(Ova|Cysts|Trophozoites|Oocysts|Larvae|Other Parasites|Charcot-Leyden Crystals)$/i;
 const stoolLeaf=l=>{try{for(const v of (S.visits||[])){for(const it of (v.items||[])){if(/^Stool/i.test(String(it.name||''))){if(it===l)return true;if(it.sub&&it.sub.indexOf(l)>=0)return true}}}return false}catch(e){return false}};
 const isPara=l=>PARA_RE.test(String((l&&l.name)||'').trim())&&stoolLeaf(l);
-const paraNorm=l=>{const o=l.opts||[];const nn=l.nn||1;for(let i=Math.min(nn,o.length)-1;i>=0;i--){if(o[i]&&o[i]!=='—')return o[i]}return o[0]||''};
+/* count box of a parasitology line: the same from/to widget the cell-count rows use, so the lab
+   enters a range instead of a single number. It writes into fx[ri].g without re-rendering the
+   cell, or typing into the second box would lose focus. */
+const mfRng=(id,k,j,ri,x,lock)=>{
+ const key=(j==null?k:k+'_'+j)+'_'+ri;
+ const v=String(x&&x.g==null?'':(x&&x.g)||'').trim();
+ const m=v.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)$/);
+ const a=m?m[1]:(/^\d+(?:\.\d+)?$/.test(v)?v:'');
+ const b=m?m[2]:'';
+ const oc=`mfRngSet('${id}',${k},${j},${ri})`;
+ const d=lock?'disabled':'';
+ return `<span class="rng mfrg" dir="ltr"><input id="mfa${key}" value="${esc(a)}" ${d} oninput="${oc}" placeholder="from"><i>-</i><input id="mfb${key}" value="${esc(b)}" ${d} oninput="${oc}" placeholder="to"></span>`};
+function mfRngSet(id,k,j,ri){try{
+ const key=(j==null?k:k+'_'+j)+'_'+ri;
+ const ea=document.getElementById('mfa'+key),eb=document.getElementById('mfb'+key);
+ const a=(ea&&ea.value||'').trim(),b=(eb&&eb.value||'').trim();
+ const v=b?(a?a+'-'+b:''):a;
+ const vv=S.visits.find(x=>x.id==id),l=getLeaf(vv,k,j);
+ l.fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];
+ l.fx[ri].g=v;l.res=composeFx(l);
+}catch(e){window.__mfRngErr=String(e&&e.message)}}
+/* organism name typed into a graded row: writes the value and refreshes the flag and the
+   comment without re-rendering the cell, or the input would lose focus mid-word */
+function mfName(id,k,j,ri,val,el){try{
+ const vv=S.visits.find(x=>x.id==id),l=getLeaf(vv,k,j);
+ l.fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];
+ l.fx[ri].nm=val;l.res=composeFx(l);
+ /* the grade list only appears once the organism name is there */
+ try{const box=el&&el.parentElement;const sl=box?box.querySelector('select.mfg'):null;
+  if(sl){const on=!!(String(val||'').trim()||String(sl.value||'').trim());sl.style.setProperty('display',on?'':'none','important')}}catch(e){}
+ const key=j==null?k:k+'_'+j,p=pat(vv.pid);
+ const fe=document.getElementById('fl'+key);
+ if(fe){const f=flag(l,p);fe.className=f;fe.textContent=flagTxt(f)}
+ const c=document.getElementById('cm'+k);
+ if(c&&c.dataset.ed!='1')c.value=autoCmt(vv.items[k],p);
+ cdsSoon(id);
+}catch(e){window.__mfNameErr=String(e&&e.message)}}
+const paraNorm=l=>{if(l.grad)return '';const o=l.opts||[];const nn=l.nn||1;for(let i=Math.min(nn,o.length)-1;i>=0;i--){if(o[i]&&o[i]!=='—')return o[i]}return o[0]||''};
 function mfHtml(l,id,k,j,lock,u){cxEns(l);
  /* Parasitology leaves always show two type lines (main + second); both default to the normal
     option, and a line prints only when a real type is chosen. No + and no x on these rows. */
- if(isPara(l)){const nrm=paraNorm(l);if(!l.fx||!l.fx.length)l.fx=[{f:nrm,g:''},{f:nrm,g:''}];else{while(l.fx.length<2)l.fx.push({f:nrm,g:''});if(l.fx.length>2)l.fx.length=2}}
+ /* one result line per parasitology row (a single select plus its count box): the second type
+    line was removed by decision, so the row is one line like every other row */
+ if(isPara(l)){const nrm=paraNorm(l);const _f=(l.fx&&l.fx[0]&&l.fx[0].f)||nrm;const _g0=(l.fx&&l.fx[0]&&l.fx[0].g)||'';const _n0=(l.fx&&l.fx[0]&&l.fx[0].nm)||'';
+  l.fx=[{f:_f,g:_g0,nm:_n0}]}
  const fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];const nn=l.nn||1;const A=`'${id}',${k},${j}`;
  const shown=fx.filter((x,ri)=>ri===0||String(x.f||'').trim()!==''||(isPara(l)&&ri===fx.length-1));const multi=shown.length>1;
  return shown.map((x)=>{const ri=fx.indexOf(x);const hasV=String(x.f||'').trim()!=='';const canDel=!lock&&multi&&hasV;/* the grades select belongs to a real finding only: a normal value ("Nil") keeps the row to
@@ -1337,22 +1411,49 @@ function mfHtml(l,id,k,j,lock,u){cxEns(l);
   const _del=(canDel&&!isPara(l))?`<button class="sm r mfxdel" onclick="mfDel(${A},${ri})">x</button>`:'';
   const _g=(isPara(l))?'':(gShow?`<span class="mgl" title="Grade">Grade</span><select class="mfg" ${isCult(l)?'style="flex:0 0 125px!important;min-width:125px!important"':''} ${lock?'disabled':''} title="Grade" onchange="mfSet(${A},${ri},'g',this.value)"><option value="">—</option>${l.grades.map(o=>`<option ${o==x.g?'selected':''}>${esc(o)}</option>`).join('')}</select>`:(u?`<select class="mfg" disabled style="visibility:hidden" tabindex="-1"><option value=""></option></select>`:''));
   const _add=(canAdd&&!isPara(l))?`<button class="sm rgadd" onclick="mfAdd(${A})" title="${isCult(l)?'إضافة كائن':'إضافة finding'}">+</button>`:'';
-  return `<div class="mfr">${_del}<select title="${esc(x.f||'')}" ${lock?'disabled':''} style="${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value="">—</option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${isPara(l)?`<input type="number" class="mfc" title="التركيز" value="${esc(String(x.g||'').replace(/[^0-9.]/g,''))}" onchange="mfSet(${A},${ri},'g',this.value)" ${lock?'disabled':''}>`:''}${_g}${_add}</div>`}).join('')}
+  /* graded finding: a small grade list, then the organism name in the wide slot. The name is
+     free text with the catalog's own list offered as suggestions, so a name not in the list can
+     still be typed. */
+  if(l.grad){const _key=(j==null?k:k+'_'+j)+'_'+ri;const _orgs=l.orgs||[];
+   const _dl=_orgs.length?`<datalist id="orgl${_key}">${_orgs.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist>`:'';
+   const _dv=String(x.nm||'').trim()?'':'1';
+   return `<div class="mfr mfrp"><input class="mfo" ${_orgs.length?`list="orgl${_key}"`:''} value="${esc(x.nm||'Not seen')}" data-dv="${_dv}" ${lock?'disabled':''} style="flex:0 1 200px!important;width:200px!important;min-width:150px!important;max-width:200px!important;box-sizing:border-box!important;font-size:11.5px!important" onfocus="mfDvFocus(this)" onblur="mfDvBlur(this,${A},${ri})" oninput="mfName(${A},${ri},this.value,this)"><select class="mfg" title="Grade" ${lock?'disabled':''} style="${(String(x.nm||'').trim()||String(x.f||'').trim())?'':'display:none!important;'}font-size:12px!important;flex:0 0 72px!important;width:72px!important;min-width:72px!important;max-width:72px!important;${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value="">—</option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${_dl}</div>`}
+  return `<div class="mfr">${_del}<select title="${esc(x.f||'')}" ${lock?'disabled':''} style="${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value="">—</option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${isPara(l)?mfRng(id,k,j,ri,x,lock):''}${_g}${_add}</div>`}).join('')}
+/* the name slot of a graded row shows "Not seen" while it is empty: the default is display only,
+   it is cleared as soon as the box is focused and it is never stored or printed */
+function mfDvFocus(el){try{if(el&&el.dataset.dv==='1'){el.value='';el.dataset.dv='0'}}catch(e){}}
+function mfDvBlur(el,id,k,j,ri){try{if(!el)return;const v=String(el.value||'').trim();if(!v){el.value='Not seen';el.dataset.dv='1';mfName(id,k,j,ri,'')}else{el.dataset.dv='0'}}catch(e){}}
 function getLeaf(v,k,j){return j==null?v.items[k]:v.items[k].sub[j]}
 function mfRefresh(id,k,j){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),l=getLeaf(v,k,j),key=j==null?k:k+'_'+j;l.res=composeFx(l);
- try{const _pg=document.getElementById('pgw');if(_pg&&window.panelGrid)setTimeout(()=>{try{panelGrid(_pg)}catch(e){}},0)}catch(e){}const _u=/^(Stool|Urine)/i.test((v.items[k]||{}).name||'')?1:0;$('#rc'+key).innerHTML=isCult(l)?cultHtml(l,id,k,j,false):mfHtml(l,id,k,j,false,_u)+abHtml(l,id,k,j,false);const f=flag(l,p),e=$('#fl'+key);if(e){e.className=f;e.textContent=flagTxt(f)}const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value=autoCmt(v.items[k],p);icRefresh(v,k);cdsSoon(id)}
+ try{const _pg=document.getElementById('pgw');if(_pg&&window.panelGrid)setTimeout(()=>{try{panelGrid(_pg)}catch(e){}try{pgCss(_pg)}catch(e){}},0)}catch(e){}const _u=/^(Stool|Urine)/i.test((v.items[k]||{}).name||'')?1:0;$('#rc'+key).innerHTML=isCult(l)?cultHtml(l,id,k,j,false):mfHtml(l,id,k,j,false,_u)+abHtml(l,id,k,j,false);const f=flag(l,p),e=$('#fl'+key);if(e){e.className=f;e.textContent=flagTxt(f)}const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value=autoCmt(v.items[k],p);icRefresh(v,k);cdsSoon(id)}
 function mfSet(id,k,j,ri,fld,val){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j);l.fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];l.fx[ri][fld]=val;if(fld=='f')l.fx[ri].g='';mfRefresh(id,k,j)}
 function rgRefresh(id,k,j){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j),key=j==null?k:k+'_'+j;const c=document.getElementById('rc'+key);if(c)c.innerHTML=resCtl(l,key,false,id,k,j)}
 function rgSet(id,k,j,which,v){const vv=S.visits.find(x=>x.id==id),l=getLeaf(vv,k,j),key=j==null?k:k+'_'+j;const el=document.getElementById('r'+which+key);const clean=String(v).replace(/[^\d.]/g,'');if(el&&el.value!==clean)el.value=clean;const e1=document.getElementById('r1'+key),e2=document.getElementById('r2'+key),a=e1?e1.value.trim():'',b=e2?e2.value.trim():'';l.ov=false;l.res=(a||b)?((a||'0')+'-'+b).replace(/-$/,''):'';const f=flag(l,pat(vv.pid)),fe=document.getElementById('fl'+key);if(fe){fe.className=f;fe.textContent=flagTxt(f)}cdsSoon(id)}
 function rgOv(id,k,j){const vv=S.visits.find(x=>x.id==id),l=getLeaf(vv,k,j);l.ov=!l.ov;l.res=l.ov?'>100':'';rgRefresh(id,k,j);const key=j==null?k:k+'_'+j,f=flag(l,pat(vv.pid)),fe=document.getElementById('fl'+key);if(fe){fe.className=f;fe.textContent=flagTxt(f)}cdsSoon(id)}
 function mfAdd(id,k,j){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j);l.fx=l.fx&&l.fx.length?l.fx:[{f:'',g:''}];l.fx.push({f:'',g:''});mfRefresh(id,k,j)}
 function mfDel(id,k,j,ri){const v=S.visits.find(x=>x.id==id),l=getLeaf(v,k,j);l.fx.splice(ri,1);mfRefresh(id,k,j)}
-function rngSet(key,oc){const a=($('#rga'+key).value||'').trim(),b=($('#rgb'+key).value||'').trim(),ov=/^(over|>|أكثر|اكتر|اكثر)$/i.test(a);$('#res'+key).value=ov?(b?'>'+b:''):(b?a+'-'+b:a);eval(oc)}
+function rngSet(key,oc){const a=($('#rga'+key).value||'').trim();let b=($('#rgb'+key).value||'').trim();const ov=/^(over|>|أكثر|اكتر|اكثر)$/i.test(a);
+ /* "over" means above the upper limit: the to box takes 100 so the report reads >100 */
+ if(ov){const tb=$('#rgb'+key);if(tb&&!String(tb.value||'').trim()){tb.value='100';b='100'}}
+ $('#res'+key).value=ov?(b?'>'+b:''):(b?a+'-'+b:a);eval(oc)}
+/* suggestion list for the from box: type "o" and "over" is offered, pick it and the to box fills 100 */
+function rngSug(el,key){try{
+ const v=String(el&&el.value||'').trim().toLowerCase();
+ const opts=['over','Nil','Occasional'].filter(o=>v&&o.toLowerCase().startsWith(v)&&o.toLowerCase()!==v);
+ let box=document.getElementById('rngsug');
+ if(!v||!opts.length){if(box){box.style.display='none';box.innerHTML=''}return}
+ if(!box){box=document.createElement('div');box.id='rngsug';document.body.appendChild(box)}
+ const r=el.getBoundingClientRect();
+ box.style.cssText='position:fixed;z-index:99999;display:block;background:#fff;border:1px solid #9db3c4;border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.16);font:12px Cairo,system-ui;padding:2px 0;min-width:'+Math.max(70,Math.round(r.width))+'px;left:'+Math.round(r.left)+'px;top:'+Math.round(r.bottom+2)+'px';
+ box.innerHTML=opts.map(o=>'<div onmousedown="event.preventDefault();rngPick(\''+key+'\',\''+o+'\')" style="padding:3px 9px;cursor:pointer">'+o+'</div>').join('');
+}catch(e){}}
+function rngPick(key,val){try{const el=document.getElementById('rga'+key);if(!el)return;el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));rngSugHide();el.focus()}catch(e){}}
+function rngSugHide(){try{const b=document.getElementById('rngsug');if(b){b.style.display='none';b.innerHTML=''}}catch(e){}}
 function rxWord(l){if(!/^ph$/i.test(String((l&&l.name)||'')))return'';const t=String(l&&l.res==null?'':l.res).trim();if(!t)return'';const n=parseFloat(t.replace(',','.'));if(!isFinite(n))return'';return n<7?'Acidic':n>7?'Alkaline':'Neutral'}
 function resCtl(l,key,lock,id,k,j){const oc=`onRes('${id}',${k},${j})`;
  if(l.grades){const _u=/^(Stool|Urine)/i.test(((S.visits.find(x=>x.id==id)||{items:[]}).items[k]||{}).name||'')?1:0;return isCult(l)?cultHtml(l,id,k,j,lock):mfHtml(l,id,k,j,lock,_u)+abHtml(l,id,k,j,lock)}
  if(l.opts&&l.opts.length)return `<select id="res${key}" style="${flag(l,{})=='A'?'color:#c00000;font-weight:bold':''}" ${lock?'disabled':''} onchange="${oc}"><option value="">—</option>${l.opts.map(o=>`<option ${o==l.res?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
- if(l.cnt){const r=String(l.res||'').trim();let a=r,b='';const m=r.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)$/),o=r.match(/^>\s*(\d+(?:\.\d+)?)$/);if(m){a=m[1];b=m[2]}else if(o){a='over';b=o[1]}const d=lock?'disabled':'';return `<span class="rng" dir="ltr"><input type="hidden" id="res${key}" value="${esc(r)}"><input id="rga${key}" list="rgl" value="${esc(a)}" ${d} oninput="rngSet('${key}',\`${oc}\`)" placeholder="from"><i>-</i><input id="rgb${key}" value="${esc(b)}" ${d} oninput="rngSet('${key}',\`${oc}\`)" placeholder="to"></span>`}
+ if(l.cnt){const r=String(l.res||'').trim();let a=r,b='';const m=r.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)$/),o=r.match(/^>\s*(\d+(?:\.\d+)?)$/);if(m){a=m[1];b=m[2]}else if(o){a='over';b=o[1]}const d=lock?'disabled':'';return `<span class="rng" dir="ltr" style="border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important"><input type="hidden" id="res${key}" value="${esc(r)}"><input id="rga${key}" value="${esc(a)}" ${d} style="text-align:center!important" oninput="rngSet('${key}',\`${oc}\`);rngSug(this,'${key}')" onblur="setTimeout(rngSugHide,180)" placeholder="from"><i>-</i><input id="rgb${key}" value="${esc(b)}" ${d} style="text-align:center!important" oninput="rngSet('${key}',\`${oc}\`)" placeholder="to"></span>`}
  if(/^ph$/i.test(String(l.name||''))){const w=rxWord(l);return `<span class="phx"><input id="res${key}" class="rn" style="flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important" value="${esc(l.res)}" placeholder="—" ${lock?'disabled':''} oninput="${oc}"><span class="rxw" id="rx${key}">${w?esc(w):''}</span></span>`}
  return `<input id="res${key}" class="${/^Time /.test(l.name)?'':'rn'}" value="${esc(l.res)}" placeholder="—" ${lock?'disabled':''} oninput="${oc}">`}
 let _cdsT=null;function cdsSoon(id){clearTimeout(_cdsT);_cdsT=setTimeout(()=>cdsRender(id),200)}
@@ -2210,7 +2311,10 @@ function panelGrid(p){try{if(document.getElementById('qmix'))return;
      column), comment block full width under both columns. */
   {
    const byB=t=>info.find(x=>((x.card.querySelector('.gband')||{}).textContent||'').trim().toLowerCase().indexOf(t)===0);
-   const _ph=byB('physical'),_ch=byB('chemical'),_mi=byB('microscopic');
+   const _ch=byB('chemical'),_mi=byB('microscopic');
+   /* the first card carries the panel's title bar instead of a .gband, so the physical block has
+      no band text: take the card the other two did not claim. */
+   const _ph=byB('physical')||info.find(x=>x!==_ch&&x!==_mi);
    if(info.length===3&&_ph&&_ch&&_mi){
     const LW=442,GAPU=10,RW=Math.max(430,PW-LW-GAPU);
     S(g,'display','block');S(g,'height','auto');S(g,'grid-template-columns','none');
@@ -2350,7 +2454,8 @@ function panelGrid(p){try{if(document.getElementById('qmix'))return;
      the wider natural width so neither looks bigger; Parasitology alone on the right. */
   {
    const byB=t=>info.find(x=>((x.card.querySelector('.gband')||{}).textContent||'').trim().toLowerCase().indexOf(t)===0);
-   const _mac=byB('macroscopic'),_mic=byB('microscopic'),_par=byB('parasitology');
+   const _mic=byB('microscopic'),_par=byB('parasitology');
+   const _mac=byB('macroscopic')||info.find(x=>x!==_mic&&x!==_par);
    if(info.length===3&&_mac&&_mic&&_par){
     const tabW=x=>{const t=x.card.querySelector('table.cmp');return t?Math.round(t.getBoundingClientRect().width):0};
     try{p.classList.add('stoolpg')}catch(e){}
@@ -2708,12 +2813,199 @@ function colFix(){if(document.getElementById('qmix'))return; try{
  }
  window._colDbg={RW:RW,NW:Math.round(NW)};if(!window._cfRun){window._cfRun=1;let n=0;const re=()=>{n++;try{colFix()}catch(e){};if(n<4)setTimeout(re,300)};setTimeout(re,300)}
 }catch(e){window._colErr=String(e)}}
-function pgFit(){window._pfN=(window._pfN||0)+1;if(window._pfN>5){try{console.warn('[pgFit] capped: 5 calls in under 800ms')}catch(e){}return}clearTimeout(window._pfT);window._pfT=setTimeout(()=>{window._pfN=0},800);noSpell();microHints();cmPageSync();expandLabels();fitLabelCols();try{wbcFix()}catch(e){}alignRows();fitStrip();try{alrFit()}catch(e){}try{rfFit()}catch(e){}const w=$('#pgw');if(!w)return;const p=[...w.children].find(x=>x.style.display!='none');if(!p)return;p.style.zoom=1;p.classList.remove('tight','tight2');const _tb=p.querySelector('.ph2 b');p.classList.toggle('urpg',!!(_tb&&/^Urine Complete Analysis/.test(_tb.textContent)));document.body.classList.toggle('cbcfullpage',!!(_tb&&/^CBC/.test(_tb.textContent)));try{cFit(p)}catch(e){}try{panelGrid(p)}catch(e){}const _rf=w.closest('.rflexm');const _pn=w.parentElement&&w.parentElement.querySelector('.pgn');let a=w.clientHeight;if(_rf){const rh=_rf.clientHeight;const ph=_pn?_pn.getBoundingClientRect().height:0;if(rh>50)a=Math.max(120,Math.floor(rh-ph-6))}try{colFix()}catch(e){}try{qAc()}catch(e){}try{qPad()}catch(e){}try{qCmStrip()}catch(e){}}
+/* Fixed result grid: the columns never depend on the content and never exceed the card.
+   name takes the rest; unit / input / flag / range are fixed widths; the table is 100% of the
+   card with border-box, so the reference range can never leave the card. Nothing here measures
+   anything, so running it again changes nothing on screen. */
+function pgLock(p){try{
+ if(!p.__pgLockT){p.__pgLockT=setTimeout(function(){try{
+  const tabs=[...p.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table'));
+  tabs.forEach(t=>{if(t.dataset.pgw)return;const w=Math.round(t.getBoundingClientRect().width);if(w<50)return;
+   t.dataset.pgw=String(w);t.style.setProperty('table-layout','fixed','important');
+   t.style.setProperty('width',w+'px','important');t.style.setProperty('min-width',w+'px','important');t.style.setProperty('max-width',w+'px','important')});
+ }catch(e){}},700)}
+}catch(e){}}
+function pgStyle(){try{if(document.getElementById('pgSty'))return;const st=document.createElement('style');st.id='pgSty';
+ /* Entry screens only (#pgw). Rows are compacted so a panel finishes above the comment strip
+    instead of running under it: 26px row, 20px input with 3px clear above and below the line,
+    22px select. The printed report is a separate document and never sees this. */
+ st.textContent='#pgw table.cmp td input:not([type=checkbox]):only-of-type{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:3px 0!important}'
+ +'#pgw table.cmp tr{height:26px!important}'
+ +'#pgw table.cmp td{height:26px!important;padding-top:0!important;padding-bottom:0!important;vertical-align:middle!important}'
+ +'#pgw table.cmp td input:not([type=checkbox]):not([type=radio]){height:20px!important;min-height:20px!important;line-height:18px!important;padding-top:0!important;padding-bottom:0!important;margin:3px 0!important;box-sizing:border-box!important}'
+ +'#pgw table.cmp td select{height:22px!important;min-height:22px!important;max-height:22px!important;line-height:20px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}'
+ +'#pgw table.cmp td .mfr{height:22px!important;margin:0!important;display:flex!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center!important}'
+ +'#pgw table.cmp td .mfr select{flex:0 0 auto!important}'
+ +'#pgw table.cmp td .mfr input.mfc{flex:0 0 60px!important;width:60px!important;min-width:60px!important;max-width:60px!important}'
+ +'#pgw table.cmp td .mfr span.rng{display:flex!important;align-items:center!important;gap:2px!important;flex:0 0 150px!important;width:150px!important;min-width:150px!important}'
+ +'#pgw table.cmp span.rng input{text-align:center!important}'
+ +'#pgw table.cmp td .mfr span.rng input{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important}'
+ +'html body #mbox #pgw table.cmp td .mfr.mfrp select{font-size:12px!important;padding:0 4px!important;flex:0 0 auto!important}'
+ +'html body #mbox #pgw table.cmp td .mfr.mfrp input.mfo{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;font-size:11.5px!important;padding:0 6px!important;box-sizing:border-box!important;height:22px!important;min-height:22px!important;line-height:20px!important;margin:0!important}';
+ document.head.appendChild(st)}catch(e){}}
+/* Urine and Stool: two columns instead of three, placed on the grid so no card is moved in the
+   DOM (moving cards makes the app's own render and this pass fight each other). Card 1 sits on
+   top of card 2 in the left column and card 3 fills the right column. */
+function pgTwoCol(p){try{
+ const W=(e,k,v)=>e.style.setProperty(k,v,'important');
+ const nm=((p.querySelector('.qbnmv')||{}).textContent||'').trim();
+ if(!/^(Urine|Stool)/i.test(nm))return;
+ const g=p.querySelector('.gcs');if(!g)return;
+ const cards=[...g.querySelectorAll('.gcard')].filter(c=>!c.parentElement.closest('.gcard'));
+ if(cards.length!==3)return;
+ W(g,'display','grid');try{g.classList.add('pgtwo')}catch(e){}
+ /* Urine: the two cards are equal (user decision). Stool: the right card holds the parasitology
+    rows (select + from/to + range), so it takes a little more than half; the left column only
+    carries labels, selects and the cell-count rows */
+ const _eqc=/^Urine/i.test(nm);
+ W(g,'grid-template-columns',_eqc?'minmax(0,1fr) minmax(0,1fr)':'minmax(0,0.86fr) minmax(0,1.14fr)');
+ W(g,'gap','10px');
+ W(g,'align-items','start');
+ [[cards[0],'1','1','auto'],[cards[1],'1','2','auto'],[cards[2],'2','1 / span 2','stretch']].forEach(([c,col,row,al])=>{
+  W(c,'grid-column',col);W(c,'grid-row',row);W(c,'width','100%');W(c,'min-width','0');
+  W(c,'box-sizing','border-box');W(c,'align-self',al);
+  const cg=c.querySelector('.cg');if(cg){W(cg,'width','100%');W(cg,'min-width','0');W(cg,'max-width','none')}
+  [...c.querySelectorAll('.cgcol')].forEach(col2=>{W(col2,'width','100%');W(col2,'min-width','0');W(col2,'max-width','none')});
+ });
+}catch(e){window.__pg2cErr=String(e&&e.message)}}
+function pgCss(p){try{
+ if(!p||p.__pgcssLock)return;
+ /* the mutation observer calls this again after every style change; a layout that keeps
+    re-measuring itself could ping-pong forever, so cap the runs per panel per window */
+ const _t0=Date.now();if(!p.__pgC){p.__pgC={n:0,t:0}}
+ if(_t0-p.__pgC.t>600){p.__pgC.t=_t0;p.__pgC.n=0}
+ p.__pgC.n++;if(p.__pgC.n>20)return;
+ try{pgStyle()}catch(e){}
+ try{pgTwoCol(p)}catch(e){}
+ const _pt=((p.querySelector('.ph2')||{}).textContent||'').replace(/\s+/g,' ').trim();
+ const tabs=[...p.querySelectorAll('table.cmp')].filter(t=>!t.parentElement.closest('table.cmp'));
+ if(!tabs.length)return;
+ p.__pgcssLock=1;
+ /* stop watching while this pass writes its own styles, or every write schedules another pass */
+ try{if(p.__pgcssObs)p.__pgcssObs.disconnect()}catch(e){}
+ tabs.forEach(t=>{
+  const n5=!!t.querySelector('tr>td:nth-child(5)');
+  const _cw=Math.round(((t.closest('.gcard')||t.parentElement).getBoundingClientRect().width)||569);
+  let _mx=0;
+  try{const _cv=document.createElement('canvas').getContext('2d');
+   const _c0=t.querySelector('tr>td');if(_c0){const _cs=getComputedStyle(_c0);_cv.font=_cs.fontWeight+' '+_cs.fontSize+' '+_cs.fontFamily}
+   t.querySelectorAll('tr').forEach(tr=>{const c=tr.children[0];if(!c||c.tagName!=='TD'||tr.children.length<3)return;
+    const _t=(c.textContent||'').trim();if(!_t)return;const w=_cv.measureText(_t).width;if(w>_mx)_mx=w})}catch(e){}
+  /* a card narrower than 520px (the side-by-side urine / stool cards) gets a compact control
+     column, so the five columns still add up to the card and nothing spills over its neighbour */
+  const _nar=_cw<520;
+  /* a value cell that holds a select needs room for the option text plus the + control, so only
+     the plain input cells of a narrow card shrink to 110px */
+  const _hasSel=!!t.querySelector('td select');
+  let _vw=(_nar&&!_hasSel)?110:150;const _uw=_nar?50:62,_fw=_nar?18:24;
+  /* the reference range is clinical information: on a narrow card it gets the width its own text
+     needs (up to 30% of the card) before the name column takes the rest */
+  let _rgW=0;
+  if(_nar){try{const _cv2=document.createElement('canvas').getContext('2d');
+   t.querySelectorAll('tr').forEach(tr=>{const c=tr.children;if(c.length<3||c[0].tagName!=='TD')return;
+    const lc=c[c.length-1];const txt=(lc.textContent||'').trim();if(!txt)return;const cs=getComputedStyle(lc);
+    _cv2.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const w=_cv2.measureText(txt).width;if(w>_rgW)_rgW=w})}catch(e){}}
+  const _rmin=_nar?Math.min(Math.max(64,Math.ceil(_rgW)+22),Math.round(_cw*0.3)):80;
+  const _nmin=_nar?56:90;
+  if(_nar){const room=_cw-_rmin-_uw-_fw-_nmin;if(room<_vw)_vw=Math.max(96,room)}
+  /* and if the longest label still does not fit, take the room from the value column (never below
+     88px) so a test name is not cut off */
+  const _hasRng=!!t.querySelector('td span.rng')||!!t.querySelector('td input + input');
+  /* a parasite row carries the result select plus its count box (input.mfc) side by side */
+  const _hasMfc=!!t.querySelector('td .mfc');
+  if(_hasMfc)_vw=Math.max(_vw,218);
+  /* select (150) + the from/to widget (150) + the gap between them */
+  const _hasMfrRng=!!t.querySelector('td .mfr span.rng');
+  if(_hasMfrRng)_vw=Math.max(_vw,314);
+  /* a graded row puts the grade in a small box and the organism name in the wide one, so the
+     value column takes whatever the name and the reference leave */
+  const _hasMfrP=!!t.querySelector('td .mfr.mfrp');
+  if(_nar&&!_hasRng&&!_hasMfrRng){try{const _cv3=document.createElement('canvas').getContext('2d');let _nmN=0;
+   t.querySelectorAll('tr').forEach(tr=>{const c=tr.children;if(c.length<3||c[0].tagName!=='TD')return;
+    const cs=getComputedStyle(c[0]);_cv3.font=cs.font||(cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily);
+    const w=_cv3.measureText((c[0].textContent||'').trim()).width+16;if(w>_nmN)_nmN=w});
+   const avail=_cw-_uw-_fw-_rmin;
+   if(_nmN>0&&_vw+_nmN>avail)_vw=Math.max(88,Math.round(avail-_nmN))}catch(e){}}
+  /* a from/to range cell holds two inputs and needs its full width back */
+  if(_hasRng&&!_hasMfrRng)_vw=Math.max(_vw,150);
+  const _fix=n5?(_vw+_fw+_uw):(_vw+_uw);
+  const _nmax=Math.max(_nmin,Math.min(Math.round(_cw*0.5),_cw-_fix-_rmin-2));
+  let _nm=Math.max(_nmin,Math.min(Math.round(_mx)+14,_nmax));
+  if(_hasMfrP){
+   /* graded row: organism name then the small grade box. On a narrow card the two controls are
+      exactly the value column, so the label column keeps the rest; on a wide card the name fills
+      what the name column and the reference leave */
+   const _fix3=_fw+_uw;
+   const _narrowPanel=!!p.querySelector('.gcs.pgtwo');
+   if(_narrowPanel&&_cw>=560){_vw=288;_nm=Math.max(_nmin,Math.round(_cw-_fix3-_vw-76))}
+   else{const _left=Math.round(_cw-_fix3-_rmin-150);
+    if(_left>_nmin&&_nm>_left)_nm=_left;
+    const _v2=Math.round(_cw-_fix3-_nm-_rmin);
+    _vw=Math.max(150,Math.min(380,_v2))}
+  }
+  const _fix2=n5?(_vw+_fw+_uw):(_vw+_uw);
+  let _rg=Math.max(_rmin,_cw-_fix2-_nm);
+  if(_hasMfrP){const _sum=_nm+_vw+(_fw+_uw)+_rg;if(_sum>_cw){_nm=Math.max(_nmin,_nm-(_sum-_cw));_rg=Math.max(_rmin,_cw-_fix2-_nm)}}
+  const W=n5?[_nm+'px',_vw+'px',_fw+'px',_uw+'px',_rg+'px']:[_nm+'px',_vw+'px',_uw+'px',_rg+'px'];
+  let cg=t.querySelector('colgroup');
+  if(!cg){cg=document.createElement('colgroup');t.insertBefore(cg,t.firstChild)}
+  const same=cg.dataset.pgcss==='1'&&cg.children.length===W.length&&[...cg.children].every((c,i)=>c.style.width===W[i]);
+  if(!same){cg.innerHTML='';W.forEach(w=>{const c=document.createElement('col');c.style.setProperty('width',w,'important');cg.appendChild(c)});cg.dataset.pgcss='1'}
+  t.style.setProperty('table-layout','fixed','important');
+  t.style.setProperty('width','100%','important');
+  t.style.setProperty('min-width','0','important');
+  t.style.setProperty('max-width','none','important');
+  t.style.setProperty('box-sizing','border-box','important');
+  t.querySelectorAll('tr').forEach(tr=>{let cs=[...tr.children];
+   if(cs.length>3&&cs[0]&&cs[0].tagName==='TD'){const _lc=cs[cs.length-1];
+    if(!(_lc.textContent||'').trim()&&!_lc.querySelector('input,select,button,a')&&!/\brg\b/.test(_lc.className||'')){tr.removeChild(_lc);cs=[...tr.children]}}
+   if(n5&&cs.length===4&&cs[0]&&cs[0].tagName==='TD'&&cs[3]&&/\brg\b/.test(cs[3].className||'')){const _td=document.createElement('td');_td.className='un';tr.insertBefore(_td,cs[3]);cs=[...tr.children]}
+   [...tr.children].forEach((c,i)=>{
+   if(c.tagName!=='TD')return;
+   c.style.removeProperty('width');c.style.removeProperty('min-width');c.style.removeProperty('max-width');
+   c.style.setProperty('box-sizing','border-box','important');
+   if(i===0){const _u=c.querySelector('span.unu'),_un=tr.children[3];
+    if(_un&&_un.tagName==='TD'&&/\bun\b/.test(_un.className||'')){if(_u&&!(_un.textContent||'').trim())_un.textContent=_u.textContent;
+     _un.style.setProperty('display','table-cell','important');_un.style.setProperty('padding-left','6px','important');_un.style.setProperty('text-align','left','important');
+     if(_u)_u.style.display='none'}
+    c.style.setProperty('overflow','hidden','important');c.style.setProperty('text-overflow','ellipsis','important');c.style.setProperty('white-space','nowrap','important');
+    c.style.setProperty('padding-left','10px','important')}
+   if(i===tr.children.length-1){c.style.setProperty('padding-right','10px','important');
+    c.style.setProperty('white-space','nowrap','important');c.style.setProperty('overflow','hidden','important');c.style.setProperty('text-overflow','ellipsis','important');
+    c.style.setProperty('text-align','right','important');c.style.setProperty('font-variant-numeric','tabular-nums','important');
+    try{const _t=(c.textContent||'').trim();if(!c.querySelector('a,br,select,input')&&/^[\d.]+\s*[-\u2013]\s*[\d.]+$/.test(_t))c.textContent=_t.replace(/\s*[-\u2013]\s*/,' - ')}catch(e){}}
+  })});
+  /* compact rows: inline with !important so nothing in the app's own CSS or an earlier fit pass
+     can put the height back. 26px row = 20px input + 3px clear above and below the row line. */
+  t.querySelectorAll('tr').forEach(tr=>{tr.style.setProperty('height','26px','important')});
+  t.querySelectorAll('td').forEach(td=>{td.style.setProperty('height','26px','important');
+   td.style.setProperty('padding-top','0','important');td.style.setProperty('padding-bottom','0','important');
+   td.style.setProperty('vertical-align','middle','important');
+   td.style.setProperty('line-height','24px','important')});
+  t.querySelectorAll('td input').forEach(i=>{if(i.type==='checkbox'||i.type==='radio')return;
+   i.style.setProperty('height','20px','important');i.style.setProperty('min-height','20px','important');
+   i.style.setProperty('line-height','18px','important');i.style.setProperty('padding-top','0','important');
+   i.style.setProperty('padding-bottom','0','important');i.style.setProperty('margin','3px 0','important')});
+  t.querySelectorAll('td select').forEach(se=>{se.style.setProperty('height','22px','important');
+   se.style.setProperty('min-height','22px','important');se.style.setProperty('max-height','22px','important');
+   se.style.setProperty('line-height','20px','important');se.style.setProperty('padding-top','0','important');
+   se.style.setProperty('padding-bottom','0','important')});
+  t.querySelectorAll('td .mfr').forEach(mf=>{mf.style.setProperty('height','22px','important');mf.style.setProperty('margin','0','important')});
+  t.querySelectorAll('td').forEach(td=>{const ins=[...td.querySelectorAll('input')];
+   if(ins.length===1&&ins[0].type!=='checkbox'&&!td.querySelector('select')){const i=ins[0];
+    i.style.setProperty('width','100%','important');i.style.setProperty('max-width','100%','important');
+    i.style.setProperty('box-sizing','border-box','important');i.style.setProperty('margin','3px 0','important')}});
+ });
+ p.__pgcssLock=0;
+ if(!p.__pgcssObs){try{p.__pgcssObs=new MutationObserver(function(){try{pgCss(p)}catch(e){}})}catch(e){}}
+ try{p.__pgcssObs.observe(p,{subtree:true,attributes:true,attributeFilter:['style'],childList:true})}catch(e){}
+}catch(e){try{p.__pgcssLock=0}catch(_){}window.__pgcssErr=String(e&&e.message)}}
+function pgFit(){window._pfN=(window._pfN||0)+1;if(window._pfN>5){try{console.warn('[pgFit] capped: 5 calls in under 800ms')}catch(e){}return}clearTimeout(window._pfT);window._pfT=setTimeout(()=>{window._pfN=0},800);noSpell();microHints();cmPageSync();expandLabels();fitLabelCols();try{wbcFix()}catch(e){}alignRows();fitStrip();try{alrFit()}catch(e){}try{rfFit()}catch(e){}const w=$('#pgw');if(!w)return;const p=[...w.children].find(x=>x.style.display!='none');if(!p)return;p.style.zoom=1;p.classList.remove('tight','tight2');const _tb=p.querySelector('.ph2 b');p.classList.toggle('urpg',!!(_tb&&/^Urine Complete Analysis/.test(_tb.textContent)));document.body.classList.toggle('cbcfullpage',!!(_tb&&/^CBC/.test(_tb.textContent)));try{cFit(p)}catch(e){}try{panelGrid(p)}catch(e){}const _rf=w.closest('.rflexm');const _pn=w.parentElement&&w.parentElement.querySelector('.pgn');let a=w.clientHeight;if(_rf){const rh=_rf.clientHeight;const ph=_pn?_pn.getBoundingClientRect().height:0;if(rh>50)a=Math.max(120,Math.floor(rh-ph-6))}try{colFix()}catch(e){}try{qAc()}catch(e){}try{qPad()}catch(e){}try{qCmStrip()}catch(e){}try{pgCss(p)}catch(e){}}
 function _cmCtx(){const n=(window._pgI||0);const pe=$('#pg'+n);if(!pe)return null;let k=pe.dataset.k;
  if(k===''||k===undefined||k===null){const t=pe.querySelector('td[id^="rc"]');const m=t&&/^rc(\d+)$/.exec(t.id);if(m)k=m[1]}if(k===''||k===undefined||k===null)return null;const tt=pe.querySelector('.ph2 b');const v=S.visits.find(x=>x.id==window._rv);if(!v)return null;const it=v.items[k];if(!it)return null;return{k:+k,it:it,key:String((tt&&tt.textContent||'').trim()),pid:v.pid}}
 function cmPageSync(){try{document.querySelectorAll('textarea.cm').forEach(t=>{if(t.dataset.ed!='1'&&t.value&&String(t.value).trim()==String(autoCmt((S.visits.find(x=>x.id===window._rv)||{items:[]}).items[(t.id||'').replace('cm','')]||{},pat((S.visits.find(x=>x.id===window._rv)||{}).pid))).trim())t.value=''})}catch(e){}try{alertSync()}catch(e){}try{virSync()}catch(e){}const q=_cmCtx();{const _hh=document.getElementById('hcbhost');if(_hh){_hh.classList.remove('cbcfull');_hh.classList.toggle('cbcstrip',!!(q&&/^CBC/.test(q.it.name)))}}const all=document.querySelectorAll('#hcbhost .cmw');if(!q){[].forEach.call(all,w=>{w.style.setProperty('display','none','important')});[].forEach.call(document.querySelectorAll('#hcbhost .icw'),x=>x.style.setProperty('display','none','important'));return}const icAll=document.querySelectorAll('#hcbhost .icw');[].forEach.call(icAll,x=>x.style.setProperty('display','none','important'));const _st=document.querySelector('.hcbstrip');const iw=$('#icw'+q.k);let _icOn=false;if(iw){iw.style.setProperty('display','none','important')}/* merged into the suggestion card */if(_st){if(_icOn)_st.classList.add('withic');else _st.classList.remove('withic')}const _sg=document.querySelector('#hcbhost .hcbsug');if(_sg)_sg.style.setProperty('display','none','important');const w=$('#cmw'+q.k);[].forEach.call(all,x=>{if(x!==w)x.style.setProperty('display','none','important')});if(w){w.style.setProperty('display','flex','important');{const _al=document.getElementById('cbcAlerts');if(_al&&_al.parentNode!==w)w.appendChild(_al)}const sm=w.querySelector('small');if(sm)sm.textContent=(q.key||(q.it&&q.it.name)||'')+':'}const ta=$('#cm'+q.k);if(!ta)return;if(ta.dataset.pgk===q.key)return;const st=q.it.pcm||(q.it.pcm={});const own=(q.key===q.it.name);if(own){let _cv=(q.it.comment!==undefined?q.it.comment:autoCmt(q.it,pat(q.pid)));if(q.it.name=='Semen Analysis')_cv=String(_cv||'').replace(/Reference values: WHO 5th edition[^.]*\.[^.]*\.[^.]*\.(\s*Total count[^.]*\.)?(\s*Total motility[^.]*\.)?/i,'').trim();ta.value=_cv;ta.dataset.ed=(q.it.comment!==undefined)?'1':'0'}else{ta.value=(st[q.key]!==undefined?st[q.key]:'');ta.dataset.ed=(st[q.key]!==undefined)?'1':'0'}ta.dataset.pgk=q.key;ta.style.setProperty('height','auto','important');ta.style.setProperty('height',Math.min(104,Math.max(52,ta.scrollHeight+4))+'px','important')}
 function cmEdit(t){t.dataset.ed='1';t.style.setProperty('height','auto','important');t.style.setProperty('height',Math.min(52,Math.max(32,t.scrollHeight+4))+'px','important');const q=_cmCtx();if(!q)return;if(q.key===q.it.name)q.it.comment=t.value;else{const st=q.it.pcm||(q.it.pcm={});st[q.key]=t.value}}
-function pgSet(n){const N=window._pgN||0;if(n<0||n>=N)return;window._pgI=n;for(let i=0;i<N;i++){const e=$('#pg'+i);if(e)e.style.display=i==n?'':'none';const b=$('#pgb'+i);if(b)b.className='pgb'+(i==n?' on':'')}const T=window._pgTests||[];T.forEach((idx,j)=>{const on=idx.includes(n);const m=$('#pgm'+j);if(m)m.className='pgb'+(on?' on':'');const s=$('#pgs'+j);if(s){s.style.display=on?'':'none';if(on){const _pe=$('#pg'+n);const _ph=_pe?_pe.querySelector('.ph2'):null;if(_ph&&s.parentNode!==_ph){const _sm=_ph.querySelector('small');_ph.insertBefore(s,_sm||null)}}}});cmPageSync();pgFit()}
+function pgSet(n){const N=window._pgN||0;if(n<0||n>=N)return;window._pgI=n;for(let i=0;i<N;i++){const e=$('#pg'+i);if(e)e.style.display=i==n?'':'none';const b=$('#pgb'+i);if(b)b.className='pgb'+(i==n?' on':'')}const T=window._pgTests||[];T.forEach((idx,j)=>{const on=idx.includes(n);const m=$('#pgm'+j);if(m)m.className='pgb'+(on?' on':'');const s=$('#pgs'+j);if(s){s.style.display=on?'':'none';if(on){const _pe=$('#pg'+n);const _ph=_pe?_pe.querySelector('.ph2'):null;if(_ph&&s.parentNode!==_ph){const _sm=_ph.querySelector('small');_ph.insertBefore(s,_sm||null)}}}});cmPageSync();pgFit();[60,250,600,1200].forEach(function(_t){setTimeout(function(){try{const _p=[...document.querySelectorAll('#pgw .pg')].find(x=>x.style.display!='none');if(_p)pgCss(_p)}catch(e){}},_t)})}
 function pgGo(d){pgSet((window._pgI||0)+d)}
 window.addEventListener('resize',()=>setTimeout(pgFit,50));
 document.addEventListener('keydown',e=>{if(!e.altKey||!$('#pgw')||$('#modal').style.display=='none')return;if(e.key=='ArrowLeft'){e.preventDefault();pgGo(1)}else if(e.key=='ArrowRight'){e.preventDefault();pgGo(-1)}});
@@ -5074,6 +5366,9 @@ function nmwAll(){try{
    var vc=tr.children[idxIn];
    if(vc){vc.style.setProperty('padding-left','0','important');vc.style.setProperty('padding-right','0','important')}
    if(vc){var vi=vc.querySelector('input,select');
+    /* a graded row (name slot + grade list) sizes its own two controls: the name box keeps the
+       width the row template gives it so a long organism name is not cut */
+    if(vi&&vi.classList&&vi.classList.contains('mfo'))vi=null;
     if(vi){vi.style.setProperty('width',(VW-4)+'px','important');vi.style.setProperty('min-width',(VW-4)+'px','important');vi.style.setProperty('max-width',(VW-4)+'px','important');vi.style.setProperty('box-sizing','border-box','important');vi.style.setProperty('margin','0','important')}}});
   var bad=[];rows.forEach(function(tr){var td=tr.children[0];if(td&&td.scrollWidth>td.clientWidth+2)bad.push(td.textContent.trim())});
   window._nmwBad=(window._nmwBad||[]).concat(bad);
