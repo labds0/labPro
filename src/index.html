@@ -6335,4 +6335,19 @@ html body #mbox #pgw .gcard table.cmp.dn tbody tr>td:nth-child(2)>select,
 html body #mbox #pgw .gcard table.cmp.dn tbody tr>td:nth-child(2) .mfr>input,
 html body #mbox #pgw .gcard table.cmp.dn tbody tr>td:nth-child(2) .mfr>select{
  width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
-</style></body></html>
+</style><script id="typelock">
+(function(){
+ if(window.__tlInstalled)return;window.__tlInstalled=1;
+ window.__tl=0;
+ var mark=function(e){try{var t=e.target;if(t&&t.closest&&t.closest('#pgw'))window.__tl=Date.now()}catch(_){}};
+ document.addEventListener('input',mark,true);
+ document.addEventListener('keydown',mark,true);
+ var names=['pgFit','panelGrid','mfFit','alignRows','cFit','fitAll'];
+ var busy=0;
+ var wrap=function(){names.forEach(function(n){var o=window[n];
+   if(typeof o!=='function'||o.__w)return;
+   var f=function(){if(window.__tl&&Date.now()-window.__tl<450)return;return o.apply(this,arguments)};
+   f.__w=1;window[n]=f})};
+ wrap();addEventListener('DOMContentLoaded',wrap);setInterval(wrap,1000);
+})();
+</script></body></html>
