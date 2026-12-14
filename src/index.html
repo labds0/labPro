@@ -189,12 +189,13 @@ p.mut,.mut{color:#4b5563}body.night button.s,body.night button.r,body.night butt
 </style>
 <script>(function(){const P=s=>{const m=s&&s.match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};const bl=(f,b)=>({r:f.r*f.a+b.r*(1-f.a),g:f.g*f.a+b.g*(1-f.a),b:f.b*f.a+b.b*(1-f.a),a:1});const Lm=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};const cr=(a,b)=>{const x=Lm(a),y=Lm(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 function bgOf(el){const ls=[];let e=el;while(e&&e.nodeType==1){const cs=getComputedStyle(e);if(cs.backgroundImage&&/gradient|url/.test(cs.backgroundImage))return null;const c=P(cs.backgroundColor);if(c&&c.a>0){ls.push(c);if(c.a>=1)break}e=e.parentElement}let b={r:255,g:255,b:255,a:1};for(let i=ls.length-1;i>=0;i--)b=bl(ls[i],b);return b}
-function fix(el){if(el.closest&&el.closest('.pnm'))return;const cs=getComputedStyle(el);if(cs.display=='none'||cs.visibility=='hidden')return;const fg=P(cs.color);if(!fg)return;const b=bgOf(el);if(!b)return;let o=1,e=el;while(e&&e.nodeType==1){o*=+getComputedStyle(e).opacity;e=e.parentElement}if(o<.99)return;const f=bl(fg,b);if(cr(f,b)>=4.6)return;const w={r:255,g:255,b:255},d={r:16,g:24,b:32};const c=cr(w,b)>=cr(d,b)?'#fff':'#101820';el.style.setProperty('color',c,'important');el.setAttribute('data-ac','1')}
+function fix(el){if(el.closest&&el.closest('.pnm'))return;if(el.closest&&el.closest('#home .tl'))return;if(el.closest&&el.closest('#mbox .ptbar .ptr1 .pchip'))return;const cs=getComputedStyle(el);if(cs.display=='none'||cs.visibility=='hidden')return;const fg=P(cs.color);if(!fg)return;const b=bgOf(el);if(!b)return;let o=1,e=el;while(e&&e.nodeType==1){o*=+getComputedStyle(e).opacity;e=e.parentElement}if(o<.99)return;const f=bl(fg,b);if(cr(f,b)>=4.6)return;const w={r:255,g:255,b:255},d={r:16,g:24,b:32};const c=cr(w,b)>=cr(d,b)?'#fff':'#101820';el.style.setProperty('color',c,'important');el.setAttribute('data-ac','1')}
 function pass(){const hold=document.getElementById('prevov');['#main','#modal'].forEach(s=>{const r=document.querySelector(s);if(!r)return;r.querySelectorAll('*').forEach(el=>{const t=el.tagName;if(t=='SCRIPT'||t=='STYLE'||t=='svg'||t=='path'||el.closest('svg'))return;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT'){if(el.type=='checkbox'||el.type=='radio')return;fix(el);return}let own=false;for(const n of el.childNodes)if(n.nodeType==3&&n.textContent.trim()){own=true;break}if(own)fix(el)})})}
 let q=0,busy=0;const sched=()=>{if(q)return;q=1;setTimeout(()=>{q=0;busy=1;try{pass()}catch(e){}busy=0},120)};
 new MutationObserver(m=>{if(busy)return;sched()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 new MutationObserver(()=>{document.querySelectorAll('[data-ac]').forEach(e=>{e.style.removeProperty('color');e.removeAttribute('data-ac')});sched()}).observe(document.body||document.documentElement,{attributes:true,attributeFilter:['class']});
 window.__acPass=pass})();</script>
+<style id="phfix">html body #mbox #pgw .cmp.dn td.rg.phref,html body #mbox #pgw .cmp td.rg.phref{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;overflow:hidden!important;line-height:1.35!important;font-size:10.5px!important;text-align:left!important;vertical-align:top!important;min-width:0!important;max-width:100%!important}</style>
 <style id="tmcss">.tmw{display:flex;flex-direction:column;gap:8px}.swp{display:flex;align-items:center;gap:14px;border:2px solid #b8c6d6;border-radius:12px;padding:6px 16px;background:#f3f7fb;color:#1d2733}.swp h4{margin:0;min-width:90px}.swd{font-size:40px;font-weight:700;color:#0f3d5e;flex:1;text-align:center}.swp button,.tmhd button{margin:0}.tmhd{display:flex;justify-content:space-between;align-items:center}.tmhd h4{margin:0}.tmhd span{display:flex;gap:8px}.tmg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:156px;gap:8px}.tmb{border:2px solid #b8c6d6;border-radius:10px;padding:6px 8px;background:#fff;color:#1d2733;display:flex;flex-direction:column;gap:4px;min-width:0}.tmb.run{background:#e8f6ee;border-color:#1f7a49}.tmb.done{background:#fde8e6;border-color:#c0392b;animation:tmfl 1s infinite}@keyframes tmfl{50%{background:#fff}}.tmh{display:flex;gap:4px;align-items:center}.tmn{flex:1;min-width:0;height:26px!important;min-height:0!important;padding:1px 5px!important;font-size:12.5px!important;font-weight:700;margin:0!important}.tmx{padding:0 8px!important;min-height:0!important;height:26px;margin:0!important}.tmt{font-size:28px;font-weight:700;color:#8a2f5c;text-align:center;flex:1;display:flex;align-items:center;justify-content:center}.tmm{display:flex;gap:6px;align-items:center;font-size:12px}.tmm span{white-space:nowrap}.tmm input{height:26px!important;min-height:0!important;padding:1px 5px!important;font-size:13px!important;flex:1;min-width:0;margin:0!important}.tmk{display:flex;gap:6px}.tmk button{flex:1;margin:0;height:34px;min-height:0;padding:0 4px;line-height:1;font-size:13px}body.night .swp{background:#1a3358;color:#e6edf7;border-color:#35588f}body.night .swd{color:#fff}body.night .tmhd h4,body.night .swp h4{color:#e6edf7}body.night .tmb{background:#1a3358;color:#e6edf7;border-color:#35588f}body.night .tmb.run{background:#17402f;border-color:#3ecf8e}body.night .tmb.done{background:#4a2330;border-color:#ff7b72}body.night .tmt{color:#ffd0e6}body.night .tmm,body.night .tmm span{color:#dbe7f7}</style>
 <style id="polish">
 /* ===== QLS polish: login, focus, minimum readable sizes ===== */
@@ -507,7 +508,142 @@ window.qAc=function(){
 };
 
 </script>
-</head><body><script>try{if(localStorage.getItem('qls_theme')!=='day')document.body.classList.add('night')}catch(e){document.body.classList.add('night')}document.body.classList.add('big')</script>
+<style id="dir1">
+/* Direction 1 - light medical identity (approved 14 Dec 2026).
+   Colours, typography and button styling only: no sizes, no layout, no print rules.
+   Day and night both read from the same tokens, so night mode keeps working. */
+:root{
+--d1-bg:#f4f7fb;--d1-surf:#ffffff;--d1-line:#dbe4ee;--d1-line2:#cfdce9;
+--d1-ink:#1c2b3a;--d1-ink2:#14456f;--d1-mut:#5b7288;
+--d1-acc:#1f6feb;--d1-soft:#e8f0fa;--d1-band:#eef4fb;
+--d1-bad:#b3261e;--d1-warn:#8a5a00;--d1-ok:#1f7a49;
+--d1-top:#ffffff;--d1-topfg:#1c2b3a;--d1-in:#ffffff;--d1-mutbg:#f7fafd;
+/* remap the program skin tokens to the same identity */
+--q-bg:#f4f7fb;--q-top:#ffffff;--q-top-fg:#1c2b3a;--q-surface:#ffffff;--q-line:#dbe4ee;--q-bar:#eef4fb;--q-bar-fg:#14456f;--q-fg:#1c2b3a;--q-muted:#5b7288;--q-muted2:#5b7288;--q-in:#ffffff;--q-in-line:#cfdce9;--q-acc:#1f6feb;--q-acc-ink:#12457f;
+}
+body.night{
+--d1-bg:#0f1c2e;--d1-surf:#152438;--d1-line:#24374f;--d1-line2:#2c4560;
+--d1-ink:#e6edf7;--d1-ink2:#a9c8ef;--d1-mut:#8ea6bf;
+--d1-acc:#4b8ff5;--d1-soft:#1b2f4a;--d1-band:#1a2b42;
+--d1-top:#0d1929;--d1-topfg:#e6edf7;--d1-in:#eef3fa;--d1-mutbg:#122032;
+--q-bg:#0f1c2e;--q-top:#0d1929;--q-top-fg:#e6edf7;--q-surface:#152438;--q-line:#24374f;--q-bar:#1a2b42;--q-bar-fg:#a9c8ef;--q-fg:#e6edf7;--q-muted:#8ea6bf;--q-in:#eef3fa;--q-in-line:#2c4560;--q-acc:#4b8ff5;
+}
+/* ---- shell ---- */
+html body,html body #app,html body #main{background:var(--d1-bg)!important;color:var(--d1-ink)!important}
+html body #top{background:var(--d1-top)!important;color:var(--d1-topfg)!important;border-bottom:1px solid var(--d1-line)!important}
+html body #top .hb{background:var(--d1-soft)!important;color:var(--d1-ink2)!important;border:1px solid var(--d1-line2)!important;border-radius:8px!important;font-weight:700!important}
+html body #top .hb:hover{background:var(--d1-acc)!important;color:#fff!important;border-color:var(--d1-acc)!important}
+html body #top .qwd{color:var(--d1-topfg)!important}
+html body #top .lg{color:var(--d1-topfg)!important}
+/* ---- cards and surfaces ---- */
+html body #main .card,html body #main .bcard,html body #main .rc1,html body #main .rc2,html body #main .rc3{background:var(--d1-surf)!important;border:1px solid var(--d1-line)!important;border-radius:10px!important;box-shadow:0 1px 3px rgba(16,40,70,.06)!important;color:var(--d1-ink)!important}
+html body #main .card>label{color:var(--d1-ink2)!important}
+html body #main h2,html body #main h3,html body #main h4{color:var(--d1-ink2)!important}
+html body #main .mut,html body #main small{color:var(--d1-mut)!important}
+html body #main .pid{background:var(--d1-soft)!important;color:var(--d1-ink2)!important}
+/* ---- inputs ---- */
+html body #main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html body #main select,html body #main textarea{background:var(--d1-in)!important;border:1px solid var(--d1-line2)!important;border-radius:6px!important;color:var(--d1-ink)!important}
+html body #main input:focus,html body #main select:focus,html body #main textarea:focus{border-color:var(--d1-acc)!important;outline:none!important}
+/* ---- buttons ---- */
+html body #main button:not(.tl){background:var(--d1-acc)!important;color:#fff!important;border-radius:7px!important;font-weight:700!important}
+html body #main .s2b{background:var(--d1-ok)!important;color:#fff!important;border-color:#186139!important}
+html body #main button.g,html body #main button.g2b,html body #main .pb1.b2,html body #main .pb1.bsv{background:var(--d1-ok)!important;color:#fff!important;border-color:#186139!important}
+html body #main button.r{background:var(--d1-bad)!important;color:#fff!important}
+html body #main button.s,html body #main button.sm,html body #main button.pb1{background:var(--d1-soft)!important;color:var(--d1-ink2)!important;border:1px solid var(--d1-line2)!important;border-radius:7px!important;font-weight:700!important}
+html body #main .pb1.b1{background:#5b6ee1!important;color:#fff!important;border-color:#4453c4!important}
+html body #main .pb1.b3{background:#c9861a!important;color:#fff!important;border-color:#a86f12!important}
+/* coloured action buttons: save green, format indigo, PDF red, preview teal, print blue, WhatsApp green, SMS amber */
+html body #main button.s.c-fmt{background:#5b6ee1!important;color:#fff!important;border-color:#4453c4!important}
+html body #main button.s.c-pdf{background:#d64545!important;color:#fff!important;border-color:#b53434!important}
+html body #main button.s.c-pv,html body #main button.pvb{background:#2fa3b8!important;color:#fff!important;border-color:#22889a!important}
+html body #main button.s.c-pr{background:#2563eb!important;color:#fff!important;border-color:#1d4ed8!important}
+html body #main button.s.c-wa{background:#1aa851!important;color:#fff!important;border-color:#158a42!important}
+html body #main button.s.c-cl{background:#c0392b!important;color:#fff!important;border-color:#a12f22!important}
+html body #main button.s.c-ed{background:#3b5bdb!important;color:#fff!important;border-color:#2f49b0!important}
+html body #main button.s.c-rec{background:#0f766e!important;color:#fff!important;border-color:#0b5d57!important}
+html body #main button.s.c-ro{background:#a16207!important;color:#fff!important;border-color:#855005!important}
+html body #main button.s.c-bf{background:#a23b72!important;color:#fff!important;border-color:#86305e!important}
+/* ---- results panel ---- */
+html body #mbox #pgw .gband .qchip,html body #mbox #pgw .gbx .qchip{background:var(--d1-acc)!important;color:#fff!important;border-color:var(--d1-acc)!important}
+html body #mbox #pgw .gband .qchip.empty,html body #mbox #pgw .gbx .qchip.empty{background:transparent!important;color:var(--d1-ink2)!important;border:1px solid var(--d1-line2)!important}
+html body #mbox #pgw .gband .qcar,html body #mbox #pgw .gbx .qcar{color:var(--d1-mut)!important}
+html body #mbox{background:var(--d1-surf)!important;color:var(--d1-ink)!important}
+html body #mbox .pg .ph2{background:var(--d1-surf)!important;color:var(--d1-ink)!important;border-bottom:2px solid var(--d1-acc)!important}
+html body #mbox .pg .ph2 b{color:var(--d1-ink2)!important}
+html body #mbox .pg .ph2 small,html body #mbox .pg .ph2 .rxw{color:var(--d1-mut)!important}
+html body #mbox .pgn .pgb{background:var(--d1-soft)!important;color:var(--d1-ink2)!important;border:1px solid var(--d1-line2)!important;border-radius:7px!important;font-weight:700!important}
+html body #mbox .pgn .pgb.on{background:var(--d1-acc)!important;color:#fff!important;border-color:var(--d1-acc)!important}
+html body #mbox #pgw .gcard{background:var(--d1-surf)!important;border:1px solid var(--d1-line)!important;border-radius:8px!important;box-shadow:0 1px 2px rgba(16,40,70,.05)!important}
+html body #mbox #pgw .gcard>.gband,html body #mbox #pgw .gcard.gc1>.gband,html body #mbox #pgw .gcard.gc2>.gband,html body #mbox #pgw .gcard.gc3>.gband,html body #mbox #pgw .gcard.gc4>.gband,html body #mbox #pgw .gcard.gc5>.gband,html body #mbox #pgw .gcard.gc6>.gband{background:var(--d1-band)!important;color:var(--d1-ink2)!important;border-bottom:2px solid var(--d1-acc)!important}
+html body #mbox #pgw .cmp.dn th{background:var(--d1-band)!important;color:var(--d1-ink2)!important}
+html body #mbox #pgw .cmp.dn td{border-color:var(--d1-line)!important;color:var(--d1-ink)!important}
+html body #mbox #pgw .cmp.dn td.nm1,html body #mbox #pgw .cmp.dn td:first-child{color:var(--d1-ink)!important}
+html body #mbox #pgw .cmp.dn td.un{color:var(--d1-mut)!important}
+html body #mbox #pgw .cmp.dn td.rg{color:var(--d1-mut)!important}
+html body #mbox #pgw .cmp.dn td.H,html body #mbox #pgw .cmp.dn td.L,html body #mbox #pgw .cmp.dn td.A{color:var(--d1-bad)!important}
+html body #mbox #pgw .cmp.dn input:not([type=checkbox]),html body #mbox #pgw .cmp.dn select{background:var(--d1-in)!important;border:1px solid var(--d1-line2)!important;border-radius:5px!important;color:var(--d1-ink)!important}
+html body #mbox #pgw .cmw{background:var(--d1-surf)!important;border-top:1px solid var(--d1-line)!important}
+html body #mbox #pgw .cmw textarea,html body #mbox #pgw .icw{background:var(--d1-in)!important;color:var(--d1-ink)!important;border-color:var(--d1-line2)!important}
+html body #mbox .rf{background:var(--d1-surf)!important;border-top:1px solid var(--d1-line)!important;color:var(--d1-ink)!important}
+html body #mbox .rf textarea{background:var(--d1-in)!important;color:var(--d1-ink)!important;border:1px solid var(--d1-line2)!important;border-radius:6px!important}
+html body #mbox .rf button:not(.g):not(.s){background:var(--d1-ok)!important;color:#fff!important;border-radius:7px!important;font-weight:700!important}
+html body #mbox .rf button.g{background:var(--d1-ok)!important;color:#fff!important;border-radius:7px!important;font-weight:700!important}
+html body #mbox .rf button.s{background:var(--d1-soft)!important;color:var(--d1-ink2)!important;border:1px solid var(--d1-line2)!important;border-radius:7px!important;font-weight:700!important}
+html body #mbox .rf button.s:disabled{background:var(--d1-mutbg)!important;color:var(--d1-mut)!important}
+/* ---- dialogs and settings screens ---- */
+html body #modal>div,html body .modal-box,html body #dlg .db,html body #trw .bx,html body #cmw .bx,html body #rsw .bx,html body #bfw .bx{background:var(--d1-surf)!important;color:var(--d1-ink)!important;border:1px solid var(--d1-line)!important;border-radius:12px!important}
+html body #main table th{background:var(--d1-band)!important;color:var(--d1-ink2)!important}
+html body #main table td{border-color:var(--d1-line)!important;color:var(--d1-ink)!important}
+html body #main .aut th{background:var(--d1-band)!important;color:var(--d1-ink2)!important}
+html body #main .aut td{background:var(--d1-surf)!important;color:var(--d1-ink)!important}
+html body #main .wlt th{background:var(--d1-band)!important;color:var(--d1-ink2)!important}
+html body #main .wlc{background:var(--d1-soft)!important;color:var(--d1-ink2)!important}
+</style><style id="dir1b">
+/* Direction 1 - reception and settings screens */
+html body #main .pane{background:var(--d1-surf)!important;border:1px solid var(--d1-line)!important;border-radius:10px!important;box-shadow:0 1px 3px rgba(16,40,70,.06)!important}
+html body #main .pane>.ph,html body #main .pane>.ph2,html body #main .pch .ph{background:var(--d1-band)!important;color:var(--d1-ink2)!important;border-bottom:2px solid var(--d1-acc)!important;border-radius:9px 9px 0 0!important}
+html body #main .pane>.ph b,html body #main .pane>.ph small,html body #main .pch .ph b{color:var(--d1-ink2)!important}
+html body #main .rc1,html body #main .rc2,html body #main .rc3,html body #main .rcd,html body #main .bcard{background:var(--d1-surf)!important;border:1px solid var(--d1-line)!important;border-radius:10px!important;box-shadow:0 1px 3px rgba(16,40,70,.06)!important;color:var(--d1-ink)!important}
+html body #main .rc1{border-top:3px solid var(--d1-acc)!important}
+html body #main .rc2{border-top:3px solid #d1667a!important}
+html body #main .rc3{border-top:3px solid var(--d1-ok)!important}
+html body #main .pi{border-bottom:1px solid var(--d1-line)!important;color:var(--d1-ink)!important}
+html body #main .pi:hover{background:var(--d1-band)!important}
+html body #main .pi.on{background:var(--d1-soft)!important;border-color:var(--d1-acc)!important}
+html body #main .rtb{background:var(--d1-soft)!important;border:1px solid var(--d1-line2)!important;color:var(--d1-ink2)!important;border-radius:7px!important;font-weight:700!important}
+html body #main .rtb.on,html body #main .rtb.k-all.on{background:var(--d1-acc)!important;border-color:var(--d1-acc)!important;color:#fff!important}
+html body #main .tag{background:var(--d1-soft)!important;color:var(--d1-ink2)!important}
+html body #main .legend,html body #main .lgd{color:var(--d1-mut)!important}
+/* tests screen */
+html body #main #tl,html body #main #tp{background:var(--d1-surf)!important;border:1px solid var(--d1-line)!important;border-radius:10px!important;color:var(--d1-ink)!important}
+html body #main .tli{background:var(--d1-band)!important;color:var(--d1-ink)!important;border:1px solid var(--d1-line)!important;border-radius:7px!important}
+html body #main .tli.on{background:var(--d1-acc)!important;color:#fff!important;border-color:var(--d1-acc)!important}
+html body #main .tpb{background:var(--d1-soft)!important;color:var(--d1-ink2)!important;border:1px solid var(--d1-line2)!important;font-weight:700!important}
+html body #main .tpb.on{background:var(--d1-acc)!important;color:#fff!important;border-color:var(--d1-acc)!important}
+html body #main #tp input[readonly]{background:var(--d1-band)!important;color:var(--d1-ink)!important;border-color:var(--d1-line)!important}
+/* settings screens */
+html body #main .scp .card,html body #main .prt .card{background:var(--d1-surf)!important;border:1px solid var(--d1-line)!important;border-radius:10px!important}
+html body #main .scp label,html body #main .prt label{color:var(--d1-ink2)!important}
+html body #main .svd{background:var(--d1-soft)!important;color:var(--d1-ok)!important;border:1px solid var(--d1-line2)!important}
+html body #main .wlc{background:var(--d1-soft)!important;color:var(--d1-ink2)!important}
+html body #main .audd{background:#fdf1f0!important;border:1px solid #e3c2be!important}
+html body #main .hintbar,html body #main .mut{color:var(--d1-mut)!important}
+</style><style id="dtfmt">
+#main .dtwrap{position:relative!important}
+#main input[type=date].dtov-in,#main input[type=month].dtov-in{-webkit-text-fill-color:transparent!important}
+#main .dtov{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;inset-inline-start:8px!important;pointer-events:none!important;font-weight:700!important;color:#14456f!important;font-size:13px!important;direction:ltr!important}
+#main .dtov:empty{display:none!important}
+</style><style id="cardpad">
+html body #mbox #pgw .gcard table.cmp>tbody>tr>td:first-child{padding-inline-start:12px!important}
+html body #mbox #pgw .gcard table.cmp>tbody>tr>td:last-child{padding-inline-end:12px!important}
+html body #mbox #pgw .gcard>.gband{padding-inline-start:12px!important;padding-inline-end:12px!important}
+html body #mbox #pgw .gcard{padding:0 2px!important}
+</style><style id="rowfit2">
+html body #mbox #pgw .gcard table.cmp td.rg,html body #mbox #pgw .gcard table.cmp th.rg{display:none!important}
+html body #mbox #pgw .gcard table.cmp td.un,html body #mbox #pgw .gcard table.cmp th.un{display:none!important}
+html body #mbox #pgw .gcard table.cmp tbody tr>td.mfx{width:auto!important}
+html body #mbox #pgw .gcard table.cmp tbody tr>td.nm1{width:220px!important;max-width:220px!important}
+</style></head><body><script>try{if(localStorage.getItem('qls_theme')!=='day')document.body.classList.add('night')}catch(e){document.body.classList.add('night')}document.body.classList.add('big')</script>
 <div id="app"><div id="top"></div><div id="main"></div><div id="licbar"></div></div>
 <div id="modal"><div id="mbox"></div></div>
 <script src="catalog.js"></script><script src="refbands.js"></script>
@@ -632,7 +768,7 @@ const due=v=>total(v)-paid(v);
 const pat=id=>S.patients.find(p=>p.id==id)||{name:'؟'};
 const DT_DEF='أ.د';const dtShort=t=>{t=String(t||'').trim().replace(/[\/\s]+$/,'');const k=t.replace(/[.\s\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي');if(!k)return DT_DEF;if(k=='اد'||k=='استاذدكتور'||k=='استاذدكتورة')return 'أ.د';if(k=='د'||k=='دكتور'||k=='دكتورة')return 'د';if(k=='خ'||k=='اخصائي'||k=='اخصائيه'||k=='اخصائية')return 'خ';return t};const docN=(t,n)=>(n&&String(n).trim())?(dtShort(t)+'/ '+String(n).trim()):'';const doc=id=>{const d=S.doctors.find(d=>d.id==id);return d?docN(d.title,d.name):''};
 let view='home',q='';var sset='';
-const MENU=[['dash','الرئيسية'],['reg','استقبال مريض'],['results','إدخال النتائج'],['wl','قوائم العمل والعينات'],['qc','مراقبة الجودة (QC)'],['patients','المرضى'],['tests','التحاليل والأسعار'],['doctors','الأطباء والعمولات'],['acc','الحسابات'],['stock','المخزون'],['settings','الإعدادات والنسخ الاحتياطي']];
+const MENU=[['dash','الرئيسية'],['reg','استقبال مريض'],['results','إدخال النتائج'],['wl','قوائم العمل والعينات'],['qc','مراقبة الجودة (QC)'],['patients','المرضى'],['tests','التحاليل والأسعار'],['doctors','الأطباء والعمولات'],['acc','الحسابات'],['stock','المخزون'],['settings','الإعدادات والنسخ الاحتياطي'],['opts','قوايم الحقول']];
 window.CU=null;
 const PK=['dash','reg','results','wl','qc','patients','tests','prices','doctors','acc','stock','settings','backup'];
 const canGo=k=>{if(k=='about')return true;if(!CU||CU.admin)return true;if(k=='users')return false;return !!(CU.perms&&CU.perms[k=='prices'?'tests':k])};
@@ -686,11 +822,15 @@ const PG2=[['editRange','تعديل المدى الطبيعي'],['del','حذف �
 const PG3=[['approve','اعتماد النتائج'],['printRep','طباعة التقرير'],['pdf','تصدير التقرير PDF'],['prnOther','طباعة الإيصال والملصق والبطاقة'],['editVisit','تعديل المريض وإضافة تحاليل'],['pay','تسجيل الدفعات'],['impCsv','استيراد ملفات CSV'],['exportCsv','تصدير سجل التدقيق والقوائم'],['restore','استرجاع نسخة احتياطية']];
 const UPERM=PG1.concat(PG2),APERM=PG3;
 const ROLES={recep:['استقبال',['tools','reg','patients','wl']],tech:['فني نتائج',['results','patients','wl','qc']],acct:['محاسب',['tools','att','cash','stats','acc','doctors','contracts','dash']],admin:['مدير (كل الصلاحيات)',[]]};
+/* B-19: approval is an explicit right; a non-admin user with no stored value is denied once and the change is logged */
+function permMigrate(){const us=S.users||[];let n=0;us.forEach(u=>{if(u.admin)return;u.perms=u.perms||{};if(u.perms.approve===undefined){u.perms.approve=0;n++}});if(n){try{audLog('users','ضبط صلاحية اعتماد النتائج',n+' مستخدم','اعتماد النتائج أصبح صلاحية صريحة: أُوقف لغير المديرين. المدير يمنحه من شاشة المستخدمين والصلاحيات.')}catch(e){}save()}return n}
 async function uHash(u,pin){u.pinS=uid()+uid();u.pinH=await hashPin(pin,u.pinS)}
-async function userAdd(){const n=val('u_n').trim(),p=val('u_p'),r=val('u_r');if(!n)return alert('أدخل الاسم');if(p.length<4)return alert('الرمز 4 خانات على الأقل');S.users=S.users||[];if(!S.users.length&&r!='admin')return alert('يجب أن يكون أول مستخدم مديرًا');if(S.users.some(u=>u.name==n))return alert('الاسم موجود');
- const u={id:uid(),name:n,admin:r=='admin',perms:{}};ROLES[r][1].forEach(k=>u.perms[k]=1);await uHash(u,p);S.users.push(u);save();draw()}
+/* B-11: strength check for NEW pins only - existing pins keep working, login never re-checks length */
+const pinBad=p=>{const x=String(p==null?'':p).trim();if(x.length<6)return 'الرمز الجديد 6 خانات على الأقل';if(/^(.)\1+$/.test(x))return 'الرمز ضعيف: كل الخانات نفس الحرف';if(/^(012345|123456|234567|345678|456789|654321|987654)/.test(x))return 'الرمز ضعيف: أرقام متسلسلة';return ''};
+async function userAdd(){const n=val('u_n').trim(),p=val('u_p'),r=val('u_r');if(!n)return alert('أدخل الاسم');{const pe=pinBad(p);if(pe)return alert(pe)}S.users=S.users||[];if(!S.users.length&&r!='admin')return alert('يجب أن يكون أول مستخدم مديرًا');if(S.users.some(u=>u.name==n))return alert('الاسم موجود');
+ const u={id:uid(),name:n,admin:r=='admin',perms:{}};ROLES[r][1].forEach(k=>u.perms[k]=1);/* B-19 */APERM.forEach(q=>{u.perms[q[0]]=(q[0]=='approve')?0:1});await uHash(u,p);S.users.push(u);save();draw()}
 function userPerm(id,k,b){const u=S.users.find(x=>x.id==id);u.perms=u.perms||{};u.perms[k]=b?1:0;save()}
-async function userPin(id){const u=S.users.find(x=>x.id==id),p=val('up_'+id);if(p.length<4)return alert('الرمز 4 خانات على الأقل');await uHash(u,p);save();alert('تم تغيير الرمز')}
+async function userPin(id){const u=S.users.find(x=>x.id==id),p=val('up_'+id);{const pe=pinBad(p);if(pe)return alert(pe)}await uHash(u,p);save();alert('تم تغيير الرمز')}
 async function userDel(id){const u=S.users.find(x=>x.id==id);if(u.admin&&S.users.filter(x=>x.admin).length<2)return alert('يجب أن يبقى مدير واحد على الأقل');if(!await ask('حذف المستخدم '+u.name+'؟'))return;S.users=S.users.filter(x=>x.id!=id);if(CU&&CU.id==id)CU=null;save();draw()}
 function loginScreen(){const us=S.users||[],last=window._lastLu;
  $('#app').innerHTML=`<div class="lgw"><div class="card lgc">${QLOCK()}<h2>${esc(S.settings.name||'')}</h2><div class="lgs">تسجيل الدخول</div><label for="lu">المستخدم</label><select id="lu">${us.map(u=>`<option value="${esc(u.id)}"${u.id==last?' selected':''}>${esc(u.name)}</option>`).join('')}</select><label for="pn">الرمز السري</label><input id="pn" type="password" autocomplete="off" placeholder="أدخل الرمز السري" onkeydown="if(event.key=='Enter')uLogin()"><button class="lgb" onclick="uLogin()">دخول</button></div></div><div id="licbar"></div>`;licBar();
@@ -700,7 +840,22 @@ function pinScreen(){$('#app').innerHTML=`<div class="lgw"><div class="card lgc"
 function _navPush(v){if(window._navBk)return;if(v=='home'){window._navStack=[];return}if(view&&view!=='home'&&view!==v){const st=window._navStack=window._navStack||[];if(st[st.length-1]!==view)st.push(view);if(st.length>20)st.shift()}}
 function navBack(){const st=window._navStack||[],t=st.pop();if(!t){nav('home');return}window._navBk=1;try{nav(t)}finally{window._navBk=0}}
 async function logout(){if(!await ask('هل تريد تسجيل الخروج؟'))return;await doLogout()}
-async function doLogout(){try{await flushAsync()}catch(e){}try{audLog('logout','تسجيل خروج',CU?CU.name:'','')}catch(e){}try{closeM()}catch(e){}
+/* B-10: idle lock. After settings.lockMin minutes without activity the screen locks; unlocking needs the same user's PIN. 0 = off. */
+let _lk={last:Date.now(),on:false,t:null,fails:0};
+const lockMin=()=>{const v=+(S.settings&&S.settings.lockMin);return isNaN(v)?10:Math.max(0,v)};
+function lockTouch(){_lk.last=Date.now()}
+function lockStart(){if(_lk.t)return;['mousemove','mousedown','keydown','wheel','touchstart','input'].forEach(e=>document.addEventListener(e,lockTouch,{passive:true,capture:true}));_lk.t=setInterval(lockCheck,5000);lockTouch()}
+function lockCheck(){if(!CU||_lk.on)return;const m=lockMin();if(m<=0){_lk.last=Date.now();return}if(Date.now()-_lk.last>=m*60000)lockNow()}
+function lockClear(){_lk.on=false;_lk.last=Date.now();const o=document.getElementById('lkscr');if(o)o.remove()}
+async function lockNow(){if(!CU||_lk.on)return;_lk.on=true;try{await flushAsync()}catch(e){}
+ const o=document.createElement('div');o.id='lkscr';o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(12,24,36,.82);display:flex;align-items:center;justify-content:center';
+ o.innerHTML=`<div class="card lgc" style="max-width:430px;width:92%">${QLOCK()}<h2>${esc(S.settings.name||'')}</h2><div class="lgs">الشاشة مقفولة بعد فترة بدون استخدام</div><label for="lkp">رمز ${esc(CU.name)}</label><input id="lkp" type="password" autocomplete="off" placeholder="أدخل الرمز السري" onkeydown="if(event.key=='Enter')lockTry()"><div style="display:flex;gap:8px;margin-top:10px"><button class="g" onclick="lockTry()">فتح</button><button class="s" onclick="lockBye()">تسجيل الخروج</button></div><p id="lke" class="mut" style="margin-top:6px;min-height:16px"></p></div>`;
+ document.body.appendChild(o);setTimeout(()=>{const e=document.getElementById('lkp');if(e)e.focus()},50)}
+async function lockTry(){const e=document.getElementById('lkp');if(!e||!CU)return;const h=await hashPin(e.value,CU.pinS);
+ if(h===CU.pinH){lockClear();try{audLog('login','فتح القفل',CU.name,'')}catch(_){}return}
+ _lk.fails++;e.value='';const m=document.getElementById('lke');if(m)m.textContent='الرمز غير صحيح'+(_lk.fails>2?' ('+_lk.fails+' محاولات)':'');e.focus()}
+function lockBye(){lockClear();doLogout()}
+async function doLogout(){lockClear();try{await flushAsync()}catch(e){}try{audLog('logout','تسجيل خروج',CU?CU.name:'','')}catch(e){}try{closeM()}catch(e){}
  window._lastLu=CU&&CU.id;CU=null;view='home';q='';sset='';draft=null;window._navStack=[];loginScreen()}
 async function uLogin(){if(Date.now()<_lockUntil)return alert('تجاوزت عدد المحاولات المسموح بها. انتظر '+Math.ceil((_lockUntil-Date.now())/1000)+' ثانية');const u=S.users.find(x=>x.id==val('lu'));if(!u)return;const h=await hashPin(val('pn'),u.pinS);if(h===u.pinH){_fails=0;CU=u;audLog('login','تسجيل دخول',u.name,'');save();$('#app').innerHTML='<div id="top"></div><div id="main"></div><div id="licbar"></div>';view='home';draw()}else{_fails++;if(_fails>=5){_lockUntil=Date.now()+30000*Math.min(_fails-4,10)}alert('الرمز غير صحيح')}}
 function go(k){if(!canGo(k)){alert('ليس لديك صلاحية للدخول إلى هذا القسم');return}if(k=='prices')return nav('prices');if(k=='backup'){window.sset='bk';nav('settings');setTimeout(bkList,80);return}nav(k)}
@@ -709,7 +864,36 @@ function draw(){$('#top').style.display=view=='home'?'none':'flex';$('#app').sty
  $('#top').innerHTML=`<button class="hb" onclick="nav('home')">🏠 الرئيسية</button>${(window._navStack||[]).length&&view!='home'?'<button class="hb" onclick="navBack()">→ رجوع</button>':''}${window.LICB?'<span class="licb" title="ترخيص مؤقت">'+window.LICB+'</span>':''}<span class="tt">${esc(TNAME[view]||'')}</span>${view!='about'?'<button class="hb hab" onclick="nav(\'about\')">عن البرنامج</button>':''}<span class="lg">${CU?esc(CU.name)+' <button class="hb" style="padding:2px 8px;font-size:12px" onclick="logout()">تسجيل الخروج</button> ':''}${QMARK(20)}<span class="qwd">Quality Laboratory System</span>${S.settings.logo?'<i class="qsep"></i><img class="qlab" src="'+S.settings.logo+'" width="26" height="26" alt="">':''}</span>`;licBar();
  $('#main').className=view=='reg'?'regm':view=='home'?'homem':'';try{$('#main').innerHTML=V[view]();if(AFTER[view])AFTER[view]();setTimeout(fixClip,60)}catch(e){const m=String(e&&e.stack||e).replace(/file:[^\s)]*\//g,'').slice(0,600);try{console.error(e)}catch(_){}$('#main').innerHTML='<div style="margin:30px auto;max-width:760px;background:#fff;color:#1d2733;border:2px solid #b3261e;border-radius:10px;padding:18px" dir="ltr"><b style="color:#b3261e;font-size:16px">تعذر فتح هذه الصفحة / This page failed to open</b><pre style="white-space:pre-wrap;font-size:12px;margin:10px 0">'+esc(view)+': '+esc(m)+'</pre><button class="s" onclick="nav(\'home\')">Home</button></div>'}}
 function modal(h){$('#mbox').style.cssText='';$('#mbox').classList.toggle('dlgf',h.indexOf('class="rf"')<0&&h.indexOf('class="pgw"')<0&&h.indexOf('id="pgw"')<0);$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
-function closeM(){$('#modal').style.display='none';S.visits.forEach(v=>{if(v.items.some(i=>i.tmp))v.items=v.items.filter(i=>!i.tmp)})}
+function _closeM(){$('#modal').style.display='none';S.visits.forEach(v=>{if(v.items.some(i=>i.tmp))v.items=v.items.filter(i=>!i.tmp)})}
+/* QLS audit fix B-02/B-03: closing the result panel with unsaved work now asks first.
+   Unsaved work = any input changed in the panel since it opened, or tests added inside it (tmp items),
+   which the old closeM deleted silently. Nothing is written until the user chooses "save and close". */
+function leafsOf(v){const o=[];(v.items||[]).forEach(i=>{if(i.tmp)return;leafs(i).forEach(l=>o.push(l))});return o}
+async function closeM(){
+  const ctx=window._pgCtx;
+  if(!window._closing && ctx){
+    const v=S.visits.find(x=>x.id==ctx.id);
+    if(v){
+      const tmps=(v.items||[]).filter(i=>i.tmp).length;
+      const dirty=!!window._pgDirty;
+      if(dirty||tmps){
+        window._pgAsk=1;
+        const ok=await _dlg('فيه تغييرات مش محفوظة في الزيارة رقم '+(v.no||'')+(tmps?(' — منها '+tmps+' تحليل مضاف لسه مش محفوظ'):'')+'.\nتحفظها قبل الإغلاق؟',[['حفظ وإغلاق','g'],['إغلاق بدون حفظ','s'],['رجوع للشاشة','']]);
+        const pick=window._dlgPick;
+        window._pgAsk=0;
+        if(!ok && pick!==1) return;
+        if(!ok && pick===1){ try{ (window._pgSnapVals||[]).forEach(x=>{x[0].res=x[1]}); }catch(e){} }
+        if(ok){
+          window._closing=1;
+          try{ await savePanel(ctx.id, ctx.ks||[], 0); } finally { window._closing=0; }
+          return;
+        }
+      }
+    }
+  }
+  window._pgCtx=null; window._pgDirty=0;
+  _closeM();
+}
 const val=id=>$('#'+id).value;
 const sel=(id,arr,cur,ph)=>`<select id="${id}"><option value="">${ph||'--'}</option>${arr.map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${esc(a.name)}</option>`).join('')}</select>`;
 // manager-only rules for deleting written results (manager = user with admin=true, role «مدير (كل الصلاحيات)»)
@@ -905,7 +1089,7 @@ V.tools=()=>{const T=window.tl;const tabs=TL_TABS.map(t=>`<button class="${T.t==
  return `<div class="atw"><div class="cxh"><h3 style="margin:0">الأدوات</h3><div class="cxr" style="flex:1">${tabs}</div></div><div class="cxc" style="flex:1">${b}</div></div>`};
 V.users=()=>{S.users=S.users||[];const u=S.users.find(x=>x.id==window.selU),T=window.uTmp||{};
 const bx=(L,def)=>L.map(p=>`<label class="ck"><input type="checkbox" ${(def?T[p[0]]!==0:!!T[p[0]])?'checked':''} onchange="uTmpSet('${p[0]}',this.checked,${def?1:0})"> ${p[1]}</label>`).join('');
-const right=u?`<div class="ubx"><div style="display:flex;gap:8px;align-items:center"><h4 style="margin:0;flex:1">تعديل المستخدم: ${esc(u.name)}</h4><button class="sm s" onclick="uSel(null)">+ مستخدم جديد</button></div><div class="bar" style="margin-top:6px"><input id="ue_n" value="${esc(u.name)}" placeholder="الاسم"><input id="ue_p" type="password" autocomplete="new-password" placeholder="رمز جديد"></div>${u.admin?'<p class="mut">المدير يملك كل الصلاحيات.</p>':`<div class="ug"><b>الأقسام المسموح بدخولها</b></div><div class="chk">${bx(PG1,0)}</div><div class="ug"><b>صلاحيات حساسة (تُمنح عند الحاجة)</b></div><div class="chk">${bx(PG2,0)}</div><div class="ug"><b>إجراءات (مسموحة ما لم تُمنع)</b></div><div class="chk">${bx(APERM,1)}</div>`}<div style="display:flex;gap:8px;margin-top:10px"><button class="g" onclick="uSave()">حفظ</button><button class="sm r" onclick="userDel('${u.id}')">حذف المستخدم</button></div></div>`:`<div class="ubx"><h4 style="margin:0 0 6px">إضافة مستخدم</h4><div class="bar"><input id="u_n" placeholder="الاسم"><input id="u_p" type="password" autocomplete="new-password" placeholder="الرمز (4 أرقام أو أكتر)"><select id="u_r">${Object.keys(ROLES).map(k=>`<option value="${k}" ${!S.users.length&&k=='admin'?'selected':''}>${ROLES[k][0]}</option>`).join('')}</select><button class="g" style="margin:0" onclick="userAdd()">+ إضافة</button></div></div>`;
+const right=u?`<div class="ubx"><div style="display:flex;gap:8px;align-items:center"><h4 style="margin:0;flex:1">تعديل المستخدم: ${esc(u.name)}</h4><button class="sm s" onclick="uSel(null)">+ مستخدم جديد</button></div><div class="bar" style="margin-top:6px"><input id="ue_n" value="${esc(u.name)}" placeholder="الاسم"><input id="ue_p" type="password" autocomplete="new-password" placeholder="رمز جديد"></div>${u.admin?'<p class="mut">المدير يملك كل الصلاحيات.</p>':`<div class="ug"><b>الأقسام المسموح بدخولها</b></div><div class="chk">${bx(PG1,0)}</div><div class="ug"><b>صلاحيات حساسة (تُمنح عند الحاجة)</b></div><div class="chk">${bx(PG2,0)}</div><div class="ug"><b>إجراءات (المُعلَّم مسموح)</b></div><div class="chk">${bx(APERM,1)}</div>`}<div style="display:flex;gap:8px;margin-top:10px"><button class="g" onclick="uSave()">حفظ</button><button class="sm r" onclick="userDel('${u.id}')">حذف المستخدم</button></div></div>`:`<div class="ubx"><h4 style="margin:0 0 6px">إضافة مستخدم</h4><div class="bar"><input id="u_n" placeholder="الاسم"><input id="u_p" type="password" autocomplete="new-password" placeholder="الرمز (4 أرقام أو أكتر)"><select id="u_r">${Object.keys(ROLES).map(k=>`<option value="${k}" ${!S.users.length&&k=='admin'?'selected':''}>${ROLES[k][0]}</option>`).join('')}</select><button class="g" style="margin:0" onclick="userAdd()">+ إضافة</button></div></div>`;
 return `<p style="margin:0 0 8px"><button class="s" onclick="window.sset='';nav('settings')">→ الإعدادات</button></p><h3>المستخدمون والصلاحيات</h3><div class="uw">${right}<div class="ulist"><table><tr><th>الاسم</th><th>الدور</th></tr>${S.users.map(x=>`<tr class="${window.selU==x.id?'usel':''}" style="cursor:pointer" onclick="uSel('${x.id}')"><td>${esc(x.name)}</td><td>${x.admin?'مدير':'مخصص'}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">لا يوجد مستخدمون</td></tr>'}</table></div></div>`};
 
 function licBadge(){try{if(!window.LP||!LP.lic)return;LP.lic().then(function(s){if(!s||s.type!=='emg'||!(s.leftMs>0)){if(window.LICB){window.LICB='';draw()}return}var h=Math.floor(s.leftMs/3600000),d=Math.floor(h/24);window.LICB='ترخيص مؤقت · باقي '+(d>=1?d+' يوم و'+(h%24)+' ساعة':h+' ساعة');draw()}).catch(function(){})}catch(e){}}
@@ -1014,7 +1198,7 @@ function saveTest2(){const d=_td;const n=(d.name||'').trim();if(!n)return alert(
  if(d.sub){const lines=d.rows.filter(r=>String(r[0]).trim()).map(r=>[r[0].trim(),r[1],r[2]].join(';')+(r[3]?';'+r[3]:''));o.subRaw=lines.join('\n');o.sub=lines.map(parseLeaf);o.sub.forEach(l=>{const b=bdConv(d.lb&&d.lb[l.name]);if(b.length)l.bands=b})}else{Object.assign(o,{lo:d.lo,hi:d.hi,loF:d.loF,hiF:d.hiF,txt:d.txt});const oo=String(d.opts||'').trim();o.opts=oo?oo.split('/'):null}
  if(!d.sub)o.bands=bdConv(d.bands);
  let t=S.tests.find(x=>x.id==tsel);const op=t?+t.price:0;if(t){if((o.ar||'')!==(t.ar||''))o.arDraft=0;if((o.sample||'')!==(t.sample||''))o.sampleDraft=0;Object.assign(t,o);if(+o.price!==op)delete t.pq}else{t=Object.assign({id:uid()},o);S.tests.push(t);tsel=t.id}save();tedit=false;_td=tdFrom(t);draw()}
-function editTest(id){tsel=id||'';tedit=!!id||!id;const t=S.tests.find(x=>x.id==id);_td=tdFrom(t||{});tedit=true;tpg=0;if(view!='tests')nav('tests');else draw()}
+/* B-06: dead duplicate of function editTest removed (the later definition was the one in effect) */
 V.tests=()=>{const cats=[...new Set(S.tests.map(t=>t.cat||''))].filter(Boolean);const cf=window.tcf||'';
 if(tsel&&!_td){const t=S.tests.find(x=>x.id==tsel);_td=t?tdFrom(t):null}
 return `<style>.tsp{display:flex;direction:ltr;gap:12px;height:calc(calc(100*var(--vh,1vh)) - 40px - 32px - 108px);min-height:0}#tl,#tp{direction:rtl}#tl{width:300px;flex:none;overflow:auto;border:1px solid #c9d3de;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:3px;background:#fff}.tli{text-align:right;background:#f1f5f9;color:#1d2733;border:1px solid #d5dde7;font-size:14px;padding:6px 10px;font-weight:600;border-radius:6px}.tli.on{background:#0b5394;color:#fff;border-color:#0b5394}#tp{flex:1;min-width:0;overflow:auto;border:1px solid #c9d3de;border-radius:8px;padding:10px 12px;background:#fff;color:#1d2733}.thd{display:flex;gap:8px;align-items:center;margin-bottom:6px}.thd h3{margin:0;font-size:16px}.trow{display:flex;gap:8px;margin-bottom:4px}.trow>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}.trow label{font-size:11.5px;font-weight:700;margin:2px 0}.trow input{height:30px;font-size:13.5px;padding:2px 8px;box-sizing:border-box;width:100%}#tp input[readonly]{background:#eef2f6;color:#1d2733;border-color:#d3dbe6}.tph{display:flex;gap:10px;align-items:center;margin:8px 0 4px;font-size:12.5px}.tph .mut{font-size:11.5px}.tpg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px}.tpbs{display:flex;gap:6px}.tpb{padding:3px 14px;font-size:13px;border-radius:14px;background:#e6edf3;color:#1d2733;border:1px solid #9fb3cc;font-weight:700}.tpb.on{background:#0b5394;color:#fff;border-color:#0b5394}body.night .tpb{background:#233f6b;color:#e6edf7;border-color:#4a70a8}body.night .tpb.on{background:#1f6fb8;color:#fff}.tpr{display:flex;gap:4px;align-items:center}.tpr input{height:28px;font-size:13px;padding:2px 6px;box-sizing:border-box;min-width:0}.tpr .pn{flex:2}.tpr .pu{flex:.8}.tpr .pr{flex:1.2}.tpr button{padding:0 6px;height:28px;min-width:0}.tempty{padding:40px;text-align:center;color:#4b5563;font-size:15px}#tp .tpr input{height:26px!important;min-height:0!important;padding:1px 5px!important;font-size:12.5px!important;margin:0!important}#tp .tpr{gap:3px}#tp .tpg{gap:3px 8px}#tp .trow input{min-height:0!important;height:28px!important;padding:1px 7px!important;margin:0!important}#tp .tpr button,#tp .tpb{min-height:0!important;height:26px;line-height:1;margin:0!important;padding-top:0;padding-bottom:0}#tp .thd button{min-height:0;height:auto;padding:5px 16px;line-height:1.25;margin:0}body.night #tl,body.night #tp{background:#1a3358;border-color:#2b4a7a;color:#e6edf7}body.night .tli{background:#233f6b;color:#e6edf7;border-color:#35588f}body.night .tli.on{background:#1f6fb8;color:#fff}body.night #tp label,body.night #tp h3,body.night #tp b,body.night #tp .mut,body.night .tempty{color:#dbe7f7}body.night #tp input[readonly]{background:#d9e1ec;color:#16202e}</style>
@@ -1040,12 +1224,7 @@ function parseCatalog(){if(_cat)return _cat;const out=[];let cat='',smp='';const
  const gi=l.indexOf('>>');let t;if(gi>0){const _tk=l.slice(gi+2).split('|');t={name:l.slice(0,gi).trim(),unit:'',lo:'',hi:'',loF:'',hiF:'',txt:'',opts:null,cmt:'',cmtH:'',cmtL:'',cmtA:'',sub:_tk.map(_leaf),subRaw:_tk.map(_raw).join('\n')};
   const last=t.sub[t.sub.length-1];if(last&&last.cmt){t.cmt=last.cmt;last.cmt=''}}else t=parseLeaf(l);
  t.cat=cat;t.sample=t.sampleO||smp;delete t.sampleO;if(t.sub)t.sub.forEach(x=>delete x.sampleO);out.push(t)});_cat=out;return out}
-function editTest(id){const t=S.tests.find(x=>x.id==id)||{};modal(`<h3>${id?'تعديل':'إضافة'} تحليل</h3><div class="row"><div><label>الاسم</label><input id="t_n" value="${esc(t.name)}"></div><div><label>القسم</label><input id="t_cat" value="${esc(t.cat)}"></div><div><label>السعر</label><input id="t_p" type="number" value="${t.price||0}"></div><div><label>التكلفة</label><input id="t_c" type="number" value="${t.cost||0}"></div></div>
-<div class="row"><div><label>الوحدة</label><input id="t_u" value="${esc(t.unit)}"></div><div><label>نوع العينة</label><input id="t_s" value="${esc(t.sample)}"></div></div>
-${t.sub?`<label>بنود التحليل المركب</label><textarea id="t_sub" rows="8" style="font-family:monospace;direction:ltr">${esc(t.subRaw||t.sub.map(x=>x.name+';'+x.unit+';'+(x.opts?'o:'+x.opts.join('/'):rngStr(x))).join('\n'))}</textarea>`:`<div class="row"><div><label>من (رجال/عام)</label><input id="t_lo" type="number" step="any" value="${t.lo??''}"></div><div><label>إلى</label><input id="t_hi" type="number" step="any" value="${t.hi??''}"></div><div><label>من (إناث، اختياري)</label><input id="t_lof" type="number" step="any" value="${t.loF??''}"></div><div><label>إلى (إناث)</label><input id="t_hif" type="number" step="any" value="${t.hiF??''}"></div></div>
-<label>مدى نصي للعرض</label><input id="t_t" value="${esc(t.txt)}"><label>اختيارات النتيجة بدل الرقم</label><input id="t_o" value="${esc((t.opts||[]).join('/'))}" style="direction:ltr">`}
-<div class="row"><div><label>تعليق ثابت يظهر دائما بالتقرير</label><input id="t_cm" value="${esc(t.cmt)}"></div><div><label>تعليق لو النتيجة عالية</label><input id="t_cmh" value="${esc(t.cmtH)}"></div><div><label>تعليق لو منخفضة</label><input id="t_cml" value="${esc(t.cmtL)}"></div><div><label>تعليق لو غير طبيعية (اختيارات)</label><input id="t_cma" value="${esc(t.cmtA)}"></div></div>
-<p><button class="g" onclick="saveTest('${id||''}')">حفظ</button><button class="s" onclick="closeM()">إلغاء</button></p>`)}
+/* B-21: orphan editTest removed - it had no callers anywhere; the tests screen uses tPick/tNew/tPanel */
 function saveTest(id){const n=val('t_n').trim();if(!n)return alert('أدخل الاسم');const o={name:n,cat:val('t_cat'),price:+val('t_p'),cost:+val('t_c'),unit:val('t_u'),sample:val('t_s'),cmt:val('t_cm'),cmtH:val('t_cmh'),cmtL:val('t_cml'),cmtA:val('t_cma')};
  if($('#t_sub')){o.subRaw=val('t_sub').trim();o.sub=o.subRaw.split('\n').filter(x=>x.trim()).map(parseLeaf)}else{Object.assign(o,{lo:val('t_lo'),hi:val('t_hi'),loF:val('t_lof'),hiF:val('t_hif'),txt:val('t_t')});o.opts=val('t_o').trim()?val('t_o').trim().split('/'):null}
  let t=S.tests.find(x=>x.id==id);const op=t?+t.price:0;if(t){Object.assign(t,o);if(+o.price!==op)delete t.pq}else S.tests.push(Object.assign({id:uid()},o));save();closeM();draw();try{casaPanelSync()}catch(e){}}
@@ -1054,9 +1233,12 @@ async function presets(){const C=parseCatalog();const by=new Map(S.tests.map(t=>
  upd.forEach(t=>{const o=by.get(t.name);const keep={id:o.id,price:o.price,cost:o.cost};Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,JSON.parse(JSON.stringify(t)),keep)});
  add.forEach(t=>S.tests.push(Object.assign(JSON.parse(JSON.stringify(t)),{id:uid(),price:0,cost:0})));{const pc=S.tests.find(t=>t.name==='CBC');if(pc){const used=S.visits.some(v=>(v.items||[]).some(i=>i.tid===pc.id&&!i.tmp));if(!used){S.tests=S.tests.filter(t=>t!==pc);audLog('data','حذف تحليل CBC المكرر','CBC','تم الإبقاء على CBC with Differential')}else alert('تحليل CBC مستخدم في زيارات سابقة، تم الإبقاء عليه. يمكن حذفه من صفحة التحاليل.')}}save();draw();try{casaPanelSync()}catch(e){}}
 // ---------- patients
+/* B-14: per-patient visit index (built once per 200ms window) so the patients screen is O(patients+visits) not O(patients*visits) */
+let _vpC=null,_vpTick=0;
+function vpVisits(pid){const t=Date.now();if(!_vpC||t-_vpTick>200){const m=new Map();S.visits.forEach(v=>{let a=m.get(v.pid);if(!a){a=[];m.set(v.pid,a)}a.push(v)});_vpC=m;_vpTick=t}return _vpC.get(pid)||[]}
 V.patients=()=>`<h3>المرضى</h3><div class="bar pbar"><input id="pq" placeholder="بحث بالاسم أو التليفون أو رقم الزيارة" oninput="q=this.value;draw();refocus('#pq')" value="${esc(q)}"><select id="pst" onchange="window.pstF=this.value;draw()"><option value="">كل الحالات</option><option value="no"${window.pstF=='no'?' selected':''}>لم تُدخل نتائج</option><option value="rv"${window.pstF=='rv'?' selected':''}>للمراجعة</option><option value="ok"${window.pstF=='ok'?' selected':''}>معتمد</option></select><label class="dtw${window.pdtF?' has':''}"><span>كل التواريخ</span><input type="date" id="pdt" value="${esc(window.pdtF||'')}" onchange="window.pdtF=this.value;draw()"></label></div>${LEGEND}
 <table><tr><th>الكود</th><th>الاسم</th><th>السن</th><th>النوع</th><th>تليفون</th><th>عدد الزيارات</th><th>مديونية</th><th></th></tr>
-${(window._pl=S.patients.filter(p=>(p.name+p.phone+(p.code||'')+S.visits.filter(v=>v.pid==p.id).map(v=>v.no).join(' ')).includes(q)&&(!window.pstF||stRow(patLast(p))=='st-'+window.pstF)&&(!window.pdtF||S.visits.some(v=>v.pid==p.id&&v.date==window.pdtF)))).slice(0,pgLim('p',q,200)).map(p=>{const vs=S.visits.filter(v=>v.pid==p.id);return `<tr class="${stRow(patLast(p))}"><td dir="ltr">${esc(p.code||'')}</td><td>${pnm(patLast(p),p.name)}</td><td>${ageAr(p)}</td><td>${p.sex=='F'?'أنثى':'ذكر'}</td><td>${esc(p.phone)}</td><td>${vs.length}</td><td>${money(vs.reduce((a,v)=>a+Math.max(0,due(v)),0))}</td><td><button class="sm s" onclick="printCard('${p.id}')">بطاقة</button> <button class="sm" onclick="regFor('${p.id}')">زيارة جديدة</button><button class="sm s" onclick="pxTog('${p.id}')">${(window.pxp||{})[p.id]?'إخفاء الزيارات ▴':'الزيارات ▾'}</button>${patHasRes(p.id)?(isMgr()?`<button class="sm r" onclick="delPatient('${p.id}')" title="تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط (يُسجَّل في سجل التدقيق)">حذف 🔒</button>`:`<button class="sm r" disabled title="تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط" style="opacity:.45;cursor:not-allowed">حذف 🔒 للمدير</button>`):`<button class="sm r" onclick="delPatient('${p.id}')">حذف</button>`}</td></tr>${(window.pxp||{})[p.id]?pxRows(p,vs):''}`}).join('')}</table>${pgBtn('p',Math.min(PGL.p.n,_pl.length),_pl.length,200)}${orphanCard()}`;
+${(window._pl=S.patients.filter(p=>(p.name+p.phone+(p.code||'')+vpVisits(p.id).map(v=>v.no).join(' ')).includes(q)&&(!window.pstF||stRow(patLast(p))=='st-'+window.pstF)&&(!window.pdtF||vpVisits(p.id).some(v=>v.date==window.pdtF)))).slice(0,pgLim('p',q,200)).map(p=>{const vs=vpVisits(p.id);return `<tr class="${stRow(patLast(p))}"><td dir="ltr">${esc(p.code||'')}</td><td>${pnm(patLast(p),p.name)}</td><td>${ageAr(p)}</td><td>${p.sex=='F'?'أنثى':'ذكر'}</td><td>${esc(p.phone)}</td><td>${vs.length}</td><td>${money(vs.reduce((a,v)=>a+Math.max(0,due(v)),0))}</td><td><button class="sm s" onclick="printCard('${p.id}')">بطاقة</button> <button class="sm" onclick="regFor('${p.id}')">زيارة جديدة</button><button class="sm s" onclick="pxTog('${p.id}')">${(window.pxp||{})[p.id]?'إخفاء الزيارات ▴':'الزيارات ▾'}</button>${patHasRes(p.id)?(isMgr()?`<button class="sm r" onclick="delPatient('${p.id}')" title="تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط (يُسجَّل في سجل التدقيق)">حذف 🔒</button>`:`<button class="sm r" disabled title="تم تسجيل نتائج لهذا المريض: الحذف للمدير فقط" style="opacity:.45;cursor:not-allowed">حذف 🔒 للمدير</button>`):`<button class="sm r" onclick="delPatient('${p.id}')">حذف</button>`}</td></tr>${(window.pxp||{})[p.id]?pxRows(p,vs):''}`}).join('')}</table>${pgBtn('p',Math.min(PGL.p.n,_pl.length),_pl.length,200)}${orphanCard()}`;
 // ---------- reception
 let draft=null;
 // ---- patients list inside the reception screen (toggles over the tests pane)
@@ -1091,7 +1273,7 @@ V.reg=()=>{if(!draft)draft={items:[]};const d=draft;d.unit=d.unit||'سنة';d.dt
  ${pp?`<span class="pid">كود المريض: <b dir="ltr">${esc(pp.code||'')}</b></span><button class="sm s" onclick="patHist('${pp.id}')">السجل السابق (${hp})</button>`:'<span class="pid">مريض جديد: يُنشأ الكود عند الحفظ</span>'}<button class="sm s" onclick="draft=null;window._lastSaved=null;draw()">مريض جديد / مسح</button>${window._lastSaved?`<span class="svd">تم حفظ الزيارة رقم ${esc(window._lastSaved.no)}: ${esc(window._lastSaved.name)}</span><button class="sm g" onclick="goRes('${window._lastSaved.vid}')">إدخال النتائج لهذه الزيارة</button>`:''}</div>
  <div class="rgrid"><div class="rgR"><div class="rc1w"><div class="rc1"><div class="g6">
  <div class="s3"><label>الاسم * ${titleSel()}</label><input id="r_n" lang="ar" dir="rtl" value="${esc(d.name)}" autocomplete="off" oninput="keep();acName()" onchange="autoSex()" onkeydown="acKey(event)" onblur="setTimeout(acHide,180)"><div id="acn" class="acn"></div></div><div><label>السن</label><input id="r_a" type="number" min="0" value="${esc(d.age)}" oninput="keep();renderClin()"></div><div><label>الوحدة</label><select id="r_u" onchange="keep()">${['سنة','شهر','يوم'].map(u=>`<option ${d.unit==u?'selected':''}>${u}</option>`).join('')}</select></div><div><label>النوع</label><select id="r_s" onchange="sexUi(true);renderClin()"><option value="M">ذكر</option><option value="F" ${d.sex=='F'?'selected':''}>أنثى</option></select></div>
- <div class="s2"><label>تاريخ الميلاد</label><input id="r_dob" type="date" value="${esc(d.dob)}" onchange="dobAge()"></div><div class="s2"><label>تليفون</label><input id="r_p" value="${esc(d.phone)}" oninput="keep()"></div><div class="s2"><label>الرقم القومي (اختياري)</label><input id="r_nid" maxlength="14" value="${esc(d.nid)}" oninput="keep()"></div>
+ <div class="s2"><label>تاريخ الميلاد</label><input id="r_dob" type="date" value="${esc(d.dob)}" onchange="dobAge()"></div><div class="s2"><label>تاريخ التسجيل</label><input id="r_vdate" type="date" value="${esc(d.vdate||today())}" onchange="draft.vdate=this.value;keep()"></div><div class="s2"><label>Lab ID</label><input id="r_labid" readonly value="${esc(d.editVid?((S.visits.find(x=>x.id==d.editVid)||{}).no||''):nextNo())}" style="background:#eef2f6;color:#14456f;font-weight:800;cursor:not-allowed"></div><div class="s2"><label>تليفون</label><input id="r_p" value="${esc(d.phone)}" oninput="keep()"></div><div class="s2"><label>الرقم القومي (اختياري)</label><input id="r_nid" maxlength="14" value="${esc(d.nid)}" oninput="keep()"></div>
  <div class="s3"><label>العنوان</label><input id="r_adr" value="${esc(d.adr)}" oninput="keep()"></div><div id="r_phw" class="s3" style="visibility:${d.sex=='F'&&d.unit=='سنة'&&(+d.age||0)>=18?'visible':'hidden'}"><label>مرحلة الدورة (للهرمونات)</label><select id="r_ph" onchange="keep()">${[['','غير محدد (يطبع كل المراحل)'],['F','Follicular (الجريبية)'],['M','Mid-cycle (منتصف الدورة)'],['L','Luteal (الأصفرية)'],['P','Postmenopausal (بعد انقطاع الطمث)'],['T1','Pregnant 1st trimester'],['T2','Pregnant 2nd trimester'],['T3','Pregnant 3rd trimester']].map(x=>`<option value="${x[0]}" ${(d.ph||'')==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r-clin-row"><div><label>صيام؟</label><select id="r_fast" onchange="keep();renderClin()"><option value="">—</option><option value="yes" ${d.fast=='yes'?'selected':''}>صائم</option><option value="no" ${d.fast=='no'?'selected':''}>غير صائم</option></select></div><div><label>حمل؟</label><select id="r_preg" onchange="keep();renderClin()"><option value="">—</option><option value="no" ${d.preg=='no'?'selected':''}>لا</option><option value="yes" ${d.preg=='yes'?'selected':''}>حامل</option></select></div><div><label title="تاريخ آخر دورة">LMP <small id="r_wk"></small></label><input id="r_lmp" type="date" value="${esc(d.lmp)}" onchange="keep();renderClin()"></div></div></div></div>
 <div class="rc1 rcd"><div class="g2"><div><label>لقب الطبيب</label><input id="r_dt" list="dtl" value="${esc(d.dtitle)}" placeholder="أستاذ دكتور" oninput="keep()"><datalist id="dtl">${tl.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div><div><label>اسم الطبيب المحوّل</label><input id="r_dn" lang="ar" dir="rtl" value="${esc(d.dname)}" autocomplete="off" oninput="keep();acDoc()" onfocus="acDoc()" onkeydown="acDKey(event)" onblur="setTimeout(acDHide,180)"><div id="acd" class="acn"></div></div></div><div class="g2 r-ac-row"><div><label for="r_ac">نوع الحساب</label><select id="r_ac" onchange="acctSet()"><option value="walk" ${d.acct=='walk'||!d.acct?'selected':''}>مباشر (كاش)</option><option value="contract" ${d.acct=='contract'?'selected':''}>تعاقد</option><option value="disc" ${d.acct=='disc'?'selected':''}>بخصم</option></select></div><div><label for="r_ce">جهة التعاقد ${d.acct=='contract'&&canGo('contracts')?'<button class="sm s r-ac-gear" title="إدارة جهات التعاقد" onclick="nav(\'contracts\')">⚙</button>':''}</label><select id="r_ce" onchange="acctSet()" ${d.acct=='contract'?'':'disabled'}><option value="">${d.acct=='contract'?'اختر جهة التعاقد…':'غير متاح لهذا الحساب'}</option>${d.acct=='contract'?CT().map(c=>`<option value="${c.id}" ${d.cid==c.id?'selected':''}>${esc(c.name)} (${+c.pct||0}%)</option>`).join(''):''}</select></div></div><label for="r_nt">ملاحظات الزيارة</label><input id="r_nt" value="${esc(d.notes)}" oninput="keep()"></div></div>
  <div class="rc2"><label style="margin:0 0 3px"><b>تنبيهات المريض</b></label><div class="chk">${FLAGS.map(f=>`<label class="ck"><input type="checkbox" value="${f[0]}" ${d.flags.includes(f[0])?'checked':''} onchange="keep();renderClin()"> ${f[1]}</label>`).join('')}</div><textarea id="r_meds" rows="2" placeholder="ملاحظات أخرى غير موجودة في القائمة (أدوية، حالات...)" oninput="keep();clinSoon()">${esc(d.meds)}</textarea><div id="clinbox"></div></div>
@@ -1216,7 +1398,7 @@ async function saveVisit(o){o=o||{};keep();const d=draft;if(!d.name.trim())retur
  let b=dBill(d);if(o.settle){d.paid=Math.max(0,Math.round((b.tot-(d.prior||0))*100)/100);b=dBill(d)}if(+d.paid+(d.prior||0)>b.tot&&!await ask('المدفوع أكبر من الإجمالي. متابعة؟'))return;const _paidAll=(+d.paid||0)+(d.prior||0),_rem=Math.round((b.tot-_paidAll)*100)/100;const _msg=()=>{if(o.settle)setTimeout(()=>alert('تم إقفال الحساب (سداد كامل): المدفوع بالكامل '+money(b.tot)),50);else if(o.acc&&_rem>0)setTimeout(()=>alert('تم الحفظ. الإجمالي '+money(b.tot)+' - المدفوع '+money(_paidAll)+' - المتبقي '+money(_rem)),50);else if(o.acc)setTimeout(()=>alert('تم الحفظ. الحساب مدفوع بالكامل'),50)};
  let p=S.patients.find(x=>x.id==d.pid);if(!p){p={id:uid(),code:newCode()};S.patients.push(p)}if(!p.code)p.code=newCode();Object.assign(p,{name:d.name.trim(),age:d.age,unit:d.unit,sex:d.sex,phone:d.phone,nid:d.nid,dob:d.dob,adr:d.adr,meds:d.meds,flags:d.flags});
  let did='';const nm=(d.dname||'').trim();if(nm){let dc=S.doctors.find(x=>x.name.trim().toLowerCase()==nm.toLowerCase());const tt=(d.dtitle||'').trim();if(!dc){dc={id:uid(),name:nm,pct:0,title:tt||DT_DEF};S.doctors.push(dc)}else{if(tt)dc.title=tt;if(!dc.title)dc.title=DT_DEF}did=dc.id}
- if(d.editVid){const v=S.visits.find(x=>x.id==d.editVid);if(v){const old=new Set(v.items),added=d.items.some(i=>!old.has(i));Object.assign(v,{doctor:did,notes:d.notes,items:d.items,discount:b.dis,dt:d.dty=='pct'?'pct':'amt',dv:+d.discount||0,...acctF(d),clin:Object.assign({},v.clin,{fast:d.fast,preg:p.sex=='F'?d.preg:'',ph:p.sex=='F'?(d.ph||''):'',lmp:p.sex=='F'?d.lmp:'',meds:d.meds,flags:d.flags})});if(added&&v.status>=4)v.status=3;if(+d.paid>0)v.pays.push({date:today(),amt:+d.paid});if(o.settle)v.acctClosed=true;syncExtV(v);if(d.pid)rememberDoc(d.pid,did);save();draft=null;window._lastSaved={vid:v.id,no:v.no,name:p.name};view='reg';draw();_msg();return}}
+ if(d.editVid){const v=S.visits.find(x=>x.id==d.editVid);if(v){const old=new Set(v.items),added=d.items.some(i=>!old.has(i));Object.assign(v,{doctor:did,notes:d.notes,items:d.items,discount:b.dis,dt:d.dty=='pct'?'pct':'amt',dv:+d.discount||0,...acctF(d),clin:Object.assign({},v.clin,{fast:d.fast,preg:p.sex=='F'?d.preg:'',ph:p.sex=='F'?(d.ph||''):'',lmp:p.sex=='F'?d.lmp:'',meds:d.meds,flags:d.flags})});if(added&&v.status>=4)v.status=3;if(+d.paid>0)v.pays.push({date:(d.vdate||today()),amt:+d.paid});if(o.settle)v.acctClosed=true;syncExtV(v);if(d.pid)rememberDoc(d.pid,did);save();draft=null;window._lastSaved={vid:v.id,no:v.no,name:p.name};view='reg';draw();_msg();return}}
  const v={id:uid(),no:nextNo(),br:curBranch(),rpw:opt('rpw',false)?rpwNew():'',date:today(),time:new Date().toTimeString().slice(0,5),pid:p.id,pcode:p.code||'',pname:(d.name||'').trim(),doctor:did,notes:d.notes,items:d.items,discount:b.dis,dt:d.dty=='pct'?'pct':'amt',dv:+d.discount||0,...acctF(d),pays:[],status:1,clin:{fast:d.fast,preg:p.sex=='F'?d.preg:'',ph:p.sex=='F'?(d.ph||''):'',lmp:p.sex=='F'?d.lmp:'',meds:d.meds,flags:d.flags}};
  if(+d.paid>0)v.pays.push({date:today(),amt:+d.paid});if(o.settle)v.acctClosed=true;ensureSamples(v);S.visits.push(v);syncExtV(v);rememberDoc(p.id,did);save();draft=null;window._lastSaved={vid:v.id,no:v.no,name:p.name};view='reg';draw();if(o.acc)_msg();else printLabels(v.id)}
 // patient history (previous visits and results)
@@ -1231,20 +1413,84 @@ function pxRows(p,vs){const l=vs.slice().sort((a,b)=>(b.date||'').localeCompare(
 function payM(id){const v=S.visits.find(x=>x.id==id);modal(`<h3>دفع - زيارة ${v.no}</h3><p>الإجمالي ${money(total(v))} | المدفوع ${money(paid(v))} | المتبقي <b>${money(due(v))}</b></p><label>المبلغ</label><input id="pay" type="number" value="${Math.max(0,due(v))}"><p><button class="g" onclick="doPay('${id}')">تسجيل</button><button class="s" onclick="closeM()">إلغاء</button></p>`)}
 function doPay(id){const v=S.visits.find(x=>x.id==id),a=+val('pay');if(!(a>0))return;v.pays.push({date:today(),amt:a});save();closeM();draw()}
 // ---------- results
-V.results=()=>{const l=S.visits.filter(v=>v.status>=1&&v.status<=3).slice().reverse();return `<h3>إدخال النتائج (الزيارات المفتوحة)</h3><table><tr><th>رقم</th><th>المريض</th><th>التحاليل</th><th>الحالة</th><th></th></tr>${l.map(v=>`<tr><td>${v.no}</td><td>${esc(pat(v.pid).name)}</td><td>${v.items.map(i=>esc(i.name)).join('، ')}</td><td><span class="tag st${v.status}">${STAT[v.status]}</span></td><td><button onclick="openResRO('${v.id}')">عرض ومراجعة</button> <button class="s" onclick="editVisit('${v.id}')">تعديل المريض</button></td></tr>`).join('')}</table>`};
+/* B-06: dead duplicate of V.results removed (the later definition was the one in effect) */
 function leafs(i){return i.sub?i.sub:[i]}
 function bandOf(i,p){if(!i.bands||!i.bands.length)return null;const a=(window.CDS&&CDS.ageY(p));if(a==null)return null;const sx=p.sex=='F'?'F':'M';return i.bands.find(x=>x.a<=a&&a<=x.b&&(x.s==''||x.s==sx))||null}
 function bandRange(i,p){if(!i.bands||!i.bands.length)return null;const a=(window.CDS&&CDS.ageY(p));if(a==null)return null;const sx=p.sex=='F'?'F':'M';const b=i.bands.find(x=>x.a<=a&&a<=x.b&&(x.s==''||x.s==sx));return b?[b.lo,b.hi]:null}
-const PH_NM={F:'Follicular phase',M:'Mid-cycle',L:'Luteal phase',P:'Postmenopausal',T1:'Pregnancy, 1st trimester',T2:'Pregnancy, 2nd trimester',T3:'Pregnancy, 3rd trimester'};
+const PH_NM={F:'Follicular phase',M:'Ovulation',L:'Luteal phase',P:'Postmenopausal',T1:'Pregnancy, 1st trimester',T2:'Pregnancy, 2nd trimester',T3:'Pregnancy, 3rd trimester'};
 function phOn(i,p){return !!(i&&!i.rng&&i.phases&&i.phases.length&&p&&p.sex=='F'&&window.CDS&&CDS.ageY(p)!=null&&CDS.ageY(p)>=18)}
 function phRow(i){return i.ph?(i.phases.find(x=>x.k==i.ph)||null):null}
 function phTxt(r){return r.lt?'<'+r.lo+' - '+r.hi:r.lo+' - '+r.hi}
-function phLines(i){if(!i.ph){const o=i.phases.filter(x=>!/^T/.test(x.k)).map(x=>PH_NM[x.k].replace(' phase','')+' '+phTxt(x)),t=i.phases.filter(x=>/^T/.test(x.k));if(t.length)o.push('Pregnancy: '+t.map(x=>x.k+' '+phTxt(x)).join(' | '));return o}const r=phRow(i);return [PH_NM[i.ph]+(r?'':': no range in the kit insert')]}
+function phLines(i){const u=i.unit?' '+i.unit:'';if(!i.ph){const o=i.phases.filter(x=>!/^T/.test(x.k)).map(x=>PH_NM[x.k]+' '+phTxt(x)+u),t=i.phases.filter(x=>/^T/.test(x.k));if(t.length)o.push('Pregnancy: '+t.map(x=>(PH_NM[x.k]||x.k)+' '+phTxt(x)+u).join(' | '));return o}const r=phRow(i);return [PH_NM[i.ph]+(r?': '+phTxt(r)+u:': no range in the kit insert')]}
 function phSync(v){const ph=(v.clin&&v.clin.ph)||'';(v.items||[]).forEach(i=>{if(ph)i.ph=ph;else delete i.ph;(i.sub||[]).forEach(l=>{if(ph)l.ph=ph;else delete l.ph})});v._phd=!!ph}
 function phAll(v){(S.visits||[]).forEach(x=>{if((x.clin&&x.clin.ph)||x._phd)phSync(x)})}
 function phLocked(v){return v.status>=4||(v.items||[]).some(i=>!i.tmp&&i.ok&&((i.phases&&i.phases.length)||(i.sub||[]).some(l=>l.phases&&l.phases.length)))}
 function setPh(id,val){const v=S.visits.find(x=>x.id==id);if(!v)return;if(phLocked(v)){alert('النتائج معتمدة: أعد فتح النتائج أولاً لتغيير المرحلة');const e=document.querySelector('#phsel');if(e)e.value=(v.clin&&v.clin.ph)||'';return}v.clin=v.clin||{};const old=v.clin.ph||'';if(old===val)return;v.clin.ph=val;phSync(v);try{audLog('res','تغيير مرحلة الدورة','زيارة #'+v.no,(old||'غير محدد')+' ← '+(val||'غير محدد'))}catch(e){}save();const p=pat(v.pid);document.querySelectorAll('[id^="fl"]').forEach(fe=>{const m=/^fl(\d+)(?:_(\d+))?$/.exec(fe.id);if(!m)return;const k=+m[1],j=m[2]==null?null:+m[2];let l;try{l=getLeaf(v,k,j)}catch(e){return}if(!l)return;const key=j==null?k:k+'_'+j,a=$('#rg'+key),rt=rangeTxt(l,p);if(a)a.textContent=(rt||'+ مدى')+(l.rng?' ✎':'');else{const td=fe.parentNode.querySelector('td.rg');if(td)td.textContent=rt}const f=flag(l,p);fe.className=f;fe.textContent=flagTxt(f)})}
 function getRange(i,p){if(phOn(i,p)){const r=phRow(i);return r?[r.lt?0:r.lo,r.hi]:null}if(!i.rng){const br=bandRange(i,p);if(br)return br}if(!i.rng&&window.CDS&&CDS.ageY(p)!=null&&CDS.ageY(p)<18){const r=CDS.pedRange(i,p);if(r)return r}const f=p.sex=='F'&&i.loF!==''&&i.loF!=null&&i.hiF!==''&&i.hiF!=null;return f?[+i.loF,+i.hiF]:(i.lo!==''&&i.lo!=null&&i.hi!==''&&i.hi!=null?[+i.lo,+i.hi]:null)}
+/* ---- QLS: result entry guard (audit fixes B-01, B-04, B-05).
+   One check used by every save and print path. A value is validated only when the test carries a numeric
+   reference range and no categorical options, so text tests (culture, "see report") are untouched.
+   Non-numeric text and negative values are refused. A number outside the physiological guard needs an
+   explicit confirmation that is written to the audit log. The guard is a sanity bound derived from the
+   catalog range (widened x3); it is NOT a medical limit and must never be presented as one. */
+function numRangeOf(i,p){
+  const g=getRange(i,p); if(g) return g;
+  const t=String(i.txt||'').trim().replace(/\s/g,'');
+  let m=t.match(/^<(-?\d+(?:\.\d+)?)$/); if(m) return [null,+m[1]];
+  m=t.match(/^>(-?\d+(?:\.\d+)?)$/); if(m) return [+m[1],null];
+  m=t.match(/^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/); if(m) return [+m[1],+m[2]];
+  return null;
+}
+function guardOf(lo,hi){
+  const span=(lo!=null&&hi!=null)?(hi-lo):(hi!=null?Math.abs(hi):(lo!=null?Math.abs(lo):0));
+  if(!(span>0)) return null;
+  const low = lo!=null?Math.max(0,lo-3*span):0;
+  const high= hi!=null?hi+3*span:(lo!=null?lo+6*span:null);
+  return [low,high];
+}
+function resBadLeaf(l,raw,p){
+  const r=String(raw==null?'':raw).trim(); if(!r) return null;
+  if(l.opts&&l.opts.length) return null; if(l.grades||l.fx) return null; if(l.cnt) return null;
+  const g=numRangeOf(l,p); if(!g) return null;
+  const m=r.match(/^([<>])?\s*([-+]?\d+(?:\.\d+)?)$/);
+  if(!m) return l.name+': "'+r+'" ليست قيمة رقمية';
+  const n=+m[2];
+  if(n<0 && (g[0]==null||g[0]>=0)) return l.name+': قيمة سالبة ('+n+')';
+  return null;
+}
+function resCheck(v,p){
+  const bad=[],odd=[];
+  (v.items||[]).forEach((it,k)=>{ if(it.tmp) return; leafs(it).forEach((l,j)=>{
+    const r=String(l.res==null?'':l.res).trim(); if(!r) return;
+    if(l.opts&&l.opts.length) return; if(l.grades||l.fx) return; if(l.cnt) return;
+    const g=numRangeOf(l,p); if(!g) return;
+    const eid='res'+k+(it.sub?('_'+j):'');
+    const m=r.match(/^([<>])?\s*([-+]?\d+(?:\.\d+)?)$/);
+    if(!m){ bad.push({msg:l.name+': "'+r+'" ليست قيمة رقمية',l:l,id:eid}); return; }
+    const n=+m[2];
+    if(n<0 && (g[0]==null||g[0]>=0)){ bad.push({msg:l.name+': قيمة سالبة ('+n+')',l:l,id:eid}); return; }
+    const gg=guardOf(g[0],g[1]);
+    if(gg && (n<gg[0] || (gg[1]!=null && n>gg[1]))) odd.push({l:l,n:n,gg:gg,g:g});
+  });});
+  return {bad:bad,odd:odd};
+}
+async function resGate(v,p){
+  const c=resCheck(v,p);
+  const _pre=(window._resBad||[]).map(m=>({msg:m}));
+  if(_pre.length){ c.bad=_pre.concat(c.bad); }
+  if(c.bad.length){
+    const t=c.bad.slice(0,6).map(x=>'\u2022 '+x.msg).join('\n');
+    c.bad.forEach(x=>{ try{ x.l.res=''; }catch(e){} const el=document.getElementById(x.id); if(el) el.value=''; });
+    alert('لا يمكن الحفظ: قيم غير صالحة.\n'+t+(c.bad.length>6?('\nو'+(c.bad.length-6)+' أخرى'):'')+'\n\nتم مسح القيم المرفوضة، اكتبها من جديد.');
+    return false;
+  }
+  if(c.odd.length){
+    const t=c.odd.slice(0,5).map(x=>'\u2022 '+x.l.name+': '+x.n+' (المدى '+x.g[0]+' - '+x.g[1]+')').join('\n');
+    if(!await ask('قيم خارج الحد الاحتمالي (حد فحص مش حد طبي):\n'+t+(c.odd.length>5?('\nو'+(c.odd.length-5)+' أخرى'):'')+'\n\nهل تريد الحفظ رغم ذلك؟')) return false;
+    try{audLog('res','حفظ قيمة خارج الحد الاحتمالي',(pat(v.pid)||{}).code||'',c.odd.map(x=>x.l.name+'='+x.l.res).join('، ').slice(0,300))}catch(e){}
+  }
+  return true;
+}
 function flag(i,p){const r=String(i.res==null?'':i.res).trim();if(r==='')return'';
  if(i.grades){return (i.fx||[]).some(x=>x.f&&i.opts.indexOf(x.f)>=(i.nn||1))?'A':''}
  if(i.opts&&i.opts.length){if(/^no sample/i.test(r))return'';const k=i.opts.indexOf(r);return k>=0&&k<(i.nn||1)?'':'A'}
@@ -1252,7 +1498,7 @@ function flag(i,p){const r=String(i.res==null?'':i.res).trim();if(r==='')return'
  if(i.cnt){const n=r.match(/\d+(\.\d+)?/g);if(g&&n)return +n[n.length-1]>g[1]?'A':'';return''}
  const n=parseFloat(r);if(g&&!isNaN(n)&&/^[-+]?[\d.]+$/.test(r))return n<g[0]?'L':n>g[1]?'H':'';if(!/^[-+]?[\d.]+$/.test(r)&&/^(positive|reactive|detected|present|abnormal|\+{1,4}$)/i.test(r)&&!/^(positive|reactive|detected|present)/i.test(String(i.txt||'')))return 'A';return''}
 const flagTxt=f=>f=='A'?'':f;
-function rangeTxt(i,p){if(phOn(i,p)){const r=phRow(i);return r?phTxt(r):''}if(!i.rng){const bo=bandOf(i,p);if(bo&&bo.t)return bo.t;if(bo&&!(i.opts&&i.opts.length)&&bo.lo!==''&&bo.lo!=null&&bo.hi!==''&&bo.hi!=null)return(+bo.lo==0&&+bo.hi==0)?'0':bo.lo+' - '+bo.hi}const g=getRange(i,p);return (i.grad&&i.txt)?i.txt:i.opts&&i.opts.length?(isPara(i)?paraNorm(i):i.opts[0]):i.txt?i.txt:g?(g[0]==0&&g[1]==0?'0':g[0]+' - '+g[1]):''}
+function rangeTxt(i,p){if(phOn(i,p)){const r=phRow(i);return r?phTxt(r)+(i.unit?' '+i.unit:''):phLines(i).join(' ')}if(!i.rng){const bo=bandOf(i,p);if(bo&&bo.t)return bo.t;if(bo&&!(i.opts&&i.opts.length)&&bo.lo!==''&&bo.lo!=null&&bo.hi!==''&&bo.hi!=null)return(+bo.lo==0&&+bo.hi==0)?'0':bo.lo+' - '+bo.hi}const g=getRange(i,p);return (i.grad&&i.txt)?i.txt:i.opts&&i.opts.length?(isPara(i)?paraNorm(i):i.opts[0]):i.txt?i.txt:g?(g[0]==0&&g[1]==0?'0':g[0]+' - '+g[1]):''}
 function autoCmt(i,p){const a=[];if(i.cmt)a.push(i.cmt);leafs(i).forEach(l=>{const f=flag(l,p);const c=f=='H'?l.cmtH:f=='L'?l.cmtL:f=='A'?l.cmtA:'';if(c&&!a.includes(c))a.push(c);if(l.cmtX){const fl=l.fx&&l.fx.length?l.fx.map(x=>x.f):[l.res];fl.forEach(k=>{const t=l.cmtX[k];if(t&&!a.includes(t))a.push(t)})}});return a.join(' ')}
 const catSt=(l)=>flag(l,{})=='A'?'color:#c00000;font-weight:bold':'';
 const ABX={ENT:['Amoxicillin/Clavulanate','Ampicillin','Piperacillin/Tazobactam','Cefazolin','Cefuroxime','Cefoxitin','Ceftriaxone','Cefotaxime','Ceftazidime','Cefepime','Imipenem','Meropenem','Ertapenem','Gentamicin','Amikacin','Ciprofloxacin','Levofloxacin','Trimethoprim/Sulfamethoxazole','Nitrofurantoin','Fosfomycin','Colistin','Tigecycline'],
@@ -1357,7 +1603,7 @@ function abPrint(l){if(!isCult(l))return'';const c=l.cx||{},sp=c.spec!==undefine
 const composeFx=l=>{const P=isPara(l),nn=l.nn||1,o=l.opts||[];return (l.fx||[]).filter(x=>{const _n=String(x.nm==null?'':x.nm).trim();return (x.f&&!(P&&o.indexOf(x.f)<nn))||!!_n}).map(x=>{const _n=String(x.nm==null?'':x.nm).trim();const _b=x.g?`${x.f} (${x.g})`:x.f;if(!_n)return _b;return _b?_b+' - '+_n:_n}).join('; ')};
 const PARA_RE=/^(Ova|Cysts|Trophozoites|Oocysts|Larvae|Other Parasites|Charcot-Leyden Crystals)$/i;
 const stoolLeaf=l=>{try{for(const v of (S.visits||[])){for(const it of (v.items||[])){if(/^Stool/i.test(String(it.name||''))){if(it===l)return true;if(it.sub&&it.sub.indexOf(l)>=0)return true}}}return false}catch(e){return false}};
-const isPara=l=>PARA_RE.test(String((l&&l.name)||'').trim())&&stoolLeaf(l);
+const isPara=l=>PARA_RE.test(String((l&&l.name)||'').trim())&&stoolLeaf(l)&&!(l&&l.grades&&l.grades.length);
 /* count box of a parasitology line: the same from/to widget the cell-count rows use, so the lab
    enters a range instead of a single number. It writes into fx[ri].g without re-rendering the
    cell, or typing into the second box would lose focus. */
@@ -1407,9 +1653,10 @@ function mfHtml(l,id,k,j,lock,u){cxEns(l);
  const shown=fx.filter((x,ri)=>ri===0||String(x.f||'').trim()!==''||(isPara(l)&&ri===fx.length-1));const multi=shown.length>1;
  return shown.map((x)=>{const ri=fx.indexOf(x);const hasV=String(x.f||'').trim()!=='';const canDel=!lock&&multi&&hasV;/* the grades select belongs to a real finding only: a normal value ("Nil") keeps the row to
     one select, exactly like Epithelial Cells - no forced second box on Casts */
-  const gShow=!!(!isPara(l)&&l.grades&&l.grades.length&&hasV&&l.opts.indexOf(x.f)>=nn);const canAdd=ri===0&&!lock&&!!l.multi&&fx.some(y=>String(y.f||'').trim());
+  const gAny=!!(!isPara(l)&&l.grades&&l.grades.length);
+  const gShow=!!(gAny&&hasV&&l.opts.indexOf(x.f)>=nn);const canAdd=ri===0&&!lock&&!!l.multi&&fx.some(y=>String(y.f||'').trim());
   const _del=(canDel&&!isPara(l))?`<button class="sm r mfxdel" onclick="mfDel(${A},${ri})">x</button>`:'';
-  const _g=(isPara(l))?'':(gShow?`<span class="mgl" title="Grade">Grade</span><select class="mfg" ${isCult(l)?'style="flex:0 0 125px!important;min-width:125px!important"':''} ${lock?'disabled':''} title="Grade" onchange="mfSet(${A},${ri},'g',this.value)"><option value="">—</option>${l.grades.map(o=>`<option ${o==x.g?'selected':''}>${esc(o)}</option>`).join('')}</select>`:(u?`<select class="mfg" disabled style="visibility:hidden" tabindex="-1"><option value=""></option></select>`:''));
+  const _g=(isPara(l))?'':(gAny?`<select class="mfg" ${isCult(l)?'style="flex:0 0 125px!important;min-width:125px!important"':''} ${(lock||!gShow)?'disabled':''} title="Grade" onchange="mfSet(${A},${ri},'g',this.value)"><option value="">—</option>${l.grades.map(o=>`<option ${o==x.g?'selected':''}>${esc(o)}</option>`).join('')}</select>`:'');
   const _add=(canAdd&&!isPara(l))?`<button class="sm rgadd" onclick="mfAdd(${A})" title="${isCult(l)?'إضافة كائن':'إضافة finding'}">+</button>`:'';
   /* graded finding: a small grade list, then the organism name in the wide slot. The name is
      free text with the catalog's own list offered as suggestions, so a name not in the list can
@@ -1417,7 +1664,7 @@ function mfHtml(l,id,k,j,lock,u){cxEns(l);
   if(l.grad){const _key=(j==null?k:k+'_'+j)+'_'+ri;const _orgs=l.orgs||[];
    const _dl=_orgs.length?`<datalist id="orgl${_key}">${_orgs.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist>`:'';
    const _dv=String(x.nm||'').trim()?'':'1';
-   return `<div class="mfr mfrp"><input class="mfo" ${_orgs.length?`list="orgl${_key}"`:''} value="${esc(x.nm||'Not seen')}" data-dv="${_dv}" ${lock?'disabled':''} style="flex:0 1 200px!important;width:200px!important;min-width:150px!important;max-width:200px!important;box-sizing:border-box!important;font-size:11.5px!important" onfocus="mfDvFocus(this)" onblur="mfDvBlur(this,${A},${ri})" oninput="mfName(${A},${ri},this.value,this)"><select class="mfg" title="Grade" ${lock?'disabled':''} style="${(String(x.nm||'').trim()||String(x.f||'').trim())?'':'display:none!important;'}font-size:12px!important;flex:0 0 72px!important;width:72px!important;min-width:72px!important;max-width:72px!important;${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value="">—</option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${_dl}</div>`}
+   return `<div class="mfr mfrp"><input class="mfo" ${_orgs.length?`list="orgl${_key}"`:''} value="${esc(x.nm||'Not seen')}" data-dv="${_dv}" ${lock?'disabled':''} style="box-sizing:border-box!important;font-size:11.5px!important" onfocus="mfDvFocus(this)" onblur="mfDvBlur(this,${A},${ri})" oninput="mfName(${A},${ri},this.value,this)"><select class="mfg" title="Grade" ${lock?'disabled':''} style="${(String(x.nm||'').trim()||String(x.f||'').trim())?'':'display:none!important;'}font-size:12px!important;flex:0 0 72px!important;width:72px!important;min-width:72px!important;max-width:72px!important;${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value="">—</option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${_dl}</div>`}
   return `<div class="mfr">${_del}<select title="${esc(x.f||'')}" ${lock?'disabled':''} style="${l.opts.indexOf(x.f)>=nn?'color:#c00000;font-weight:bold':''}" onchange="mfSet(${A},${ri},'f',this.value)"><option value="">—</option>${l.opts.map(o=>`<option ${o==x.f?'selected':''}>${esc(o)}</option>`).join('')}</select>${isPara(l)?mfRng(id,k,j,ri,x,lock):''}${_g}${_add}</div>`}).join('')}
 /* the name slot of a graded row shows "Not seen" while it is empty: the default is display only,
    it is cleared as soon as the box is focused and it is never stored or printed */
@@ -1492,9 +1739,10 @@ function cdsInc(id,k,b){const v=S.visits.find(x=>x.id==id);v.cds.inc[k]=b;save()
 function cdsTxt(id,k,t){const v=S.visits.find(x=>x.id==id);v.cds.txt[k]=t;save()}
 window.SUGGEST_OPTS=false;   // one switch. OFF: opening a results page writes nothing. ON (not decided yet): old default-filling, kept only as a placeholder until he answers.
 function autoTimes(v){if(!window.SUGGEST_OPTS)return;if(v.status>=4)return;v.items.forEach(i=>(i.sub?i.sub:[i]).forEach(l=>{if(l.dis||l.autoT===0)return;if(/^Time (of Collection|Received in Lab)$/.test(l.name)&&String(l.res||'').trim()===''){l.res=(v.date||'')+' '+(v.time||'');l.autoT=1;l.autoSrc='وقت تسجيل الزيارة'}}))}
-function normDef(v){if(!window.SUGGEST_OPTS)return;autoTimes(v);if(v.status>=4)return;v.items.forEach(i=>{if(i.tmp)return;if(!/^(urine|stool|semen)/i.test(i.name)||/culture|sensitivity/i.test(i.name))return;(i.sub?i.sub:[i]).forEach(l=>{if(l.dd!==undefined||l.dis||!l.opts||!l.opts.length)return;if(String(l.res||'').trim()!==''||(l.fx&&l.fx.length&&l.fx[0].f))return;const nn=l.nn||1;let o=null;for(let q=0;q<Math.min(nn,l.opts.length);q++){if(/^(negative|normal|absent|nil|not seen|clear|complete)/i.test(l.opts[q])||/^(color|appearance|consistency|viscosity|liquefaction)$/i.test(l.name)){o=l.opts[q];break}}if(o==null)return;l.dd=o;if(l.grades){l.fx=[{f:o,g:''}];l.res=composeFx(l)}else l.res=o})})}
+window.NORM_DEF={'Reaction':['Acidic (pH 6)','Acidic','Neutral'],'Amount / Volume':['Small'],'Form':['Cylindrical'],'Stool Concentration Technique':['Not done'],'Specific Gravity':['1.020'],'Volume':['Random sample'],'Odor':['Aromatic'],'Stool pH':['7.0']};
+function normDef(v){if(window.SUGGEST_OPTS)autoTimes(v);if(v.status>=4)return;v.items.forEach(i=>{if(i.tmp)return;if(!/^(urine|stool|semen)/i.test(i.name)||/culture|sensitivity/i.test(i.name))return;(i.sub?i.sub:[i]).forEach(l=>{if(l.dd!==undefined||l.dis)return;if(!(l.opts&&l.opts.length)&&!(window.NORM_DEF||{})[String(l.name).trim()])return;if(String(l.res||'').trim()!==''||(l.fx&&l.fx.length&&l.fx[0].f))return;const nn=l.nn||1;let o=null;if(l.opts&&l.opts.length)for(let q=0;q<Math.min(nn,l.opts.length);q++){if(/^(negative|normal|absent|nil|not seen|clear|complete)/i.test(l.opts[q])||/^(color|appearance|consistency|viscosity|liquefaction)$/i.test(l.name)){o=l.opts[q];break}}if(o==null){const _m=(window.NORM_DEF||{})[String(l.name).trim()];if(_m){const _c=[].concat(_m).find(v=>!l.opts||!l.opts.length||l.opts.indexOf(v)>=0);if(_c!=null)o=_c}}if(o==null)return;l.dd=o;if(l.grades){l.fx=[{f:o,g:''}];l.res=composeFx(l)}else l.res=o})})}
 function _openRes(id,ks){window._morph=[];window._morphPg=null;const v=S.visits.find(x=>x.id==id),p=pat(v.pid),lock=v.status>=4;const LK=k=>okI(v,k);normDef(v);window._rv=id;window._rks=ks;calcAuto(v);
- const row=(l,key,k,j,ind)=>{const f=flag(l,p);const _it=(v.items[k]||{});const _foc=!!(_it._focus&&String(l.name).trim()==String(_it._focus).trim());if(isCult(l))return `<tr class="cultr"><td id="rc${key}" colspan="5">${resCtl(l,key,LK(k)||l.dis,id,k,j)}<span id="fl${key}" style="display:none"></span></td></tr>`;return `<tr${(l.dis||_foc)?` class="${l.dis?'dis':''}${l.dis&&_foc?' ':''}${_foc?'leafpick':''}"`:''}${/^isi$/i.test(String(l.name).trim())?' style="display:none"':''}><td class="${ONE.test((v.items[k]||{}).name||'')?'nm1':''}" title="${esc(l.name)}">${esc(abn((v.items[k]||{}).name,l.name))}<span id="tb${key}" class="trw">${trMark(id,l)}</span>${(l.unit&&!/\s*Absolute\s*$/i.test(String(l.name||'')))?`<span class="unu">${esc(l.unit)}</span>`:''}${j==null?`<span class="cmb" onclick="cmTog(${k})" title="تعليق">💬</span>`:''}</td><td id="rc${key}" class="${l.auto?'autoc':''}${l.est?' estc':''}${l.opts?' mfx':''}" title="${l.est?'تقديري (Hb × 3) - وليست قيمة مقاسة':l.auto?'محسوب تلقائيًا'+(l.fnote?': '+esc(l.fnote):''):''}">${resCtl(l,key,LK(k)||l.dis,id,k,j)}</td><td id="fl${key}" class="${f}">${flagTxt(f)}</td><td class="un" style="display:none">${esc(l.unit)}</td><td class="rg" ${bd(rangeTxt(l,p))}>${LK(k)||l.dis||l.opts||l.grades?esc(rangeTxt(l,p)).replace(/\n/g,'<br>'):`<a class="rgl" id="rg${key}" title="تعديل المدى — دبل كليك" ondblclick="rngEdit('${id}',${k},${j==null?'null':j})" onselectstart="return false" ondragstart="return false" style="user-select:none;-webkit-user-select:none;cursor:default">${esc(rangeTxt(l,p))}${l.rng?' ✎':''}</a>`}</td></tr>`};
+ const row=(l,key,k,j,ind)=>{const f=flag(l,p);const _it=(v.items[k]||{});const _foc=!!(_it._focus&&String(l.name).trim()==String(_it._focus).trim());if(isCult(l))return `<tr class="cultr"><td id="rc${key}" colspan="5">${resCtl(l,key,LK(k)||l.dis,id,k,j)}<span id="fl${key}" style="display:none"></span></td></tr>`;return `<tr${(l.dis||_foc)?` class="${l.dis?'dis':''}${l.dis&&_foc?' ':''}${_foc?'leafpick':''}"`:''}${/^isi$/i.test(String(l.name).trim())?' style="display:none"':''}><td class="${ONE.test((v.items[k]||{}).name||'')?'nm1':''}" title="${esc(l.name)}">${esc(abn((v.items[k]||{}).name,l.name))}<span id="tb${key}" class="trw">${trMark(id,l)}</span>${(l.unit&&!/\s*Absolute\s*$/i.test(String(l.name||'')))?`<span class="unu">${esc(l.unit)}</span>`:''}${j==null?`<span class="cmb" onclick="cmTog(${k})" title="تعليق">💬</span>`:''}</td><td id="rc${key}" class="${l.auto?'autoc':''}${l.est?' estc':''}${l.opts?' mfx':''}" title="${l.est?'تقديري (Hb × 3) - وليست قيمة مقاسة':l.auto?'محسوب تلقائيًا'+(l.fnote?': '+esc(l.fnote):''):''}">${resCtl(l,key,LK(k)||l.dis,id,k,j)}</td><td id="fl${key}" class="${f}">${flagTxt(f)}</td><td class="un" style="display:none">${esc(l.unit)}</td><td class="rg${(phOn(l,p)&&!l.ph)?' phref':''}" ${(phOn(l,p)&&!l.ph)?'style="white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important;font-size:10.5px!important;text-align:left!important;padding:3px 4px!important;vertical-align:top!important"':''} ${bd(rangeTxt(l,p))}>${LK(k)||l.dis||l.opts||l.grades?esc(rangeTxt(l,p)).replace(/\n/g,'<br>'):`<a class="rgl" id="rg${key}" title="تعديل المدى — دبل كليك" ondblclick="rngEdit('${id}',${k},${j==null?'null':j})" onselectstart="return false" ondragstart="return false" style="user-select:none;-webkit-user-select:none;cursor:default">${esc(rangeTxt(l,p))}${l.rng?' ✎':''}</a>`}</td></tr>`};
  const TH='<tr><th>التحليل</th><th>النتيجة</th><th></th><th>الوحدة</th><th>المدى</th></tr>';
  const cols=(rows,brk,fn,nm)=>{if(!rows.length)return'';let n=fn||(brk?brk.length+1:rows.length>=14?3:rows.length>=7?2:1),parts=[];if(brk){let s=0;brk.forEach(b=>{parts.push(rows.slice(s,s+b));s+=b});parts.push(rows.slice(s))}else{const bs=Math.floor(rows.length/n),ex=rows.length%n;let s=0;for(let q=0;q<n;q++){const c=bs+(q<ex?1:0);if(c)parts.push(rows.slice(s,s+c));s+=c}}
   return `<div class="cg" style="grid-template-columns:repeat(${parts.length},minmax(0,1fr))">${parts.map(r=>{const us=[...new Set((r.join('').match(/class="unu">([^<]*)</g)||[]).map(x=>x.replace(/^class="unu">/,'').replace(/<$/,'').trim()))].filter(Boolean);const su=(us.length==1&&r.length>1&&!/^Lipid Profile$/i.test(String(nm||'')))?us[0]:'';const htm=su?`<div class="cgh">${esc(su)}</div>`:'';const rr=su?r.map(x=>x.replace(/<span class="unu">[^<]*<\/span>/g,'')):r;return `<div class="cgcol">${htm}<table class="cmp dn">${TH}${rr.join('')}</table></div>`}).join('')}</div>`};
@@ -1716,10 +1964,10 @@ function rfoot(id,ks){const v=S.visits.find(x=>x.id==id),lock=v.status>=4;if(!ks
  <button class="s" onclick="saveRes('${id}',-1);printOpts('${id}')">طباعة التقرير</button><button class="s" ${v.status>=4?'':'disabled title="متاح بعد الاعتماد"'} onclick="pdfReport('${id}')">تصدير PDF</button><button class="s" ${v.status>=4?'':'disabled title="متاح بعد الاعتماد"'} onclick="waOpen('${id}')">واتساب</button><button class="s c-pr" ${v.status>=4?'':'disabled title="متاح بعد الاعتماد"'} onclick="sendOpen('${id}','em')">بريد</button><button class="s c-pr" ${v.status>=4?'':'disabled title="متاح بعد الاعتماد"'} onclick="sendOpen('${id}','sms')">SMS</button><button class="s pvb" onclick="saveRes('${id}',-1);prevRep('${id}')">معاينة الطباعة</button><button class="s" onclick="rsOpen('${id}',null)">⚙ تنسيق التقرير</button><button class="s" onclick="closeM();draw()">إغلاق</button></div>`;
  const ok=ks.every(k=>okI(v,k)),K=JSON.stringify(ks);return `<div class="rf"><span id="cdsbox" class="cdsf"></span><button onclick="savePanel('${id}',${K},0)">حفظ</button>${ok?`<button class="s" onclick="reopenPanel('${id}',${K})">إعادة فتح</button>`:`<button class="g" onclick="savePanel('${id}',${K},1)">حفظ واعتماد</button>`}<button class="s" onclick="panelPrint('${id}',${K})">طباعة</button><button class="s" ${ok?'':'disabled title="متاح بعد الاعتماد"'} onclick="pdfReport('${id}',${K})">تصدير PDF</button><button class="s" onclick="panelPrint('${id}',null)">طباعة كل النتائج</button><button class="s" ${v.status>=4?'':'disabled title="متاح بعد اعتماد كل النتائج"'} onclick="pdfReport('${id}')">تصدير الكل PDF</button><button class="s" onclick="combDlg('${id}')">تقرير مجمّع</button><button class="s pvb" onclick="panelPrev('${id}',${K})">معاينة الطباعة</button><button class="s" onclick="rsOpen('${id}',${K})">⚙ تنسيق</button><button class="s" onclick="closeM();draw()">إغلاق</button></div>`}
 function syncTmp(v){v.items.forEach(i=>{if(i.tmp&&i.comment!==undefined){const t=v.items[i.src[0]];if(t)t.comment=i.comment}})}
-function panelPrev(id,ks){const v=S.visits.find(x=>x.id==id);if(v.status<4){readForm(v);syncTmp(v);save()}prevRep(id,ks)}
-function panelPrint(id,ks){const v=S.visits.find(x=>x.id==id);if(v.status<4){readForm(v);syncTmp(v);save()}printReport(id,ks)}
+async function panelPrev(id,ks){/* B-20 */const v=S.visits.find(x=>x.id==id);if(v.status<4){readForm(v);{const _c=resCheck(v,pat(v.pid)||{});if(_c.bad.length||(window._resBad||[]).length){alert('لا يمكن الطباعة: قيم غير صالحة.\n'+_c.bad.slice(0,6).map(x=>'\u2022 '+x.msg).concat((window._resBad||[]).slice(0,6).map(m=>'\u2022 '+m)).join('\n'));return}}syncTmp(v);try{await save()}catch(e){}}prevRep(id,ks)}
+async function panelPrint(id,ks){/* B-20 */const v=S.visits.find(x=>x.id==id);if(v.status<4){readForm(v);{const _c=resCheck(v,pat(v.pid)||{});if(_c.bad.length||(window._resBad||[]).length){alert('لا يمكن الطباعة: قيم غير صالحة.\n'+_c.bad.slice(0,6).map(x=>'\u2022 '+x).join('\n'));return}}syncTmp(v);try{await save()}catch(e){}}printReport(id,ks)}
 function targets(v,ks){const o=[];ks.forEach(k=>{const i=v.items[k];if(i.tmp)i.src.forEach(x=>o.push(v.items[x]));else o.push(i)});return o}
-async function savePanel(id,ks,mode){const v=S.visits.find(x=>x.id==id);if(v.status>=4)return;readForm(v);syncTmp(v);const real=v.items.filter(i=>!i.tmp);const all=real.flatMap(leafs);const any=all.some(i=>String(i.res||'').trim()!=='');if(any&&v.status<3)v.status=3;
+async function savePanel(id,ks,mode){const v=S.visits.find(x=>x.id==id);if(v.status>=4)return;readForm(v);syncTmp(v);if(!await resGate(v,pat(v.pid)||{}))return;const real=v.items.filter(i=>!i.tmp);const all=real.flatMap(leafs);const any=all.some(i=>String(i.res||'').trim()!=='');if(any&&v.status<3)v.status=3;
  if(mode==1){const T=targets(v,ks);const bl=smpBlocked(v,T);if(bl.length)return alert('لا يمكن الاعتماد: العينة مرفوضة ولا توجد عينة بديلة ('+bl.join('، ')+')');{const g=qcGate(T.flatMap(leafs));if(g.length){if(!await ask('مراقبة الجودة: يوجد رفض QC بدون إجراء تصحيحي للتحليل: '+g.join('، ')+'. هل تريد اعتماد النتائج رغم ذلك؟'))return;audLog('qc','اعتماد نتيجة رغم رفض QC',(pat(v.pid).code||'')+' | زيارة '+v.no,g.join('، '))}}const lv=ks.flatMap(k=>leafs(v.items[k])).filter(l=>!l.dis);if(lv.some(l=>String(l.res||'').trim()==='')&&!await ask('في بنود بدون نتيجة. هل تريد الاعتماد رغم ذلك؟'))return;T.forEach(i=>i.ok=1);if(real.every(i=>i.ok)){v.status=4;v.validAt=new Date().toISOString()}}
  cdsFlagCalc(v);save();closeM();draw()}
 async function reopenPanel(id,ks){const v=S.visits.find(x=>x.id==id);if(!canReopen())return alert('ليس لديك صلاحية لإعادة فتح النتائج المعتمدة');const r=await askReason('إعادة فتح نتائج معتمدة. أدخل سبب التعديل (يُسجل في سجل التدقيق).');if(!r)return;window._audReason=r;const T=targets(v,ks);if(v.status>=4){v.items.forEach(i=>{if(!i.tmp)i.ok=1});v.status=3}T.forEach(i=>i.ok=0);save();window._audReason=null;openRes(id,ks)}
@@ -1741,7 +1989,7 @@ function rOpen(id,ci){const v=S.visits.find(x=>x.id==id),c=cardsOf(v)[ci];if(!c)
 const R={sel:null,mode:'today',from:'',to:'',rq:''};
 function rVis(){const t=today();let l=S.visits.slice();const m=R.mode;
  if(m=='today')l=l.filter(v=>v.date==t);else if(m=='range')l=l.filter(v=>(!R.from||v.date>=R.from)&&(!R.to||v.date<=R.to));else if(m=='empty')l=l.filter(v=>v.status<=2);else if(m=='review')l=l.filter(v=>v.status==3||(v.status<4&&cdsUnn(v)>0)||cdsUnn(v)>0);
- const qq=R.rq.trim().toLowerCase();if(qq)l=l.filter(v=>((pat(v.pid)||{}).name+' '+v.no+' '+((pat(v.pid)||{}).code||'')).toLowerCase().includes(qq));return l.reverse()}
+ const qq=R.rq.trim().toLowerCase();if(qq){const pm=new Map(S.patients.map(p=>[p.id,p]));l=l.filter(v=>{const p=pm.get(v.pid)||{};return ((p.name||'')+' '+v.no+' '+(p.code||'')).toLowerCase().includes(qq)})}return l.reverse()}
 function goRes(id){const v=S.visits.find(x=>x.id==id);if(!v)return;R.rq='';if(v.date==today())R.mode='today';else{R.mode='range';R.from=R.to=v.date}R.sel=id;nav('results')}
 function rSet(m){R.mode=m;if(m=='range'){R.from=val('rf_a');R.to=val('rf_b')}R.sel=null;draw()}
 V.results=()=>{const l=rVis();if(!l.find(v=>v.id==R.sel))R.sel=l[0]?l[0].id:null;const v=S.visits.find(x=>x.id==R.sel),b=(m,t)=>`<button class="${R.mode==m?'':'s'}" onclick="rSet('${m}')">${t}</button>`;
@@ -1914,7 +2162,8 @@ function patBar(v,p,id){const c=v.clin||{},dn=typeof v.doctor=='string'&&v.docto
  const acc=v.acct=='contract'&&v.cn?'تعاقد: '+v.cn+(v.cp?' ('+v.cp+'%)':''):v.acct=='disc'?'بخصم':'مباشر';
  const it=(l,x)=>x?`<span class="pti"><i>${l}</i> <b>${x}</b></span>`:'';
  const mt=[c.meds,v.notes].filter(Boolean).join(' | ');
- return `<div class="ptbar"><div class="ptr1"><span class="ptn">${esc(p.name)}</span>${it('السن/النوع',ageAr(p)+' / '+(p.sex=='F'?'أنثى':'ذكر'))}${it('كود',p.code?'<span dir="ltr">'+esc(p.code)+'</span>':'')}${it('زيارة','#'+esc(v.no)+' <span dir="ltr">'+esc(v.date)+'</span>')}${it('تليفون',p.phone?'<span dir="ltr">'+esc(p.phone)+'</span>':'')}${it('الطبيب',esc(dn||''))}${it('الحساب',esc(acc))}${phBar(v,p,id)}<span class="tag st${v.status}">${STAT[v.status]}</span>${smpTag(v)}</div><div class="ptr2">${chips.map(x=>`<span class="ptc" style="background:${x[1]};color:${x[2]}">${esc(x[0])}</span>`).join('')}${mt?`<span class="ptm" title="${esc(mt)}">📝 ${esc(mt.length>110?mt.slice(0,109)+'…':mt)}</span>`:''}<span class="ptx"><button class="sm s" onclick="patHist('${p.id}')">سجل المريض</button> <button class="sm" onclick="editVisit('${id}')">تعديل / إضافة تحاليل</button></span></div></div>`}
+ const _s0=(v.items||[])[0]||{};const smpN=String(_s0.sample||'').trim()||(typeof sType=='function'?sType(_s0):'')||'—';
+ return `<div class="ptbar"><div class="ptr1"><span class="pchip pid"><i>Lab ID</i><b>${p.code?'<span dir="ltr">'+esc(p.code)+'</span>':''}</b></span><span class="pchip nm"><i>الاسم</i><b title="${esc(p.name)}">${esc(p.name)}</b></span><span class="pchip"><i>السن</i><b>${ageAr(p)||'—'}</b></span><span class="pchip"><i>النوع</i><b>${p.sex=='F'?'أنثى':'ذكر'}</b></span><span class="pchip psm"><i>العينة</i><b>${esc(smpN)}</b></span><span class="pchip"><i>زيارة</i><b>#${esc(v.no)} <span dir="ltr">${esc(v.date)}</span></b></span><span class="pchip"><i>الحساب</i><b>${esc(acc)}</b></span><span class="pchip"><i>الحالة</i><b class="tag st${v.status}">${STAT[v.status]}</b></span>${phBar(v,p,id)}${smpTag(v)}</div><div class="ptr2">${chips.map(x=>`<span class="ptc" style="background:${x[1]};color:${x[2]}">${esc(x[0])}</span>`).join('')}${mt?`<span class="ptm" title="${esc(mt)}">📝 ${esc(mt.length>110?mt.slice(0,109)+'…':mt)}</span>`:''}<span class="ptx"><button class="sm s" onclick="patHist('${p.id}')">سجل المريض</button> <button class="sm" onclick="editVisit('${id}')">تعديل / إضافة تحاليل</button></span></div></div>`}
 // ---- pages in the results window: one page per test panel, Next/Previous, no inner scroll (content auto-fits)
 function pgHtml(PG){if(!PG.length)return'';PG.forEach(x=>{if(!x.pn)x.pn=x.t||'تحاليل'});const n=PG.length;const tests=[];PG.forEach((x,i)=>{let t=tests.find(y=>y.pn==x.pn);if(!t){t={pn:x.pn,idx:[]};tests.push(t)}t.idx.push(i);x.tj=tests.indexOf(t)});const SP=['الدرجات','الصور','الرسوم والصور'],shn=s=>testShort(s)
  const sl=(x,k)=>SP.includes(x.sec)?x.sec:'صفحة '+(k+1);window._pgTests=tests.map(t=>t.idx);
@@ -1923,7 +2172,10 @@ function pgHtml(PG){if(!PG.length)return'';PG.forEach(x=>{if(!x.pn)x.pn=x.t||'ت
  return (n>1?`<div class="pgn"><div class="pgtt">${main}${subs}</div><span id="pgi" class="pgi"></span></div>`:'')+`<div id="pgw" style="flex:1 1 auto;min-height:0;overflow:hidden">${PG.map((x,i)=>`<div class="pg${x.isC?' cbcpg':''}" id="pg${i}" data-k="${x.k===undefined?'':x.k}" style="${i?'display:none':''}">${x.h}</div>`).join('')}</div>`}
 
 function openResRO(id){window._roNext=1;openRes(id)}
-function openRes(id,ks){window._ro=window._roNext||0;window._roNext=0;window._pgOpt={};window._pgOne={};for(let t=0;t<4;t++){_openRes(id,ks);if(!pgOverflow())break}}
+function openRes(id,ks){window._ro=window._roNext||0;window._roNext=0;window._pgOpt={};window._pgOne={};for(let t=0;t<4;t++){_openRes(id,ks);if(!pgOverflow())break}
+ window._pgCtx={id:id,ks:(ks||[]).slice()};window._pgDirty=0;
+ try{const _v=S.visits.find(x=>x.id==id);window._pgSnapVals=_v?leafsOf(_v).map(l=>[l,l.res]):null;}catch(e){window._pgSnapVals=null;}
+ try{const pg=document.getElementById('pgw');if(pg&&!pg._dirtyHooked){pg._dirtyHooked=1;const set=()=>{window._pgDirty=1};pg.addEventListener('input',set,true);pg.addEventListener('change',set,true);}}catch(e){}}
 function pgOverflow(){const w=$('#pgw'),M=window._pgMeta||[];if(!w)return false;let ch=false;const cur=window._pgI||0;for(let i=0;i<M.length;i++){const p=$('#pg'+i);if(!p)continue;const was=p.style.display;p.style.display='';p.style.zoom=1;const over=p.scrollHeight>w.clientHeight*1.15+2;p.style.display=was;if(!over)continue;const m=M[i];if(m.k==null||(window._pgOne&&window._pgOne[m.k]))continue;const o=window._pgOpt[m.k]=window._pgOpt[m.k]||{};if(m.hv&&!o.sep){o.sep=true;ch=true}else if(m.ch&&(o.rh||(document.body.classList.contains('big')?46:28))<70){o.rh=(o.rh||(document.body.classList.contains('big')?46:28))*1.25;ch=true}}return ch}
 const pgAvail=()=>Math.max(260,(window.HH?HH():innerHeight)-24-(document.body.classList.contains('big')?185:200));
 function unitInline(){
@@ -2874,7 +3126,7 @@ function pgCss(p){try{
     re-measuring itself could ping-pong forever, so cap the runs per panel per window */
  const _t0=Date.now();if(!p.__pgC){p.__pgC={n:0,t:0}}
  if(_t0-p.__pgC.t>600){p.__pgC.t=_t0;p.__pgC.n=0}
- p.__pgC.n++;if(p.__pgC.n>20)return;
+ p.__pgC.n++;if(p.__pgC.n>3)return;
  try{pgStyle()}catch(e){}
  try{pgTwoCol(p)}catch(e){}
  const _pt=((p.querySelector('.ph2')||{}).textContent||'').replace(/\s+/g,' ').trim();
@@ -2977,8 +3229,8 @@ function pgCss(p){try{
   })});
   /* compact rows: inline with !important so nothing in the app's own CSS or an earlier fit pass
      can put the height back. 26px row = 20px input + 3px clear above and below the row line. */
-  t.querySelectorAll('tr').forEach(tr=>{tr.style.setProperty('height','26px','important')});
-  t.querySelectorAll('td').forEach(td=>{td.style.setProperty('height','26px','important');
+  t.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('td.phref'))return;tr.style.setProperty('height','26px','important')});
+  t.querySelectorAll('td').forEach(td=>{if(td.classList.contains('phref'))return;td.style.setProperty('height','26px','important');
    td.style.setProperty('padding-top','0','important');td.style.setProperty('padding-bottom','0','important');
    td.style.setProperty('vertical-align','middle','important');
    td.style.setProperty('line-height','24px','important')});
@@ -2997,12 +3249,11 @@ function pgCss(p){try{
     i.style.setProperty('box-sizing','border-box','important');i.style.setProperty('margin','3px 0','important')}});
  });
  p.__pgcssLock=0;
- if(!p.__pgcssObs){try{p.__pgcssObs=new MutationObserver(function(){try{pgCss(p)}catch(e){}})}catch(e){}}
- try{p.__pgcssObs.observe(p,{subtree:true,attributes:true,attributeFilter:['style'],childList:true})}catch(e){}
+ if(!p.__pgcssObs){try{p.__pgcssObs=new MutationObserver(function(){try{pgCss(p)}catch(e){}});p.__pgcssObs.observe(p,{subtree:true,attributes:true,attributeFilter:['style'],childList:true})}catch(e){}}
 }catch(e){try{p.__pgcssLock=0}catch(_){}window.__pgcssErr=String(e&&e.message)}}
-function pgFit(){window._pfN=(window._pfN||0)+1;if(window._pfN>5){try{console.warn('[pgFit] capped: 5 calls in under 800ms')}catch(e){}return}clearTimeout(window._pfT);window._pfT=setTimeout(()=>{window._pfN=0},800);noSpell();microHints();cmPageSync();expandLabels();fitLabelCols();try{wbcFix()}catch(e){}alignRows();fitStrip();try{alrFit()}catch(e){}try{rfFit()}catch(e){}const w=$('#pgw');if(!w)return;const p=[...w.children].find(x=>x.style.display!='none');if(!p)return;p.style.zoom=1;p.classList.remove('tight','tight2');const _tb=p.querySelector('.ph2 b');p.classList.toggle('urpg',!!(_tb&&/^Urine Complete Analysis/.test(_tb.textContent)));document.body.classList.toggle('cbcfullpage',!!(_tb&&/^CBC/.test(_tb.textContent)));try{cFit(p)}catch(e){}try{panelGrid(p)}catch(e){}const _rf=w.closest('.rflexm');const _pn=w.parentElement&&w.parentElement.querySelector('.pgn');let a=w.clientHeight;if(_rf){const rh=_rf.clientHeight;const ph=_pn?_pn.getBoundingClientRect().height:0;if(rh>50)a=Math.max(120,Math.floor(rh-ph-6))}try{colFix()}catch(e){}try{qAc()}catch(e){}try{qPad()}catch(e){}try{qCmStrip()}catch(e){}try{pgCss(p)}catch(e){}}
+function pgFit(){{try{const _w=$('#pgw');const _p=_w&&[..._w.children].find(x=>x.style.display!='none');if(_p){const _sg=_p.id+'|'+_p.querySelectorAll('tr').length+'|'+_p.querySelectorAll('input,select,textarea').length+'|'+Math.round(_p.scrollHeight/4);if(_sg===window.__pfSig)return;window.__pfSig=_sg}}catch(e){}}window._pfN=(window._pfN||0)+1;if(window._pfN>5){try{console.warn('[pgFit] capped: 5 calls in under 800ms')}catch(e){}return}clearTimeout(window._pfT);window._pfT=setTimeout(()=>{window._pfN=0},800);noSpell();microHints();cmPageSync();expandLabels();fitLabelCols();try{wbcFix()}catch(e){}alignRows();fitStrip();try{alrFit()}catch(e){}try{rfFit()}catch(e){}const w=$('#pgw');if(!w)return;const p=[...w.children].find(x=>x.style.display!='none');if(!p)return;p.style.zoom=1;p.classList.remove('tight','tight2');const _tb=p.querySelector('.ph2 b');p.classList.toggle('urpg',!!(_tb&&/^Urine Complete Analysis/.test(_tb.textContent)));document.body.classList.toggle('cbcfullpage',!!(_tb&&/^CBC/.test(_tb.textContent)));try{cFit(p)}catch(e){}try{panelGrid(p)}catch(e){}const _rf=w.closest('.rflexm');const _pn=w.parentElement&&w.parentElement.querySelector('.pgn');let a=w.clientHeight;if(_rf){const rh=_rf.clientHeight;const ph=_pn?_pn.getBoundingClientRect().height:0;if(rh>50)a=Math.max(120,Math.floor(rh-ph-6))}try{colFix()}catch(e){}try{qAc()}catch(e){}try{qPad()}catch(e){}try{qCmStrip()}catch(e){}try{pgCss(p)}catch(e){}}
 function _cmCtx(){const n=(window._pgI||0);const pe=$('#pg'+n);if(!pe)return null;let k=pe.dataset.k;
- if(k===''||k===undefined||k===null){const t=pe.querySelector('td[id^="rc"]');const m=t&&/^rc(\d+)$/.exec(t.id);if(m)k=m[1]}if(k===''||k===undefined||k===null)return null;const tt=pe.querySelector('.ph2 b');const v=S.visits.find(x=>x.id==window._rv);if(!v)return null;const it=v.items[k];if(!it)return null;return{k:+k,it:it,key:String((tt&&tt.textContent||'').trim()),pid:v.pid}}
+ if(k===''||k===undefined||k===null){const t=pe.querySelector('td[id^="rc"]');const m=t&&/^rc(\d+)$/.exec(t.id);if(m)k=m[1]}if(k===''||k===undefined||k===null)return null;const tt=pe.querySelector('.ph2 b');const v=S.visits.find(x=>x.id==window._rv);if(!v)return null;const it=v.items[k];if(!it)return null;let _key=String((tt&&tt.textContent||'').trim());if(!_key)_key=String(it.name||'');return{k:+k,it:it,key:_key,pid:v.pid}}
 function cmPageSync(){try{document.querySelectorAll('textarea.cm').forEach(t=>{if(t.dataset.ed!='1'&&t.value&&String(t.value).trim()==String(autoCmt((S.visits.find(x=>x.id===window._rv)||{items:[]}).items[(t.id||'').replace('cm','')]||{},pat((S.visits.find(x=>x.id===window._rv)||{}).pid))).trim())t.value=''})}catch(e){}try{alertSync()}catch(e){}try{virSync()}catch(e){}const q=_cmCtx();{const _hh=document.getElementById('hcbhost');if(_hh){_hh.classList.remove('cbcfull');_hh.classList.toggle('cbcstrip',!!(q&&/^CBC/.test(q.it.name)))}}const all=document.querySelectorAll('#hcbhost .cmw');if(!q){[].forEach.call(all,w=>{w.style.setProperty('display','none','important')});[].forEach.call(document.querySelectorAll('#hcbhost .icw'),x=>x.style.setProperty('display','none','important'));return}const icAll=document.querySelectorAll('#hcbhost .icw');[].forEach.call(icAll,x=>x.style.setProperty('display','none','important'));const _st=document.querySelector('.hcbstrip');const iw=$('#icw'+q.k);let _icOn=false;if(iw){iw.style.setProperty('display','none','important')}/* merged into the suggestion card */if(_st){if(_icOn)_st.classList.add('withic');else _st.classList.remove('withic')}const _sg=document.querySelector('#hcbhost .hcbsug');if(_sg)_sg.style.setProperty('display','none','important');const w=$('#cmw'+q.k);[].forEach.call(all,x=>{if(x!==w)x.style.setProperty('display','none','important')});if(w){w.style.setProperty('display','flex','important');{const _al=document.getElementById('cbcAlerts');if(_al&&_al.parentNode!==w)w.appendChild(_al)}const sm=w.querySelector('small');if(sm)sm.textContent=(q.key||(q.it&&q.it.name)||'')+':'}const ta=$('#cm'+q.k);if(!ta)return;if(ta.dataset.pgk===q.key)return;const st=q.it.pcm||(q.it.pcm={});const own=(q.key===q.it.name);if(own){let _cv=(q.it.comment!==undefined?q.it.comment:autoCmt(q.it,pat(q.pid)));if(q.it.name=='Semen Analysis')_cv=String(_cv||'').replace(/Reference values: WHO 5th edition[^.]*\.[^.]*\.[^.]*\.(\s*Total count[^.]*\.)?(\s*Total motility[^.]*\.)?/i,'').trim();ta.value=_cv;ta.dataset.ed=(q.it.comment!==undefined)?'1':'0'}else{ta.value=(st[q.key]!==undefined?st[q.key]:'');ta.dataset.ed=(st[q.key]!==undefined)?'1':'0'}ta.dataset.pgk=q.key;ta.style.setProperty('height','auto','important');ta.style.setProperty('height',Math.min(104,Math.max(52,ta.scrollHeight+4))+'px','important')}
 function cmEdit(t){t.dataset.ed='1';t.style.setProperty('height','auto','important');t.style.setProperty('height',Math.min(52,Math.max(32,t.scrollHeight+4))+'px','important');const q=_cmCtx();if(!q)return;if(q.key===q.it.name)q.it.comment=t.value;else{const st=q.it.pcm||(q.it.pcm={});st[q.key]=t.value}}
 function pgSet(n){const N=window._pgN||0;if(n<0||n>=N)return;window._pgI=n;for(let i=0;i<N;i++){const e=$('#pg'+i);if(e)e.style.display=i==n?'':'none';const b=$('#pgb'+i);if(b)b.className='pgb'+(i==n?' on':'')}const T=window._pgTests||[];T.forEach((idx,j)=>{const on=idx.includes(n);const m=$('#pgm'+j);if(m)m.className='pgb'+(on?' on':'');const s=$('#pgs'+j);if(s){s.style.display=on?'':'none';if(on){const _pe=$('#pg'+n);const _ph=_pe?_pe.querySelector('.ph2'):null;if(_ph&&s.parentNode!==_ph){const _sm=_ph.querySelector('small');_ph.insertBefore(s,_sm||null)}}}});cmPageSync();pgFit();[60,250,600,1200].forEach(function(_t){setTimeout(function(){try{const _p=[...document.querySelectorAll('#pgw .pg')].find(x=>x.style.display!='none');if(_p)pgCss(_p)}catch(e){}},_t)})}
@@ -3185,8 +3436,8 @@ function priceFill(){const PR=window.PRICES||{},med=a=>{a=a.slice().sort((x,y)=>
 function lockedItem(v,k){try{return okI(v,k)}catch(e){return false}}
 const ABN2={'Hypersegmentation':'Hyperseg','Toxic Granulation':'Toxic Gran','Hemoglobin':'Hb','Neutrophils':'Neut','Neutrophils (Segmented)':'Seg','Bands':'Bands','Lymphocytes':'Lymph','Monocytes':'Mono','Eosinophils':'Eos','Basophils':'Baso','Metamyelocytes':'Meta','Myelocytes':'Myelo','Promyelocytes':'Promyelo','Atypical Lymphocytes':'Atyp Lymph','Blasts':'Blasts','Plasma Cells':'Plasma','NRBC':'NRBC','Immature Granulocytes':'Immature Granulocytes','Anisocytosis':'Anisocytosis','Hypochromia':'Hypochromia','Microcytosis':'Microcytosis','Macrocytosis':'Macrocytosis','Poikilocytosis':'Poikilocytosis','Polychromasia':'Polychromasia','Other RBC Changes':'Other RBC Changes','Malaria Parasites':'Malaria Parasites','Toxic Granulation':'Toxic Granulation','Vacuolation':'Vacuolation','Dohle Bodies':'Dohle Bodies','Hypersegmentation':'Hypersegmentation','Smudge Cells':'Smudge Cells','Platelet Estimate':'PLT Est','Platelet Clumps':'PLT Clump','Platelets':'PLT','Neutrophils Absolute':'Neut Abs','Bands Absolute':'Band Abs','Lymphocytes Absolute':'Lymph Abs','Monocytes Absolute':'Mono Abs','Eosinophils Absolute':'Eos Abs','Basophils Absolute':'Baso Abs','Color':'Col','Appearance':'Appear','Specific Gravity':'SG','Leukocyte Esterase':'LE','Urobilinogen':'URO','Bilirubin':'BIL','Ketones':'KET','Glucose':'GLU','Protein':'PRO','Blood':'BLD','Nitrite':'NIT','Pus Cells':'Pus','Pus Cell Type':'Pus Type','RBC Morphology':'RBC Morph','Consistency':'Consist','Vegetable Fibers':'Veg Fib','Muscle Fibers':'Musc Fib','Starch Granules':'Starch','Fat Globules':'Fat','Bacterial Flora':'Flora','Occult Blood':'FOB','Blood (Macroscopic)':'Blood (Gross)','Charcot-Leyden Crystals':'CLC','Yeast Cells':'Yeast','Other Parasites':'Other Para','Trophozoites':'Trophs','Epithelial Cells':'Epith','Calcium Oxalate':'Ca Ox'};
 const GUN={'Urine Complete Analysis (CUE)':5,'Stool Complete Examination':3,'Semen Analysis':3,'CBC with Differential':14,'CBC':14};
-const GRPS={'Urine Complete Analysis (CUE)':[['Physical examination',['Volume','Color','Odor','Aspect','Deposit'],1,0,2],['Chemical examination (dipstick)',['Reaction','Protein','Sugar','Acetone','Nitrite','Specific Gravity','Bilirubin','Urobilinogen','Leucocytes','Blood'],2,0,3],['Microscopic examination',['Pus Cells','R.B.Cs','Epithelial Cells','Casts','Crystal','Amorphous','Ova','Trophozoite','Mucus','Urine Artifacts','Fungi','Bacteria'],3,0,5]],
-'Stool Complete Examination':[['Macroscopic and chemical examination',['Color','Consistency','Odor','Reaction','Mucus','Blood (Macroscopic)'],1,0,1],['Microscopic examination',['Pus Cells','RBCs','Vegetable Fibers','Muscle Fibers','Starch Granules','Fat Globules','Bacterial Flora','Yeast Cells'],1,0,1],['Parasitology',['Ova','Cysts','Trophozoites','Oocysts','Larvae','Other Parasites','Charcot-Leyden Crystals'],1,0,1]],
+const GRPS={'Urine Complete Analysis (CUE)':[['Physical examination',['Volume','Color','Odor','Aspect','Deposit'],1,0,2],['Chemical examination (dipstick)',['Reaction','Protein','Sugar','Acetone','Nitrite','Specific Gravity','Bilirubin','Urobilinogen','Leucocytes','Blood'],2,0,3],['Microscopic examination',['Pus Cells','R.B.Cs','Epithelial Cells','Casts','Crystal','Amorphous','Ova','Trophozoite','Mucus','Urine Artifacts','Fungi','Bacteria','Spermatozoa'],3,0,5]],
+'Stool Complete Examination':[['Physical examination',['Color','Consistency','Odor','Amount / Volume','Form','Reaction','Mucus','Blood (Macroscopic)'],1,0,1],['Microscopic examination',['Pus Cells','RBCs','Epithelial Cells','Macrophages','Undigested Food','Debris','Bacterial Flora','Yeast Cells','Charcot-Leyden Crystals'],1,0,1],['Parasitology',['Ova','Cysts','Trophozoites','Oocysts','Larvae','Adult worm / segment','Other Parasites'],1,0,1],['Chemical examination',['Stool pH','Stool Occult Blood (FOBT)','Stool Reducing Substances','Stool Fat (Sudan III)','Stool Trypsin','Stool Concentration Technique'],1,0,1]],
 'Semen Analysis':[['Specimen',['Time of Collection','Time Received in Lab','Method of Collection','Abstinence Period','Collected at','Spillage during collection'],1,0,1],['Macroscopic examination',['Color','Semen Volume','Appearance','Reaction (pH)','Viscosity','Liquefaction'],1,0,1],['Concentration and count',['Sperm Concentration','Total Sperm Count','Total Motile Sperm Count (TMSC)','Total Progressive Motile Count (TPMC)'],1,0,1],['Motility',['Progressive Motility (PR)','Non-Progressive Motility (NP)','Immotile (IM)','Total Motility (PR+NP)','Vitality (live)'],1,0,1],['Morphology',['Normal Forms (morphology)','Head Defects','Midpiece Defects','Tail Defects'],1,0,1],['Cells and other findings',['Pus Cells','RBCs','Epithelial Cells','Round Cells','Agglutination','Other Findings'],1,0,1],['Additional tests',['MAR test (IgG)','Fructose'],1,0,1]],
 'CBC with Differential':[['Red cell indices',['Hemoglobin','RBC','HCT','MCV','MCH','MCHC','RDW-CV','RDW-SD'],1,0,3],['White cells: count and differential',['WBC','Neutrophils','Segmented','Bands','Lymphocytes','Monocytes','Eosinophils','Basophils','Neutrophils Absolute','Segmented Absolute','Bands Absolute','Lymphocytes Absolute','Monocytes Absolute','Eosinophils Absolute','Basophils Absolute'],2,0,5],['Platelets',['Platelets','PCT','MPV','PDW','P-LCR','Platelet Estimate','Platelet Clumps'],1,0,3],['Blood film: immature and other cells',['Metamyelocytes','Myelocytes','Promyelocytes','Blasts','Atypical Lymphocytes','Plasma Cells','NRBC'],1,0,3],['RBC morphology',['Anisocytosis','Hypochromia','Microcytosis','Macrocytosis','Poikilocytosis','Polychromasia','Other RBC Changes','Malaria Parasites'],1,0,4],['WBC morphology',['Toxic Granulation','Vacuolation','Dohle Bodies','Hypersegmentation','Smudge Cells'],1,0,4]]};
 GRPS['CBC']=GRPS['CBC with Differential'];
@@ -3195,8 +3446,10 @@ const abn=(t,n)=>(window.ABV&&ABV[n])||n;
 function neuAuto(i,k,j){if(!i.sub||!ONE.test(i.name||''))return;const fi=re=>i.sub.findIndex(x=>re.test(String(x.name).trim()));const iN=fi(/^neutrophils$/i),iS=fi(/^neutrophils \(segmented\)$/i),iB=fi(/^bands$/i);if(iN<0||iS<0||iB<0||(j!=iN&&j!=iS&&j!=iB))return;const g=x=>{const t=String(i.sub[x].res==null?'':i.sub[x].res).trim().replace(',','.');return t===''||!isFinite(+t)?null:+t};const set=(x,val)=>{if(val==null||val<0)return;const s=String(Math.round(val*10)/10);const l=i.sub[x];l.res=s;l.auto=1;const e=$('#res'+k+'_'+x);if(e)e.value=s;const c=$('#rc'+k+'_'+x);if(c)c.classList.add('autoc');const f=flag(l,pat(S.visits.find(v=>v.items.includes(i)).pid));const fe=$('#fl'+k+'_'+x);if(fe){fe.className=f;fe.textContent=flagTxt(f)}};const N=g(iN),Sg=g(iS),B=g(iB);if(j==iN){if(N==null)return;if(Sg!=null)set(iB,N-Sg);else if(B!=null)set(iS,N-B)}else{const o=j==iS?B:Sg,x=j==iS?Sg:B;if(x==null)return;if(o!=null)set(iN,x+o);else if(N!=null)set(j==iS?iB:iS,N-x)}}
 function onRes(id,k,j){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),i=v.items[k],l=j==null?i:i.sub[j],key=j==null?k:k+'_'+j;l.res=val('res'+key);l.auto=0;l.est=0;l.man=String(l.res||'').trim()!==''?1:0;if(l.autoT)l.autoT=0;try{const _e=document.getElementById('rx'+key);if(_e)_e.textContent=rxWord(l)}catch(e){}if(j!=null)neuAuto(i,k,j);if(j!=null&&/^ph$/i.test(String(l.name).trim())){const n=parseFloat(String(l.res).replace(',','.')),jr=i.sub.findIndex(x=>/^reaction$/i.test(String(x.name).trim())&&x.opts&&x.opts.includes('Acidic'));if(isFinite(n)&&jr>=0&&!lockedItem(v,k)){const rv=n<7?'Acidic':n>7?'Alkaline':'Neutral',R=i.sub[jr];if(R.grades){const cur=(R.fx&&R.fx[0])?R.fx[0].f:'';if(!(R.fx&&R.fx.length==1&&cur===rv)){R.fx=[{f:rv,g:''}];mfRefresh(id,k,jr)}}else{const el=$('#res'+k+'_'+jr);if(el&&R.res!==rv){el.value=rv;if(el.value===rv)onRes(id,k,jr)}}}}
 const f=flag(l,p);trRefresh(id,k,j);const e=$('#fl'+key);e.className=f;e.textContent=flagTxt(f);const rc=$('#res'+key);if(rc)rc.style.cssText=f=='A'&&l.opts?'color:#c00000;font-weight:bold':'';const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value='';{const _t=autoCmt(i,p),fx=$('#cfx'+k);if(fx)fx.textContent=_t;else if(_t&&c){const d=document.createElement('div');d.className='cmfx';d.id='cfx'+k;d.textContent=_t;c.parentNode.insertBefore(d,c.nextSibling)}}v.items.forEach((x,kk)=>{if(x.sub){cbcAuto(v,kk);sumChk(v,kk)}});calcAuto(v);v.items.forEach((x,kk)=>histRefresh(v,kk));icRefresh(v,k);cmPageSync();cdsSoon(id)}
-function readForm(v){v.items.forEach((i,k)=>{if(i.sub)i.sub.forEach((x,j)=>{const e=$('#res'+k+'_'+j);if(e)x.res=e.value});else{const e=$('#res'+k);if(e)i.res=e.value}const c=$('#cm'+k);const _own=!c||!c.dataset.pgk||c.dataset.pgk==i.name;if(c&&_own){if(c.dataset.ed=='1')i.comment=c.value;else delete i.comment}else if(c){const _st=i.pcm||(i.pcm={});if(c.dataset.ed=='1')_st[c.dataset.pgk]=c.value;else delete _st[c.dataset.pgk]}{const _cb=document.getElementById('cmp'+k);if(_cb){if(_cb.checked)delete i.cmPr;else i.cmPr=false}}});v.rnote=$('#rnote')?val('rnote'):v.rnote}
-async function saveRes(id,mode){const v=S.visits.find(x=>x.id==id);if(v.status>=4&&mode!=-1)return;if(v.status<4){readForm(v);
+function readForm(v){window._resBad=[];const _p=pat(v.pid)||{};
+ const _cp=(x,e)=>{if(!e)return;const _bad=resBadLeaf(x,e.value,_p);if(_bad){x.res='';window._resBad.push(_bad);try{e.classList.add('badval');e.title=_bad}catch(_){}}else{x.res=e.value;try{if(e.classList.contains('badval')){e.classList.remove('badval');e.title=''}}catch(_){}}};
+ v.items.forEach((i,k)=>{if(i.sub)i.sub.forEach((x,j)=>{_cp(x,$('#res'+k+'_'+j))});else{_cp(i,$('#res'+k))}const c=$('#cm'+k);const _own=!c||!c.dataset.pgk||c.dataset.pgk==i.name;if(c&&_own){if(c.dataset.ed=='1')i.comment=c.value;else delete i.comment}else if(c){const _st=i.pcm||(i.pcm={});if(c.dataset.ed=='1')_st[c.dataset.pgk]=c.value;else delete _st[c.dataset.pgk]}{const _cb=document.getElementById('cmp'+k);if(_cb){if(_cb.checked)delete i.cmPr;else i.cmPr=false}}});v.rnote=$('#rnote')?val('rnote'):v.rnote}
+async function saveRes(id,mode){const v=S.visits.find(x=>x.id==id);if(v.status>=4&&mode!=-1)return;if(v.status<4){readForm(v);if(!await resGate(v,pat(v.pid)||{}))return;
  const all=v.items.flatMap(leafs);const any=all.some(i=>String(i.res||'').trim()!=='');if(any&&v.status<3)v.status=3;if(!any&&v.status==3)v.status=2;
  if(mode==1){const bl=smpBlocked(v);if(bl.length)return alert('لا يمكن الاعتماد: العينة مرفوضة ولا توجد عينة بديلة ('+bl.join('، ')+')');{const g=qcGate(all);if(g.length){if(!await ask('مراقبة الجودة: يوجد رفض QC بدون إجراء تصحيحي للتحليل: '+g.join('، ')+'. هل تريد اعتماد النتائج رغم ذلك؟'))return;audLog('qc','اعتماد نتيجة رغم رفض QC',(pat(v.pid).code||'')+' | زيارة '+v.no,g.join('، '))}}if(all.some(i=>String(i.res||'').trim()==='')&&!await ask('في بنود بدون نتيجة. هل تريد الاعتماد رغم ذلك؟'))return;v.status=4;v.validAt=new Date().toISOString()}}
  if(v.status<4)cdsFlagCalc(v);save();if(mode==0&&opt('autoVer',false)&&v.status==3&&autoOk(v)){audLog('res','اعتماد تلقائي (كل النتائج طبيعية)',(pat(v.pid).code||'')+' | زيارة '+v.no,'');return saveRes(id,1)}if(mode>=0){closeM();draw()}}
@@ -3304,7 +3557,7 @@ function setLogo(f){if(!f)return;if(f.size>6e6)return alert('الصورة كبي
 function saveSet(){const S_=S.settings,g=(id,key)=>{const e=$('#'+id);if(e)S_[key]=e.value},c=(id,key)=>{const e=$('#'+id);if(e)S_[key]=e.checked};
  [['s_n','name'],['s_p','phone'],['s_a','address'],['s_s','signer'],['s_sg1','signL1'],['s_sg2','signL2'],['s_f','footer'],['s_rf','rfoot'],['s_big','bigList'],['s_dp','deltaPct'],['s_wc','waCC'],['s_wt','waTpl']].forEach(a=>g(a[0],a[1]));[['s_dl','deltaOn'],['s_dg','deltaGen'],['s_pp','printPrev'],['s_he','hctEst'],['s_pe','printEst'],['s_ph','printHist'],['s_sm','printSem'],['s_scl','printSemCls'],['s_pn','printNotes'],['s_vq','vqOn']].forEach(a=>c(a[0],a[1]));
  {const e=$('#s_pp');if(e)S_.paper='A4'}[['s_mt','mTop'],['s_mb','mBot'],['s_ml','mL'],['s_mt5','mTopA5']].forEach(a=>{const e=$('#'+a[0]);if(e){let v=parseFloat(e.value);if(!isFinite(v))v=a[1]=='mTop'?35:a[1]=='mTopA5'?20:a[1]=='mL'?12:16;S_[a[1]]=Math.max(0,Math.min(60,v))}});
- const np=$('#s_pin')?val('s_pin'):'';if(np){setPin(np).then(()=>{save();alert('تم حفظ الإعدادات وتغيير الرمز');draw()})}else{save();alert('تم');draw()}}
+ const np=$('#s_pin')?val('s_pin'):'';if(np){const pe=pinBad(np);if(pe)return alert(pe);setPin(np).then(()=>{save();alert('تم حفظ الإعدادات وتغيير الرمز');draw()})}else{save();alert('تم');draw()}}
 async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function setPin(pin){const salt=uid()+uid();S.settings.pinS=salt;S.settings.pinH=await hashPin(pin,salt);delete S.settings.pin}
 async function rmPin(){if(!await ask('إزالة رمز الدخول؟'))return;delete S.settings.pinH;delete S.settings.pinS;S.settings.pin='';save();draw()}
@@ -3324,7 +3577,9 @@ const FONT_URL=new URL('fonts/Cairo.woff2',document.baseURI).href;
 function htmlDoc(body,css,dir){return `<!DOCTYPE html><html dir="${dir||'rtl'}"><head><meta charset="utf-8"><style>@font-face{font-family:'Cairo';src:url('${FONT_URL}') format('woff2');font-weight:400 700;ascent-override:122%;descent-override:65%}body{font-family:Cairo,Tahoma,Arial;margin:0}${css||''}</style></head><body>${body}</body></html>`}
 let _pdfJob=null;
 let _prevJob=0;
-function prevRep(id,ks){const v=S.visits.find(x=>x.id==id);if(!v)return;const st=v.status;_prevJob=1;window._prevBlocked=null;try{printReport(id,ks)}finally{_prevJob=0;v.status=st;save()}}
+function prevRep(id,ks){/* B-01g */const v=S.visits.find(x=>x.id==id);if(!v)return;
+ if(v.status<4){readForm(v);if((window._resBad||[]).length){alert('لا يمكن الطباعة: قيم غير صالحة.\n'+window._resBad.slice(0,6).map(m=>'\u2022 '+m).join('\n'));return}}
+ const st=v.status;_prevJob=1;window._prevBlocked=null;try{printReport(id,ks)}finally{_prevJob=0;v.status=st;save()}}
 function prevShow(body,css,dir){const s=S.settings,mt=(s.hdrOn===true?8:(s.mTop==null?35:+s.mTop)),mb=s.mBot==null?16:+s.mBot,ml=s.mL==null?12:+s.mL;
  if(!/@page\{size:210mm 297mm/.test(css||''))return prevShow0(body,css,dir);
  const old=document.getElementById('prevov');if(old)old.remove();const o=document.createElement('div');o.id='prevov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(20,30,45,.88);display:flex;flex-direction:column';
@@ -3457,7 +3712,7 @@ function askReason(msg){if(!CU||CU.admin)return Promise.resolve('مدير الن
  const done=v=>{o.style.display='none';o.innerHTML='';res(v)};$('#rs_no').onclick=()=>done(null);$('#rs_ok').onclick=()=>{const r=t.value.trim();if(r.length<3){t.style.outline='2px solid #c0392b';return}done(r)}})}
 const canReopen=()=>!CU||CU.admin||!!(CU.perms&&CU.perms.reopen);
 const okP=k=>!CU||CU.admin||!(CU.perms&&CU.perms[k]===0);
-const _w=(n,k,m,c)=>{const o=window[n];if(typeof o!='function')return;window[n]=function(...a){if((!c||c(a))&&!okP(k)){alert('ليس لديك صلاحية: '+m);return}return o.apply(this,a)}};
+const _w=(n,k,m,c)=>{const o=window[n];if(typeof o!='function')return;window[n]=function(...a){if((!c||c(a))&&!okP(k)){try{audLog('users','رفض صلاحية',m,(CU&&CU.name)||'')}catch(e){}alert('ليس لديك صلاحية: '+m+(k=='approve'?' — يمنحها المدير من شاشة المستخدمين والصلاحيات':''));return}return o.apply(this,a)}};
 _w('saveRes','approve','اعتماد النتائج',a=>a[1]==1);_w('savePanel','approve','اعتماد النتائج',a=>a[2]==1);
 _w('printReport','printRep','طباعة التقرير');_w('prevRep','printRep','معاينة وطباعة التقرير');_w('pdfReport','pdf','تصدير PDF');
 _w('printReceipt','prnOther','طباعة الإيصال');_w('printLabels','prnOther','طباعة الملصق');_w('printCard','prnOther','طباعة الكارت');
@@ -3465,7 +3720,7 @@ _w('editVisit','editVisit','تعديل المريض');_w('doPay','pay','تسجي
 _w('impCsv','impCsv','استيراد CSV');_w('audCsv','exportCsv','تصدير سجل التدقيق');_w('wlCsv','exportCsv','تصدير القائمة');_w('bkRestore','restore','استرجاع نسخة احتياطية');
 function uSel(id){window.selU=id;const u=S.users.find(x=>x.id==id);window.uTmp=u?Object.assign({},u.perms||{}):{};draw()}
 function uTmpSet(k,b,d){window.uTmp=window.uTmp||{};window.uTmp[k]=b?1:0}
-async function uSave(){const u=S.users.find(x=>x.id==window.selU);if(!u)return;const n=val('ue_n').trim(),p=val('ue_p');if(!n)return alert('أدخل الاسم');if(S.users.some(x=>x.id!=u.id&&x.name==n))return alert('الاسم موجود');if(p&&p.length<4)return alert('الرمز 4 خانات على الأقل');u.name=n;if(p)await uHash(u,p);if(!u.admin)u.perms=Object.assign({},window.uTmp||{});save();alert('تم حفظ بيانات المستخدم');draw()}
+async function uSave(){const u=S.users.find(x=>x.id==window.selU);if(!u)return;const n=val('ue_n').trim(),p=val('ue_p');if(!n)return alert('أدخل الاسم');if(S.users.some(x=>x.id!=u.id&&x.name==n))return alert('الاسم موجود');if(p){const pe=pinBad(p);if(pe)return alert(pe)}u.name=n;if(p)await uHash(u,p);if(!u.admin)u.perms=Object.assign({},window.uTmp||{});save();alert('تم حفظ بيانات المستخدم');draw()}
 // ---- delta check and trend charts (aid for the technician; previous value prints only if enabled in settings)
 const TDR=[[/^hemoglobin$/i,2,null,60],[/^mcv$/i,4,null,60],[/^wbc( count)?$/i,3,.5,30],[/^platelets?( count)?$/i,50,.5,30],[/^creatinine/i,.3,.5,7],[/^(urea|bun)/i,10,.5,14],[/^potassium/i,1,null,14],[/^sodium/i,8,null,14],[/^calcium total/i,1.5,null,30],[/^(alt|sgpt|ast|sgot)/i,40,1,30],[/^glucose/i,50,.5,14],[/^bilirubin total/i,1,1,14],[/^(inr)$/i,1,.5,14],[/^tsh/i,2,1,90],[/^hba1c|^hemoglobin a1c/i,1.5,null,120]];
 const trNum=r=>{const s=String(r==null?'':r).trim();return /^[-+]?\d+(\.\d+)?$/.test(s)?parseFloat(s):null};
@@ -3886,6 +4141,7 @@ async function boot(){window._audMute=1;try{await labLoad()}catch(e){}try{docume
  if(STORE_INFO.recovered)setTimeout(()=>alert('ملف البيانات الأساسي كان تالف، تم الاسترجاع تلقائيًا من: '+STORE_INFO.recovered+'\nراجع آخر بيانات أدخلتها.'),500);
  try{applyAbx()}catch(e){}
  try{if(!S.settings.semClsV2){S.settings.semClsV2=1;S.settings.printSemCls=true;save()}}catch(e){}
+ try{permMigrate()}catch(e){}
  if(STORE_INFO.migrated)save();
  try{casaPanelSync()}catch(e){}
  const st=S.settings;if(st.pin&&!st.pinH){await setPin(st.pin);save()}   // migrate plain PIN to a salted hash
@@ -3893,7 +4149,7 @@ async function boot(){window._audMute=1;try{await labLoad()}catch(e){}try{docume
  if(S.users&&S.users.length){loginScreen();return}if(st.pinH){pinScreen();return}draw()}
 async function chk(){if(Date.now()<_lockUntil)return alert('تجاوزت عدد المحاولات المسموح بها. انتظر '+Math.ceil((_lockUntil-Date.now())/1000)+' ثانية');
  const h=await hashPin(val('pn'),S.settings.pinS);if(h===S.settings.pinH){_fails=0;$('#app').innerHTML='<div id="top"></div><div id="main"></div><div id="licbar"></div>';draw()}else{_fails++;if(_fails>=5){_lockUntil=Date.now()+30000*Math.min(_fails-4,10)}alert('الرمز غير صحيح')}}
-boot();
+boot();try{lockStart()}catch(e){}
 
 // ---- barcode scanner (keyboard wedge): sample / visit / patient barcodes and report verification QR
 (function(){let buf='',first=0,last=0,el0=null,v0='';
@@ -5487,6 +5743,475 @@ function critFix(){try{var a=document.getElementById('alrt');if(!a)return;
  var _as2=window.alertSync;
  window.alertSync=function(){var r=_as2.apply(this,arguments);setTimeout(pcrHead,60);setTimeout(recPaint,80);return r};
  window.addEventListener('load',function(){[1500,2500].forEach(function(t){setTimeout(window.twoBox,t);setTimeout(pcrHead,t)})});
+})();
+</script>
+<script>(function(){function fmt(v){if(!v)return '';var p=String(v).split('-');return p.length==3?(p[2]+'/'+p[1]+'/'+p[0]):v}function wrap(){try{document.querySelectorAll('#main input[type=date],#main input[type=month]').forEach(function(e){if(e.dataset.dtov)return;e.dataset.dtov='1';e.classList.add('dtov-in');var sp=document.createElement('span');sp.className='dtov';sp.textContent=fmt(e.value);if(e.parentNode){e.parentNode.classList.add('dtwrap');e.parentNode.insertBefore(sp,e.nextSibling)}e.addEventListener('input',function(){sp.textContent=fmt(e.value)});e.addEventListener('change',function(){sp.textContent=fmt(e.value)});});}catch(x){}}var t=setInterval(wrap,700);wrap();setTimeout(function(){clearInterval(t)},60000);document.addEventListener('click',function(){setTimeout(wrap,150)},true);})();</script>
+
+<script>
+window.OE={q:'',sel:''};
+function oeEdits(){return S.optEdits||(S.optEdits={})}
+function oeApply(){try{const E=oeEdits();S.tests.forEach(t=>{(t.sub||[t]).forEach(l=>{if(!l)return;const k=t.name+'|'+String(l.name||'').trim();if(E[k]&&E[k].length)l.opts=E[k].slice()})});}catch(e){}}
+function oeFields(){const m={};S.tests.forEach(t=>{(t.sub||[t]).forEach(l=>{if(!l||!l.opts||!l.opts.length)return;const k=String(l.name||'').trim();if(!k)return;const kk=t.name+'|'+k;if(!m[kk])m[kk]={key:kk,name:k,opts:l.opts.slice(),panels:new Set()};m[kk].panels.add(t.name)})});
+ return Object.keys(m).sort((a,b)=>a.localeCompare(b)).map(k=>({key:k,name:m[k].name,opts:m[k].opts,panels:[...m[k].panels]}))}
+function oeSave(){const E=oeEdits();const rows=[...document.querySelectorAll('#oeRows .oei')].map(e=>e.value.trim()).filter(Boolean);
+ if(!OE.sel)return;if(!rows.length)return alert('لازم قيمة واحدة على الأقل');
+ E[OE.sel]=rows;oeApply();save();draw();alert('اتحفظت قايمة «'+OE.sel+'» ('+rows.length+' قيمة)')}
+function oeCancel(){draw()}
+function oePick(n){OE.sel=n;draw()}
+function oeAddRow(){const w=document.getElementById('oeRows');if(!w)return;const d=document.createElement('div');d.className='oer';
+ d.innerHTML='<input class="oei" value=""><span class="oeic del" onclick="this.parentNode.remove()">×</span>';w.appendChild(d);d.querySelector('input').focus()}
+function oeMove(btn,dir){const r=btn.parentNode;if(!r)return;const p=r.parentNode;if(dir<0&&r.previousElementSibling)p.insertBefore(r,r.previousElementSibling);if(dir>0&&r.nextElementSibling)p.insertBefore(r.nextElementSibling,r)}
+V.opts=()=>{const F=oeFields();const q=(OE.q||'').trim().toLowerCase();
+ const L=F.filter(f=>!q||f.name.toLowerCase().includes(q)||f.key.toLowerCase().includes(q));
+ if(!OE.sel&&L.length)OE.sel=L[0].key;
+ const cur=F.find(f=>f.key===OE.sel);
+ return `<style>
+ .oew{display:flex;gap:10px;height:calc(calc(100*var(--vh,1vh)) - 40px - 32px - 128px);min-height:0;direction:rtl}
+ .oel{width:330px;flex:none;display:flex;flex-direction:column;gap:4px;min-height:0}
+ .oel input{height:32px}
+ .oell{flex:1;overflow:auto;border:1px solid #dbe4ee;border-radius:10px;background:#fff;padding:4px}
+ .oef{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+ .oef:hover{background:#eef4fb}
+ .oef.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+ .oef b{flex:1;font-weight:700;font-size:13.5px}
+ .oef small{font-size:11.5px;opacity:.75}
+ .oer2{flex:1;min-width:0;height:calc(calc(100*var(--vh,1vh)) - 40px - 32px - 128px)!important;display:block!important;position:relative!important;border:1px solid #dbe4ee;border-radius:10px;background:#fff;padding:8px 10px;min-height:0;overflow:hidden}
+ .oer2 h3{margin:0 0 6px;font-size:15px;color:#14456f}
+ #oeRows{position:absolute!important;top:44px!important;bottom:58px!important;left:10px!important;right:10px!important;overflow:auto!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding-bottom:2px}
+ #oeRows>div{flex:none!important}
+ .oer{display:flex!important;gap:6px!important;align-items:center!important;flex-wrap:nowrap!important;height:34px!important;min-height:34px!important;max-height:34px!important;position:relative!important;overflow:visible!important}
+ .oer input{flex:1 1 auto!important;min-width:0!important;width:auto!important;height:30px;font-size:13px;margin:0!important}
+ .oer .oeic{flex:0 0 28px!important;width:28px!important;height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid #cfdce9!important;border-radius:6px!important;background:#e8f0fa!important;color:#12457f!important;font-weight:800!important;font-size:14px!important;cursor:pointer!important;user-select:none!important;line-height:1!important}
+.oer .oeic.del{background:#fdeaea!important;border-color:#e7b4b4!important;color:#a3271f!important}
+.oer button{flex:0 0 28px!important;width:28px!important;min-width:28px!important;margin:0!important;padding:0!important;height:30px!important;min-height:0!important;line-height:1!important}
+ .oeb{position:absolute!important;left:10px!important;right:10px!important;bottom:8px!important;display:flex;gap:8px;padding-top:6px;border-top:1px solid #dbe4ee;align-items:center;background:#fff;height:44px!important}
+ .oeb button{flex:0 0 auto!important;width:auto!important;min-width:76px!important;margin:0!important;padding:0 16px!important;height:32px!important}
+ </style>
+ <h3 style="margin:0 0 6px">قوايم الحقول <span class="mut" style="font-size:12.5px">(${F.length} حقل)</span></h3>
+ <div class="oew">
+  <div class="oel"><input placeholder="ابحث عن حقل..." value="${esc(OE.q||'')}" oninput="OE.q=this.value;draw()"><div class="oell">${L.map(f=>`<div class="oef${f.key===OE.sel?' on':''}" onclick="oePick(this.dataset.n)" data-n="${esc(f.key)}"><b>${esc(f.name)}</b><small>${f.opts.length}</small></div>`).join('')||'<p class="mut" style="padding:10px">مفيش نتايج</p>'}</div></div>
+  <div class="oer2">${cur?`<h3>${esc(cur.name)} <span class="mut" style="font-size:12px">(${cur.opts.length} قيمة · ${esc(cur.panels[0]||'')})</span></h3>
+   <div id="oeRows">${cur.opts.map(o=>`<div class="oer"><input class="oei" value="${esc(o)}"><span class="oeic" onclick="oeMove(this,-1)" title="فوق">↑</span><span class="oeic" onclick="oeMove(this,1)" title="تحت">↓</span><span class="oeic del" onclick="this.parentNode.remove()" title="حذف">×</span></div>`).join('')}</div>
+   <div class="oeb"><button class="sm s" onclick="oeAddRow()">+ إضافة قيمة</button><span style="flex:1"></span><button class="g" onclick="oeSave()">حفظ</button><button class="s" onclick="oeCancel()">إلغاء</button></div>`
+  :'<p class="mut" style="padding:20px">اختار حقل من الشمال.</p>'}</div>
+ </div>`};
+try{oeApply()}catch(e){}
+</script>
+<style id="mf3">
+html body #pgw .pg.urpg .gcs{display:grid!important;grid-template-columns:1fr 1fr!important;column-count:auto!important;column-width:auto!important;gap:8px!important;align-items:start!important}
+html body #pgw .pg.urpg table.cmp.dn tr>td{height:28px!important}
+html body #pgw .pg.urpg .gcard{min-width:0!important}
+html body #pgw .pg.urpg .gcard{break-inside:avoid!important;page-break-inside:avoid!important}
+html body #pgw .pg.urpg table.cmp.dn tr>td{height:27px!important}
+html body #pgw .pg.urpg table.cmp.dn tr{height:27px!important}
+html body #pgw .pg.urpg table.cmp.dn tr>td select,html body #pgw .pg.urpg table.cmp.dn tr>td .mfr select{height:24px!important;min-height:24px!important;font-size:11.5px!important}
+html body #pgw .pg.urpg table.cmp.dn tr>td .mfr{height:24px!important}
+html body #pgw .pg.urpg table.cmp.dn tr>td input{height:24px!important;min-height:24px!important}
+html body #pgw .pg.urpg .gband{height:20px!important;line-height:20px!important;font-size:11.5px!important}
+html body #pgw .pg.stoolpg2 .gcs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;column-count:auto!important;column-width:auto!important;gap:8px!important;align-items:start!important}
+html body #pgw .pg.stoolpg2 .gcard{min-width:0!important;overflow:hidden!important}
+html body #pgw .pg.stoolpg2 table.cmp.dn tr>td{height:27px!important}
+html body #pgw table.cmp.dn.mfxfix{table-layout:fixed!important;width:100%!important;max-width:100%!important}
+html body #mbox #pgw .gcard table.cmp.dn td input,html body #mbox #pgw .gcard table.cmp.dn td select,html body #mbox #pgw .gcard table.cmp.dn td textarea,html body #main #pgw .gcard table.cmp.dn td input,html body #main #pgw .gcard table.cmp.dn td select,html body #main #pgw .gcard table.cmp.dn td textarea{text-align:left!important;padding-left:6px!important;padding-right:4px!important;direction:ltr!important}
+html body #mbox #pgw .gcard table.cmp.dn td.nm1 small,html body #mbox #pgw .gcard table.cmp.dn td.nm1 small.q,html body #main #pgw .gcard table.cmp.dn td.nm1 small,html body #main #pgw .gcard table.cmp.dn td.nm1 small.q{display:inline-block!important;font-size:9.5px!important;line-height:1!important;margin:0 0 0 3px!important;white-space:nowrap!important;vertical-align:baseline!important;float:none!important;position:static!important}
+html body #pgw .gcard table.cmp.dn td.nm1 span.unu{display:inline!important}
+html body #pgw .gcard table.cmp.dn td.un,html body #pgw .gcard table.cmp.dn th.un{display:none!important;width:0!important;padding:0!important}
+html body #pgw .gcard table.cmp.dn td.rg,html body #pgw .gcard table.cmp.dn th.rg{display:none!important;width:0!important;padding:0!important}
+html body #pgw .gcard table.cmp.dn tr>td.mfx{width:236px!important;min-width:236px!important;max-width:236px!important;box-sizing:border-box!important}
+html body #pgw .gcard table.cmp.dn tr>td.nm1{width:auto!important;max-width:none!important;min-width:0!important}
+html body #pgw .gcard table.cmp.dn td .mfr{display:flex!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;gap:4px!important;align-items:center!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #pgw .gcard table.cmp.dn td .mfr select:not(.mfg){flex:1 1 0%!important;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
+html body #pgw .gcard table.cmp.dn td .mfr select.mfg{flex:0 0 52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;box-sizing:border-box!important}
+html body #pgw .gcard table.cmp.dn td .mfr button.rgadd{flex:0 0 22px!important;width:22px!important;min-width:22px!important;padding:0!important;margin:0!important}
+html body #pgw .gcard table.cmp.dn td .mfr button.mfxdel{flex:0 0 16px!important;width:16px!important;min-width:16px!important;padding:0!important}
+</style>
+<script id="mfit">
+(function(){
+ var CV=null;
+ function ctx(){if(!CV)CV=document.createElement('canvas').getContext('2d');return CV}
+ function textW(el,txt){var st=getComputedStyle(el);var c=ctx();c.font=st.fontStyle+' '+st.fontWeight+' '+st.fontSize+' '+st.fontFamily;return c.measureText(String(txt||'')).width}
+ function mfFit(){
+  try{
+   var pg=[].slice.call(document.querySelectorAll('#pgw .pg')).filter(function(x){return x.getBoundingClientRect().height>0})[0];
+   var wide=!(pg&&pg.classList.contains('urpg'));
+   if(pg&&!wide){}
+   if(pg){var bands=[].slice.call(pg.querySelectorAll('.gband')).map(function(b){return (b.textContent||'').trim()});
+     if(bands.some(function(t){return /^Parasitology/i.test(t)}))pg.classList.add('stoolpg2')}
+   if(pg&&(pg.classList.contains('stoolpg2')||pg.classList.contains('urpg'))){
+     var g=pg.querySelector('.gcs');
+     if(g){
+       var ncol=2;
+       g.style.setProperty('display','grid','important');
+       g.style.setProperty('grid-template-columns','1fr 1fr','important');
+       g.style.setProperty('column-count','auto','important');
+       g.style.setProperty('column-width','auto','important');
+       g.style.setProperty('gap','8px','important');
+       g.style.setProperty('align-items','start','important');
+       [].forEach.call(pg.querySelectorAll('.gcard'),function(c){
+         c.style.setProperty('width','auto','important');
+         c.style.setProperty('max-width','100%','important');
+         c.style.setProperty('min-width','0','important');
+         c.style.setProperty('grid-column','span 1','important');
+         c.style.setProperty('align-self','start','important');
+         c.style.setProperty('height','auto','important');
+         var bd=((c.querySelector('.gband')||{}).textContent||'').trim();
+         var stool=pg.classList.contains('stoolpg2');
+         var area=/^Physical/i.test(bd)?'1 / 1 / 2 / 2':/^Chemical/i.test(bd)?'2 / 1 / 3 / 2':/^Microscopic/i.test(bd)?(stool?'1 / 2 / 2 / 3':'1 / 2 / 3 / 3'):/^Parasitology/i.test(bd)?'2 / 2 / 3 / 3':null;
+         if(area)c.style.setProperty('grid-area',area,'important');
+       });
+       try{
+         var pgs=[].slice.call(document.querySelectorAll('#pgw .pg'));
+         pgs.forEach(function(pp,i){
+           if(i===0)return;
+           var has=pp.querySelectorAll('table.cmp.dn tr>td.nm1').length;
+           if(!has){var b=document.getElementById('pgb'+i);if(b)b.style.setProperty('display','none','important')}
+         });
+         var btns=[].slice.call(document.querySelectorAll('.pgn .pgb')).filter(function(b){return b.style.display!=='none'});
+         var pgn=document.querySelector('.pgn');
+         if(pgn&&btns.length<=1)pgn.style.setProperty('display','none','important');
+       }catch(e){}
+       var rh=pg.classList.contains('stoolpg2')?27:28;
+       pg.querySelectorAll('table.cmp.dn tr').forEach(function(tr){tr.style.setProperty('height',rh+'px','important')});
+       pg.querySelectorAll('table.cmp.dn tr>td').forEach(function(td){
+         td.style.setProperty('height',rh+'px','important');
+         td.style.setProperty('padding-top','0','important');
+         td.style.setProperty('padding-bottom','0','important');
+       });
+       pg.querySelectorAll('table.cmp.dn tr>td select,table.cmp.dn tr>td input').forEach(function(e){
+         e.style.setProperty('height',(rh-4)+'px','important');
+         e.style.setProperty('min-height',(rh-4)+'px','important');
+       });
+     }
+   }
+   /* one alignment rule and one no-clip rule for every field on every entry screen */
+   try{
+     document.querySelectorAll('#pgw input,#pgw select,#pgw textarea').forEach(function(el){
+       if(el.type==='checkbox'||el.type==='radio')return;
+       el.style.setProperty('text-align','left','important');
+       el.style.setProperty('padding-left','6px','important');
+       el.style.setProperty('padding-right','4px','important');
+       el.style.setProperty('direction','ltr','important');
+     });
+     document.querySelectorAll('#pgw select').forEach(function(sel){
+       try{
+         var cs2=getComputedStyle(sel);
+         var inner=sel.clientWidth-(parseFloat(cs2.paddingLeft)||0)-(parseFloat(cs2.paddingRight)||0)-18;
+         if(inner<40)return;
+         var c2=ctx();
+         var fs=parseFloat(cs2.fontSize)||11.5;
+         c2.font=cs2.fontStyle+' '+cs2.fontWeight+' '+fs+'px '+cs2.fontFamily;
+         var wmax=0;
+         [].forEach.call(sel.options,function(o){var x=c2.measureText((o.text||'').trim()).width;if(x>wmax)wmax=x});
+         if(wmax<=inner)return;
+         var nf=Math.max(8.5,Math.floor(fs*inner/wmax*10)/10);
+         if(nf<fs-0.2)sel.style.setProperty('font-size',nf+'px','important');
+       }catch(e){}
+     });
+   }catch(e){}
+   var panLab=0;
+   document.querySelectorAll('#pgw .gcard table.cmp.dn').forEach(function(tt){
+     tt.querySelectorAll('tr>td.nm1').forEach(function(td){
+       var w0=textW(td,(td.textContent||'').replace(/\s+/g,' ').trim());
+       if(w0>panLab)panLab=w0;
+     });
+   });
+   document.querySelectorAll('#pgw .gcard table.cmp.dn').forEach(function(t){
+    var hasMfr=!!t.querySelector('td .mfr');
+    if(!hasMfr&&wide&&!(pg&&pg.classList.contains('stoolpg2')))return;
+    var card=t.closest('.gcard');if(!card)return;
+    var cg=t.querySelector('colgroup');if(!cg||cg.children.length<5)return;
+    var cs=getComputedStyle(card);
+    var avail=card.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-4;
+    if(avail<260)return;
+    var labNeed=0,optNeed=0,unitNeed=0;
+    t.querySelectorAll('tr').forEach(function(tr){
+      var td=tr.children[0];
+      if(td&&td.classList.contains('nm1')){
+        var w=textW(td,(td.textContent||'').replace(/\s+/g,' ').trim());
+        if(w>labNeed)labNeed=w;
+      }
+      var sel=tr.querySelector('.mfr select:not(.mfg)')||tr.querySelector('td.mfx select');
+      if(sel){
+        var rowMax=0;
+        [].forEach.call(sel.options,function(o){var x=textW(sel,(o.text||'').trim());if(x>rowMax)rowMax=x});
+        var extra=tr.querySelector('.mfr')?(96+22+8):0;
+        var need=rowMax+24+extra;
+        if(need>optNeed)optNeed=need;
+      }
+      var u=tr.children[3];
+      if(u&&getComputedStyle(u).display!=='none'){var uw=Math.round(u.getBoundingClientRect().width);if(uw>unitNeed)unitNeed=uw}
+    });
+    var gradeW=hasMfr?76:0,addW=hasMfr?22:0,gaps=hasMfr?8:0;
+    var small=optNeed>200;
+    if(hasMfr)t.querySelectorAll('td .mfr select:not(.mfg)').forEach(function(s){
+      s.style.setProperty('font-size',small?'10.5px':'11.5px','important');
+    });
+    if(small)optNeed=optNeed*0.915;
+    /* the same column template on every card of the screen: one name width, one value width */
+    var unitW=62;
+    var FL=16;
+    var SEL=150;
+    var GRD=96;
+    var VW=SEL+GRD+22+8;
+    var name=avail-FL-unitW-VW;
+    var nameNeed=Math.ceil(Math.max(labNeed,panLab))+12;
+    if(name<nameNeed){
+      var over=nameNeed-name;
+      if(VW-over>=170){VW=VW-over;name=nameNeed}
+    }
+    if(name<110){name=110;VW=Math.max(150,avail-FL-unitW-110)}
+    /* nmwFix/rgFit also rewrite the colgroup of any table carrying .cgfx; dropping that class
+       here keeps the column template this function sets, so nothing shifts after a re-render */
+    t.classList.remove('cgfx');t.classList.add('mfxfix');
+    var want=[Math.round(name),Math.round(VW),FL,unitW,0];
+    want.forEach(function(w,i){var c=cg.children[i];if(!c)return;if(Math.abs((parseFloat(c.style.width)||0)-w)>1)c.style.setProperty('width',w+'px','important')});
+    t.style.setProperty('max-width','100%','important');
+    t.style.setProperty('min-width','0','important');
+    t.querySelectorAll('td.mfx select:not(.mfg)').forEach(function(sel){
+      if(sel.closest('.mfr'))return;
+      sel.style.setProperty('width',SEL+'px','important');
+      sel.style.setProperty('max-width',SEL+'px','important');
+      sel.style.setProperty('min-width',SEL+'px','important');
+      sel.style.setProperty('box-sizing','border-box','important');
+    });
+    t.querySelectorAll('td.mfx input').forEach(function(inp){
+      if(inp.closest('.mfr'))return;
+      inp.style.setProperty('width',SEL+'px','important');
+      inp.style.setProperty('max-width',SEL+'px','important');
+      inp.style.setProperty('box-sizing','border-box','important');
+    });
+    t.querySelectorAll('tr>td.nm1').forEach(function(td){
+      td.style.setProperty('white-space','nowrap','important');
+      td.style.setProperty('overflow','hidden','important');
+      td.style.setProperty('text-overflow','ellipsis','important');
+      td.style.setProperty('line-height','1.15','important');
+      [].forEach.call(td.querySelectorAll('small'),function(sm){
+        sm.style.setProperty('display','inline-block','important');
+        sm.style.setProperty('margin','0 0 0 3px','important');
+        sm.style.setProperty('font-size','9.5px','important');
+        sm.style.setProperty('line-height','1','important');
+        sm.style.setProperty('white-space','nowrap','important');
+        sm.style.setProperty('vertical-align','baseline','important');
+      });
+      [].forEach.call(td.querySelectorAll('.unu'),function(u){
+        u.style.setProperty('display','inline','important');
+        u.style.setProperty('margin-left','3px','important');
+        u.style.setProperty('white-space','nowrap','important');
+        u.style.setProperty('font-size','9px','important');
+      });
+    });
+    t.querySelectorAll('td .mfr').forEach(function(mf){
+      mf.style.setProperty('display','flex','important');
+      mf.style.setProperty('flex-wrap','nowrap','important');
+      mf.style.setProperty('width','100%','important');
+      mf.style.setProperty('max-width','100%','important');
+      mf.style.setProperty('overflow','hidden','important');
+      mf.style.setProperty('gap','4px','important');
+      [].forEach.call(mf.children,function(e){
+        if(e.tagName==='SELECT'&&e.classList.contains('mfg')){
+          var gw=parseFloat(e.style.minWidth)>80?parseFloat(e.style.minWidth):96;
+          e.style.setProperty('flex','0 0 '+gw+'px','important');e.style.setProperty('width',gw+'px','important');e.style.setProperty('min-width',gw+'px','important');e.style.setProperty('max-width',gw+'px','important');
+        }else if(e.tagName==='SELECT'){
+          e.style.setProperty('flex','0 0 '+SEL+'px','important');e.style.setProperty('width',SEL+'px','important');e.style.setProperty('min-width',SEL+'px','important');e.style.setProperty('max-width',SEL+'px','important');
+        }else if(e.tagName==='BUTTON'){
+          e.style.setProperty('flex','0 0 auto','important');e.style.setProperty('min-width','0','important');
+        }
+      });
+    });
+   });
+  }catch(e){window.__mfFitErr=String(e&&e.message)}
+ }
+ window._mfFit=mfFit;
+ var t1=null;
+ function later(){clearTimeout(t1);t1=setTimeout(mfFit,50);setTimeout(mfFit,260);setTimeout(mfFit,800)}
+ try{new MutationObserver(function(){later()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ setTimeout(mfFit,300);
+ try{setInterval(function(){if(!document.hidden)mfFit()},300)}catch(e){}
+})();
+</script>
+<style id="pal">
+/* فاتح طبى — القيم المرجعية من موك-أب الاتجاه الأول */
+body:not(.night) #top{background:#1F6FEB!important;border-bottom:1px solid #1F6FEB!important}
+body:not(.night) #top,body:not(.night) #top *{color:#fff!important}
+body:not(.night) #top .hb{background:transparent!important;border:1px solid rgba(255,255,255,.5)!important;color:#fff!important}
+body:not(.night) #top .hb:hover{background:rgba(255,255,255,.14)!important}
+body:not(.night) #main,body:not(.night) body{background:#F4F7FB!important}
+body:not(.night) #main .card,body:not(.night) #mbox .gcard,body:not(.night) #pgw .gcard{background:#fff!important;border-color:#CFDCE9!important}
+body:not(.night) #main input,body:not(.night) #main select,body:not(.night) #main textarea{background:#fff!important;border-color:#CFDCE9!important}
+body:not(.night) #pgw table.cmp.dn td{border-bottom-color:#E3EBF4!important}
+body:not(.night) #mbox .ph2 b,body:not(.night) #pgw .ph2 b{background:#1F6FEB!important;color:#fff!important;padding:2px 10px!important;border-radius:6px!important;display:inline-block!important;line-height:1.5!important}
+body:not(.night) #palbar{background:#1F6FEB!important;display:flex!important;align-items:center!important;gap:6px!important;padding:3px 10px!important;border-radius:8px 8px 0 0!important;height:32px!important;box-sizing:border-box!important;width:100%!important;flex:none!important}
+body:not(.night) #palbar .palbar-t{font-size:12.5px!important;font-weight:700!important;color:#fff!important;margin-inline-end:auto!important;padding-inline-start:4px!important;white-space:nowrap!important}
+body:not(.night) #palbar button{height:26px!important;min-height:0!important;font-size:12px!important;padding:0 10px!important;line-height:1!important}
+body:not(.night) #mbox .rf{justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important}
+body:not(.night) #mbox .rf>button{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
+body:not(.night) #mbox .rf>.cdsf{flex:0 0 0!important;width:0!important;margin-inline-end:-6px!important}
+/* patient info strip: one chip per field */
+#mbox .ptbar .ptr1{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:calc(8px*var(--pf,1))!important;padding:3px 0!important;height:36px!important;box-sizing:border-box!important;min-width:0!important;overflow:hidden!important}
+body.big #mbox .ptbar .ptr1{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:calc(8px*var(--pf,1))!important;padding:3px 0!important;height:36px!important;box-sizing:border-box!important}
+#mbox .ptbar .ptr1>.pchip{display:inline-flex!important;align-items:center!important;gap:6px!important;height:26px!important;box-sizing:border-box!important;padding:0 calc(10px*var(--pf,1))!important;border-radius:6px!important;white-space:nowrap!important;flex:0 0 auto!important;min-width:0!important;background:#fff!important;border:1px solid #CFDCE9!important}
+#mbox .ptbar .ptr1>.pchip>i{font-style:normal!important;font-size:calc(11px*var(--pf,1))!important;font-weight:600!important;color:#7A8CA0!important;white-space:nowrap!important;line-height:1!important}
+#mbox .ptbar .ptr1>.pchip>b{font-size:calc(12.5px*var(--pf,1))!important;font-weight:700!important;color:#14456F!important;background:none!important;padding:0!important;border:0!important;border-radius:0!important;display:inline-block!important;line-height:1.15!important;white-space:nowrap!important}
+#mbox .ptbar .ptr1>.pchip.pid{background:#F0A92B!important;border-color:#E09A1E!important}
+#mbox .ptbar .ptr1>.pchip.pid>i{color:#1C2B3A!important;opacity:.75!important}
+#mbox .ptbar .ptr1>.pchip.pid>b,#mbox .ptbar .ptr1>.pchip.pid>b *{color:#1C2B3A!important}
+#mbox .ptbar .ptr1>.pt-phase{display:inline-flex!important;align-items:center!important;gap:6px!important;height:26px!important;box-sizing:border-box!important;padding:0 8px!important;background:#fff!important;border:2px dashed #E67E22!important;border-radius:6px!important;flex:0 0 auto!important}
+#mbox .ptbar .ptr1>.pt-phase>i{font-style:normal!important;font-size:11px!important;font-weight:600!important;color:#7A8CA0!important;line-height:1!important}
+#mbox .ptbar .ptr1>.pt-phase select{height:20px!important;min-height:0!important;font-size:11.5px!important;padding:0 4px!important;line-height:1!important}
+#mbox .ptbar .ptr1>.critb{flex:0 0 auto!important;white-space:nowrap!important}
+body.night #mbox .ptbar .ptr1>.pchip{background:#12233f!important;border-color:#2b4a7a!important}
+body.night #mbox .ptbar .ptr1>.pchip>i{color:#9fb4cf!important}
+body.night #mbox .ptbar .ptr1>.pchip>b{color:#dbe8f7!important}
+body.night #mbox .ptbar .ptr1>.pchip.pid{background:#F0A92B!important;border-color:#E09A1E!important}
+body.night #mbox .ptbar .ptr1>.pchip.pid>i{color:#1C2B3A!important}
+body.night #mbox .ptbar .ptr1>.pchip.pid>b{color:#1C2B3A!important}
+body:not(.night) #pgw td>.nch{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:calc(100% - 8px)!important;margin:2px 4px!important;height:22px!important;padding:0 5px!important;background:#E8F0FA!important;border:1px solid #CFDCE9!important;border-radius:6px!important;color:#14456F!important;font-weight:700!important;font-size:13px!important;white-space:nowrap!important;overflow:hidden!important;text-align:center!important}
+body:not(.night) #pgw td>.nch,body:not(.night) #pgw td>.nch *{color:#14456F!important}
+body:not(.night) #pgw td>.nch small{font-weight:600!important;font-size:.82em!important;margin-left:4px!important}
+body:not(.night) #home .gr .tl,body:not(.night) #home .gr .tl .lb{color:#fff!important}
+body:not(.night) #home .gr .tl:nth-child(1){background:#1F6FEB!important}
+body:not(.night) #home .gr .tl:nth-child(2){background:#14456F!important}
+body:not(.night) #home .gr .tl:nth-child(3){background:#2996AA!important}
+body:not(.night) #home .gr .tl:nth-child(4){background:#1E9953!important}
+body:not(.night) #home .gr .tl:nth-child(5){background:#0E7490!important}
+body:not(.night) #home .gr .tl:nth-child(6){background:#1F6FEB!important}
+body:not(.night) #home .gr .tl:nth-child(7){background:#1E9953!important}
+body:not(.night) #home .gr .tl:nth-child(8){background:#2996AA!important}
+body:not(.night) #home .gr .tl:nth-child(9){background:#0E7490!important}
+body:not(.night) #home .gr .tl:nth-child(10){background:#14456F!important}
+body:not(.night) #home .gr .tl:nth-child(11){background:#1E9953!important}
+body:not(.night) #home .gr .tl:nth-child(12){background:#3174F1!important}
+body:not(.night) #home .gr .tl:nth-child(13){background:#2996AA!important}
+body:not(.night) #home .gr .tl:nth-child(14){background:#14456F!important}
+body:not(.night) #home .gr .tl:nth-child(15){background:#0E7490!important}
+body:not(.night) #home .gr .tl:nth-child(16){background:#14456F!important}
+body:not(.night) #home .gr .tl:nth-child(17){background:#1F6FEB!important}
+body:not(.night) #home .gr .tl:nth-child(18){background:#2996AA!important}
+body:not(.night) #home .gr .tl:nth-child(19){background:#0E7490!important}
+
+body:not(.night) #mbox{padding-top:2px!important}
+body:not(.night) #palbar,body:not(.night) #palbar *{color:#fff!important}
+body:not(.night) #palbar button{background:transparent!important;border:1px solid rgba(255,255,255,.6)!important;color:#fff!important;border-radius:6px!important}
+body:not(.night) #mbox .ptbar{background:#fff!important;border-radius:0!important}
+body:not(.night) #r_labid{background:#F0A92B!important;color:#1C2B3A!important;font-weight:700!important;border-color:#F0A92B!important}
+/* الشيبس والأزرار الصغيرة: الأزرق الساطع ما يبقاش خلفية نص */
+body:not(.night) #main .tli{background:#fff!important;border:1px solid #CFDCE9!important;color:#14456F!important}
+body:not(.night) #main .tli:hover{background:#EEF4FB!important}
+body:not(.night) #main .rtb,body:not(.night) #main .k-pk,body:not(.night) #main .k-rt,body:not(.night) #main .k-full{background:#E8F0FA!important;color:#14456F!important;border:1px solid #CFDCE9!important}
+body:not(.night) #main .rtb.on,body:not(.night) #main .k-full.on{background:#1F6FEB!important;color:#fff!important;border-color:#1F6FEB!important}
+body:not(.night) #main .verb{background:#EEF4FB!important;color:#14456F!important}
+body:not(.night) #main .wov{background:#EEF4FB!important;color:#14456F!important}
+/* أزرار الأكشن: لون وظيفى + نص أبيض */
+body:not(.night) #mbox .rf button,body:not(.night) #main .rf button{color:#fff!important}
+body:not(.night) #mbox .rf button:not([class]),body:not(.night) #main .rf button:not([class]),
+body:not(.night) #mbox .rf button.g,body:not(.night) #main .rf button.g{background:#1E9953!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-fmt,body:not(.night) #main .rf button.c-fmt{background:#5A6DE0!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-pdf,body:not(.night) #main .rf button.c-pdf{background:#CD4141!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-pv,body:not(.night) #main .rf button.c-pv{background:#2996AA!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-pr,body:not(.night) #main .rf button.c-pr{background:#3174F1!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-wa,body:not(.night) #main .rf button.c-wa{background:#20C05D!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-sms,body:not(.night) #main .rf button.c-sms{background:#EBA72F!important;color:#fff!important}
+body:not(.night) #mbox .rf button.c-cl,body:not(.night) #main .rf button.c-cl,
+body:not(.night) #mbox .rf button.s:not(.c-fmt):not(.c-pdf):not(.c-pv):not(.c-pr):not(.c-wa):not(.c-sms),
+body:not(.night) #main .rf button.s:not(.c-fmt):not(.c-pdf):not(.c-pv):not(.c-pr):not(.c-wa):not(.c-sms){background:#E8F0FA!important;color:#14456F!important}
+
+</style>
+<script id="paljs">
+(function(){
+ var _nw=0;
+ var BAD={'rgb(255, 243, 220)':'#EEF4FB','rgb(253, 243, 192)':'#EEF4FB'};
+ var BTN=[['c-pdf','#CD4141'],['c-fmt','#5A6DE0'],['c-pv','#2996AA'],['c-pr','#3174F1'],['c-wa','#20C05D'],['c-sms','#EBA72F'],['c-cl','#E8F0FA']];
+ function fix(){
+  try{
+   if(document.body.classList.contains('night'))return;
+   document.querySelectorAll('#main *, #mbox .gcard *').forEach(function(el){
+     var to=BAD[getComputedStyle(el).backgroundColor];
+     if(to)el.style.setProperty('background',to,'important');
+   });
+   var pt=document.querySelector('#mbox .ptbar');
+   if(pt&&!document.getElementById('palbar')){
+     var bar=document.createElement('div');bar.id='palbar';
+     var p2=pt.querySelector('.ptr2');
+     var t=document.createElement('span');t.className='palbar-t';
+     var lb=document.querySelector('#licbar .lb1');
+     t.textContent=(lb&&lb.textContent.trim())||'';
+     bar.appendChild(t);
+     if(p2){pt.parentNode.insertBefore(bar,pt);bar.appendChild(p2)}
+   }
+   document.querySelectorAll('.rf button,#main button.s,#main button.g').forEach(function(b){
+     var c=' '+String(b.className||'')+' ', col='#1E9953';
+     for(var i=0;i<BTN.length;i++){if(c.indexOf(' '+BTN[i][0]+' ')>=0){col=BTN[i][1];break}}
+     if(col==='#1E9953'&&c.indexOf(' g ')<0&&c.trim()!=='')col='#E8F0FA';
+     b.style.setProperty('background',col,'important');
+     b.style.setProperty('border-color',col,'important');
+     b.style.setProperty('color',col==='#E8F0FA'?'#14456F':'#fff','important');
+   });
+   if(_nw!==window.innerWidth){_nw=window.innerWidth;document.querySelectorAll('#pgw .nch').forEach(function(n){delete n.dataset.fit;n.style.removeProperty('font-size')})}
+   document.querySelectorAll('#pgw tr').forEach(function(tr){
+     var td=tr.children[0];
+     if(!td||td.tagName!=='TD')return;
+     if(td.colSpan>1)return;
+     if(!td.textContent.trim()&&td.querySelector('input[type=checkbox]'))return;
+     if(!td.textContent.trim())return;
+     var sp=td.querySelector('.nch');
+     if(!sp){
+       sp=document.createElement('span');sp.className='nch';
+       while(td.firstChild)sp.appendChild(td.firstChild);
+       td.appendChild(sp);
+     }
+     td.style.setProperty('background','#fff','important');
+     td.style.setProperty('padding','0','important');
+     if(!sp.dataset.fit){
+       sp.style.removeProperty('font-size');
+       var fs=13,guard=0;
+       while(sp.scrollWidth>sp.clientWidth+1&&fs>9&&guard++<24){fs-=0.5;sp.style.setProperty('font-size',fs+'px','important')}
+       sp.dataset.fit='1';
+     }
+   });
+   document.querySelectorAll('#main .tli').forEach(function(el){
+     if(el.classList.contains('on'))return;
+     el.style.setProperty('background','#fff','important');
+     el.style.setProperty('border','1px solid #CFDCE9','important');
+     el.style.setProperty('color','#14456F','important');
+   });
+   syncSample();
+   try{if(typeof pgSet=='function'&&!window._pgSetHooked){window._pgSetHooked=1;var _pgs=window.pgSet;window.pgSet=function(n){_pgs(n);syncSample();setTimeout(syncSample,30);setTimeout(syncSample,120)}}}catch(e){}
+   fitStrip();
+  }catch(e){}
+ }
+ function syncSample(){
+  var pr=document.querySelector('#mbox .ptbar .ptr1');if(!pr)return;
+  var el=pr.querySelector('.pchip.psm>b');if(!el)return;
+  var txt='';
+  try{
+   var ctx=window._pgCtx||{},v=null,S0=null;
+   try{S0=(typeof S!=='undefined')?S:window.S}catch(e2){S0=window.S}
+   if(S0&&S0.visits)v=S0.visits.find(function(x){return x.id==ctx.id});
+   var meta=(window._pgMeta||[])[window._pgI||0],it=(v&&meta&&meta.k!=null)?v.items[meta.k]:null;
+   var nm=(window._pgNames||[])[window._pgI||0]||'';
+   if(!it&&v&&v.items&&nm){it=v.items.find(function(x){return x.name==nm||nm.indexOf(String(x.name||'\u0000'))===0})||null}
+   if(!it)return;
+   if(it)txt=String(it.sample||'').trim()||(typeof sType=='function'?sType(it):'');
+  }catch(e){}
+  if(!txt)txt='—';
+  if(el.textContent!==txt){el.textContent=txt;try{delete pr.dataset.pk}catch(e){}}
+ }
+ function fitStrip(){
+  var pr=document.querySelector('#mbox .ptbar .ptr1');
+  if(!pr||pr.clientWidth<=60)return;
+  var pk=pr.clientWidth+'|'+pr.textContent.length+'|'+(pr.querySelector('.pt-phase select')?1:0);
+  if(pr.dataset.pk===pk)return;
+  pr.dataset.pk=pk;
+  var nb=pr.querySelector('.pchip.nm>b');
+  if(nb)nb.style.removeProperty('max-width');
+  pr.style.setProperty('--pf','1');
+  var _f=1,_g=0;
+  while(pr.scrollWidth>pr.clientWidth+1&&_f>0.62&&_g++<20){_f=Math.round((_f-0.04)*100)/100;pr.style.setProperty('--pf',String(_f))}
+  var ov=pr.scrollWidth-pr.clientWidth;
+  if(ov>1&&nb){nb.style.maxWidth=Math.max(60,Math.round(nb.clientWidth-ov-2))+'px';nb.style.overflow='hidden';nb.style.textOverflow='ellipsis';nb.style.verticalAlign='bottom'}
+ }
+ setInterval(fix,500);
+ setTimeout(fix,300);
 })();
 </script>
 </body></html>
