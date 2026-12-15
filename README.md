@@ -14,7 +14,7 @@
 - نسخة electron المطلوبة 35 أو أحدث (node:sqlite). لم تُجرَّب داخل Electron نفسه.
 
 ## دعم القرار (تنبيهات للفني فقط)
-- ملف src/cds.js: قيم حرجة، فحص التناسق وdelta، وأنماط مقترحة للـ CBC والكيمياء والغدة والدهون والكبد والكلى والبول والتجلط.
+- ملف src/cds.js: قيم حرجة، فحص التناسق، وأنماط مقترحة للـ CBC والكيمياء والغدة والدهون والكبد والكلى والبول والتجلط.
 - كلها اقتراحات للمراجعة بواسطة أخصائي المعمل أو الطبيب وليست تشخيصا. الحدود عامة للبالغين وتحتاج مراجعة مع سياسة المعمل وأجهزته. الأطفال: لا تُطبق الحدود.
 - القيم الحرجة تظهر في التقرير دائما (صندوق أحمر + HH/LL) مع خانات إبلاغ الطبيب. التفسير يظهر بالطباعة فقط لو علّم الفني عليه.
 
@@ -35,7 +35,7 @@
 - Each patient has one permanent 6-digit code (same barcode on every visit, on labels and the report). History modal from patients, reception and results.
 - Reception is one screen (3 columns). Alert checkboxes plus a notes box. Test list shows names only.
 - Results are compact (3 columns). CBC differential with immature cells, auto indices, % <-> absolute via WBC, 100% sum check, HCT estimate (Hb x 3, off-switch in settings, printed "est.").
-- src/calc.js: calculated parameters (eGFR CKD-EPI 2021, LDL Friedewald/Sampson, VLDL, non-HDL, ratios, TSAT/UIBC/TIBC, HOMA-IR/B, QUICKI, eAG, anion gap, osmolality/gap, BUN, corrected Ca, globulin, A/G, indirect bilirubin, FIB-4, APRI, FAI, ACR/PCR/Ca-Cr, FeNa, FeUrea, 24h urine, creatinine clearance). Calculated only when inputs exist, blue and editable, typed values never overwritten, printed with a dagger and footnote. Demo until checked by the lab.
+- src/calc.js: calculated parameters (eGFR CKD-EPI 2021, LDL Friedewald/Sampson, VLDL, non-HDL, ratios, TSAT/UIBC/TIBC, HOMA-IR/B, QUICKI, eAG, anion gap, osmolality/gap, BUN, corrected Ca, globulin, A/G, indirect bilirubin, FIB-4, APRI, FAI, ACR/PCR/Ca-Cr, FeNa, FeUrea, 24h urine, creatinine clearance). Calculated only when every input exists; the value is blue, replaces any typed value and the box becomes read-only (it is released again if an input is removed, and approved visits are never rewritten). Shown in blue on screen; no special symbol is printed next to the value. Demo until checked by the lab.
 - Native alert/confirm removed (in-app dialogs) and focus restored after dialogs/window focus. Tested in Electron 35 under Linux/xvfb, not on Windows.
 
 ## Update: editable ranges and PDF export
@@ -76,3 +76,10 @@
 - رفع الخطوط الصغيرة، وإصلاح أعمدة قوائم العمل في الشاشات الصغيرة، وتلميحات للنصوص المقطوعة.
 - tools/bundle_browser.py: يعيد بناء QLS-open-in-browser.html من مجلد src (شغّله بعد أي تعديل: python3 tools/bundle_browser.py).
 - اختُبر في Chromium على Linux فقط، وليس داخل Electron على ويندوز.
+
+## الاختبارات (للتطوير فقط، لا تدخل في نسخة ويندوز)
+- فولدر `tests/`: المعادلات (`calc.js`)، القيم الحرجة (جدول ثابت لكل الحدود) والأنماط (`cds.js`)، طبقة التخزين والنسخ الاحتياطي والاسترجاع (`storage.js`)، الترخيص (`license.js`)، وفحص إن كل الملفات تتحمّل بدون أخطاء صياغة.
+- حدود القيم الحرجة: القيمة حرجة لو **أقل من** الحد الأدنى أو **أكبر من** الحد الأعلى (المساواة ليست حرجة). أي تغيير في حد بيفشّل `tests/critical-limits.test.js` عمدًا، وده مقصود: عدّل الاختبار مع اعتماد المعمل.
+- التشغيل: `npm test` (يحتاج Node 20 أو أحدث، ولا يحتاج تثبيت أي مكتبة).
+- بيشتغل تلقائيا في GitHub Actions قبل بناء نسخة ويندوز، ولو فشل أي اختبار البناء بيقف.
+- لازم يتشغل بعد أي تعديل في `src/calc.js` أو `src/cds.js`، ولما تغيّر حد حرج أضف/عدّل الاختبار المقابل.

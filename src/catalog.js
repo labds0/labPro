@@ -9,9 +9,9 @@ SCOL:'Brown/Dark brown/Yellow/Greenish/Green/Black/Red/Clay colored/Pale yellow/
 DIP:'Negative/Trace/+1/+2/+3/+4',
 DIPNS:'Negative/Trace/+1/+2/+3/+4/No sample',
 PH:'pH 5.0/pH 5.5/pH 6.0/pH 6.5/pH 7.0/pH 7.5/pH 8.0/pH 8.5/pH 9.0/Slightly/Moderately/Markedly',
-QTY:'Few/Moderate/Many/Loaded/+1/+2/+3/+4',
+QTY:'Few/+/++/+++/++++',
 CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many',
-CGRADE:'Nil/+/++/+++',
+CGRADE:'Few/+/++/+++/++++',
 CRYS:'Nil/Calcium oxalate monohydrate/Calcium oxalate dihydrate/Uric acid/Amorphous urates/Amorphous phosphates/Triple phosphate/Calcium phosphate/Calcium carbonate/Ammonium biurate/Cystine/Leucine/Tyrosine/Cholesterol/Sulfonamide/Bilirubin',
 CASTS:'Nil/Hyaline/Fine granular/Coarse granular/Cellular/RBC casts/WBC casts/Epithelial casts/Waxy/Fatty',
 PARA:'Not seen/Entamoeba histolytica cyst/Entamoeba histolytica trophozoite/Entamoeba coli cyst/Giardia lamblia cyst/Giardia lamblia trophozoite/Blastocystis hominis/Endolimax nana cyst/Iodamoeba butschlii cyst/Cryptosporidium oocysts/Cyclospora oocysts/Isospora belli/Ascaris lumbricoides ova/Trichuris trichiura ova/Enterobius vermicularis ova/Hymenolepis nana ova/Taenia species ova/Ancylostoma duodenale ova/Strongyloides stercoralis larvae/Schistosoma mansoni ova/Schistosoma haematobium ova/Fasciola ova',
@@ -806,7 +806,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Consistency	Consistency;;o:Formed/Semi-formed/Soft/Pasty/Loose/Watery/Hard/Mucoid@3
 @Odor [o:Normal/Offen]	Odor;;o:Normal/Offensive/Foul
 @Reaction [m:Acidic/Neutr#2]	Reaction;;m:Acidic/Neutral/Alkaline@3
-@Mucus [m:Absent/Prese]	Mucus;;m:Absent/Present~Few/Moderate/Many@1
+@Mucus [m:Absent/Prese]	Mucus;;m:Absent/Present~Few/+/++/+++/++++@1
 @Blood (Macroscopic)	Blood (Macroscopic);;m:Absent/Present~Streaks/Mixed/Frank@1
 @Vegetable Fibers	Vegetable Fibers;;o:Nil/Few/Moderate/Many
 @Muscle Fibers	Muscle Fibers;;o:Nil/Few/Moderate/Many
@@ -868,7 +868,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Tail Defects	Tail Defects;%;t:Report
 @Epithelial Cells [/HPF]	Epithelial Cells;/HPF;t:Report
 @Round Cells	Round Cells;/HPF;c:0-5
-@Agglutination	Agglutination;;m:Absent/Present~+1/+2/+3/+4@1
+@Agglutination	Agglutination;;m:Absent/Present~Few/+/++/+++/++++@1
 @Other Findings	Other Findings;;t:Report
 @MAR test (IgG)	MAR test (IgG);%;t:Report
 @Fructose	Fructose;µmol/ejaculate;t:Report;c=Reference values: WHO 5th edition lower reference limits (volume 1.5 mL, concentration 15 M/mL in the 2010 edition). The limits shown follow the catalog and must be confirmed by the laboratory. Total count = concentration x volume. Total motility = PR + NP.
@@ -960,7 +960,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Protein [mg/dL]	Protein;mg/dL;15-45
 @Glucose [mg/dL]	Glucose;mg/dL;40-70
 @Chloride [mmol/L#2]	Chloride;mmol/L;118-132
-@Gram Stain [m:No organisms]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative cocci/Gram positive bacilli/Gram negative bacilli/Gram negative diplococci/Yeast cells~Few/Moderate/Many@1
+@Gram Stain [m:No organisms]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative cocci/Gram positive bacilli/Gram negative bacilli/Gram negative diplococci/Yeast cells~Few/+/++/+++/++++@1
 @CSF Protein	CSF Protein;mg/dL;15-45
 @CSF Glucose	CSF Glucose;mg/dL;40-70
 @CSF Cell Count	CSF Cell Count;cells/uL;0-5
@@ -978,8 +978,8 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Neutrophils (PMN)	Neutrophils (PMN);cells/uL;<250
 @Viscosity [o:Normal/Reduc]	Viscosity;;o:Normal/Reduced
 @WBC Count	WBC Count;cells/uL;<200
-@Crystals [m:Absent/Monos]	Crystals;;m:Absent/Monosodium urate/Calcium pyrophosphate~Few/Moderate/Many@1
-@Gram Stain [m:No organisms#2]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative bacilli~Few/Moderate/Many@1
+@Crystals [m:Absent/Monos]	Crystals;;m:Absent/Monosodium urate/Calcium pyrophosphate~Few/+/++/+++/++++@1
+@Gram Stain [m:No organisms#2]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative bacilli~Few/+/++/+++/++++@1
 @CSF Culture	CSF Culture;;m:No growth/$ORG~$GROW@1
 @SAAG	SAAG;g/dL;<1.1;h=>=1.1 suggests portal hypertension.
 @Fluid Protein	Fluid Protein;g/dL;t:Report

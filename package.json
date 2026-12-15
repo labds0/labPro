@@ -6,6 +6,7 @@
   "author": "QLS",
   "scripts": {
     "start": "electron .",
+    "test": "node --test tests/calc-cds.test.js tests/analyze-patterns.test.js tests/critical-limits.test.js tests/storage.test.js tests/license.test.js tests/syntax.test.js",
     "dist": "electron-builder --win portable nsis --publish never"
   },
   "devDependencies": {

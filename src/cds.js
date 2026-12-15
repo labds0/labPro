@@ -1,4 +1,5 @@
-// QLS decision-support layer: critical values, delta/consistency checks, pattern suggestions.
+// QLS decision-support layer: critical values, consistency checks, pattern suggestions.
+// (The delta check against the previous result lives in index.html, see the deltaOn setting.)
 // General adult reference thresholds from commonly used lab references. They are NOT the lab's policy:
 // the laboratory must verify every limit against its own critical-value policy and analyzer/kit ranges.
 // Output is an alert/suggestion for the laboratory specialist or physician. It is never a diagnosis.
@@ -30,13 +31,6 @@
     // Troponin critical high: above 100 ng/L (Main approved 2026-12-12). This is the single place to change it.
     [/^troponin [it](\s*\(hs\))?$/i, /ng\/l/i, null, 100]
   ];
-  // consecutive-result change limits: [name regex, absolute change, relative change (fraction) or null, max days or null, label]
-  const DELTA = [
-    [/^hemoglobin$/i, 2, null, 60], [/^mcv$/i, 4, null, 60], [/^wbc( count)?$/i, 3, 0.5, 30],
-    [/^platelets?( count)?$/i, 50, 0.5, 30], [/^creatinine$/i, 0.3, 0.5, 7], [/^potassium/i, 1, null, 14],
-    [/^sodium/i, 8, null, 14], [/^calcium total/i, 1.5, null, 30]
-  ];
-
   const CLIN_KW = {
     warf: /warfarin|coumadin|marevan|sintrom|وارفارين|ورفارين|سيولة|مسيل/, hep: /heparin|clexane|enoxaparin|هيبارين|كليكسان/, metf: /metformin|glucophage|ميتفورمين|جلوكوفاج/,
     ckd: /ckd|renal fail|kidney|dialysis|فشل كلو|كلى|الكلى|غسيل/, acei: /lisinopril|enalapril|ramipril|captopril|losartan|valsartan|candesartan|irbesartan|spironolactone|aldactone|ايناليبريل|لوسارتان|كابتوبريل|الدكتون|ارب|arb|ace inh/,
@@ -64,7 +58,7 @@
   function leaves(v) { const o = []; v.items.forEach(i => (i.sub || [i]).forEach(l => o.push(l))); return o; }
 
   function analyze(v, p, ctx) {
-    const flag = ctx.flag, hist = ctx.hist || (() => null);
+    const flag = ctx.flag;
     const out = { crit: [], alerts: [], interp: [], note: '' };
     const age = ageY(p);
     const L = leaves(v).filter(l => String(l.res == null ? '' : l.res).trim() !== '');
@@ -122,7 +116,7 @@
     if (hb && rbc && mch && rbc.v > 0) { const c = hb.v * 10 / rbc.v; if (Math.abs(c - mch.v) > 2) A('warn', 'Reported MCH ' + mch.v + ' differs from calculated ' + r1(c) + ' (Hb x10 / RBC).', 'Check entry or repeat.'); }
     if (mcv && (mcv.v < 50 || mcv.v > 130)) A('warn', 'MCV ' + mcv.v + ' fL is outside the usual physiological limits.', 'Verify the result; repeat.');
     if (hb && (hb.v > 22 || hb.v < 2.5)) A('warn', 'Hemoglobin ' + hb.v + ' g/dL is almost incompatible with life or implausibly high. Verify patient and sample.', 'Repeat on a fresh sample.');
-    const hasNT = pct(/^neutrophils$/); const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?', 'metamyelocytes?', 'myelocytes?', 'promyelocytes?', 'blasts?', 'atypical lymphocytes?'].filter(n => !(hasNT && n == 'bands?')).map(n => pct(new RegExp('^' + n))).filter(Boolean);
+    const hasNT = pct(/^neutrophils$/i); const pc = ['neutrophils?', 'lymphocytes?', 'monocytes?', 'eosinophils?', 'basophils?', 'bands?', 'metamyelocytes?', 'myelocytes?', 'promyelocytes?', 'blasts?', 'atypical lymphocytes?'].filter(n => !(hasNT && n == 'bands?')).map(n => pct(new RegExp('^' + n, 'i'))).filter(Boolean);
     if (pc.length >= 4) { const s = pc.reduce((a, x) => a + x.v, 0); if (Math.abs(s - 100) > 3) A('warn', 'Differential percentages add up to ' + r1(s) + ' instead of 100.', 'Check differential entry.'); }
     if (plt && plt.v < 100 && adult) A('warn', 'Platelets ' + plt.v + ' 10^3/uL. Exclude EDTA platelet clumping or satellitism and giant platelets before reporting.', 'Review the smear or re-run in a citrate tube.');
     if (wbc && wbc.v > 50 && adult) A('warn', 'WBC ' + wbc.v + ' 10^3/uL is very high. Review the smear for blasts or immature cells; check nucleated RBC interference.', 'Smear review.');

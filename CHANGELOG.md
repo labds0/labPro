@@ -1,0 +1,20 @@
+# سجل التغييرات
+
+## Unreleased
+- Reception: name, age and sex are mandatory; phone is mandatory unless the admin turns it off (Settings > general). Sex no longer silently defaults to male.
+- Grade box next to type selectors (Ova, Casts, Mucus, ...) now offers Few, +, ++, +++, ++++ everywhere.
+- Report: when only notes, comment or footer push a panel to a second page, they are tightened so the panel stays on one page. Panels with many parameters still continue on the next page.
+
+## غير منشور
+### إصلاحات
+- **eGFR:** لا يُحسب لو جنس المريض غير مسجّل (كان يُحسب على أنه ذكر بدون تنبيه).
+- **فحص مجموع الـ differential (cds.js):** كان لا يعمل مع أسماء الكتالوج الفعلية لأن التعبير النمطي كان حساسًا لحالة الأحرف (`Neutrophils`). تم الإصلاح.
+- **`esc()`:** أصبحت تهرّب علامة `'` أيضًا (`&#39;`)، لسلامة الاستخدام داخل خصائص HTML.
+### تنظيف
+- **علامة الخنجر (†):** لا تظهر في أي مكان بالبرنامج، والقيم المحسوبة تُميَّز باللون الأزرق فقط. أُضيف اختبار يمنع ظهورها.
+- حذف جدول `DELTA` والمتغير `hist` في `cds.js` (كود غير مستخدم؛ فحص Delta الفعلي في `index.html`).
+- تصحيح وصف الحقول المحسوبة في README ليطابق السلوك الفعلي.
+### جودة وتشغيل
+- مجموعة اختبارات آلية (`npm test`): المعادلات، القيم الحرجة (جدول ثابت)، أنماط CBC والسيرولوجي، التخزين والنسخ الاحتياطي والاسترجاع، الترخيص، وفحص صياغة كل الملفات.
+- GitHub Actions: مهمة اختبارات تسبق البناء، والبناء لا يبدأ إلا بعد نجاحها.
+- إضافة `.gitignore` و`.editorconfig`.
