@@ -7,7 +7,7 @@
 
 ## غير منشور
 ### إصلاحات
-- إصلاح اهتزاز خانات نافذة إدخال النتائج: كل جدول له مسؤول واحد عن أعمدته (rgFit / nmwAll / _mfFit)، ونافذة التحليل تظهر بعد استقرار التخطيط، وخانة CBC لا تتغير عند أول حرف.
+- إصلاح اهتزاز خانات نافذة إدخال النتائج: كل جدول له مسؤول واحد عن أعمدته (rgFit / nmwAll / _mfFit)، ونافذة التحليل تظهر بعد استقرار التخطيط، وخانة CBC لا تتغير عند أول حرف. كتابة النتيجة لم تعد تمسح تنسيق الخانة (كانت تقفز 3-4 بكسل مع كل حرف) ولا تُكبّر عمود الوحدة.
 
 - **eGFR:** لا يُحسب لو جنس المريض غير مسجّل (كان يُحسب على أنه ذكر بدون تنبيه).
 - **فحص مجموع الـ differential (cds.js):** كان لا يعمل مع أسماء الكتالوج الفعلية لأن التعبير النمطي كان حساسًا لحالة الأحرف (`Neutrophils`). تم الإصلاح.
@@ -20,3 +20,8 @@
 - مجموعة اختبارات آلية (`npm test`): المعادلات، القيم الحرجة (جدول ثابت)، أنماط CBC والسيرولوجي، التخزين والنسخ الاحتياطي والاسترجاع، الترخيص، وفحص صياغة كل الملفات.
 - GitHub Actions: مهمة اختبارات تسبق البناء، والبناء لا يبدأ إلا بعد نجاحها.
 - إضافة `.gitignore` و`.editorconfig`.
+
+## Unreleased - layout engine and reception
+- Result windows: one layout owner (`qlsSettle` engine) sets column widths, row heights and control sizes; no scroll, no jitter on open or typing, no clipped names or boxes (checked on all 1202 catalog panels).
+- Culture panels: cards laid out in columns, compact organism row, no scroll.
+- Reception: separate patient-title input beside the name; alerts card fits without scroll; unified field fonts, contrast and date-field alignment.

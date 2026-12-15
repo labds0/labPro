@@ -499,7 +499,7 @@ window.qAc=function(){
  pg.querySelectorAll('.cg,.cgcol').forEach(function(el){el.style.setProperty('display','block','important');el.style.setProperty('width','100%','important');el.style.setProperty('max-width','100%','important')});
  if(pg.querySelector('.cultr')){pg.querySelectorAll('.gcard').forEach(function(cd){if(!cd.querySelector('.cultr')&&cd.querySelector('.gband')&&(cd.querySelector('.gband').textContent||'').indexOf('Cytology')>=0)cd.style.setProperty('display','none','important')});
  pg.querySelectorAll('.gcard>.gband').forEach(function(bd){var t=(bd.textContent||'');if(t.indexOf('Graded findings')>=0){bd.style.setProperty('display','none','important')}else if(t.indexOf('Results')>=0){bd.textContent='Cytology';var ch=bd.querySelector('.qchip'),ar=bd.querySelector('.qcar');if(ch)bd.appendChild(ch);if(ar)bd.appendChild(ar)}});}
- pg.querySelectorAll('.gcs.sem2.cbcx table.cmp.dn input.rn').forEach(function(e){e.style.setProperty('width','236px','important');e.style.setProperty('min-width','0','important');e.style.setProperty('max-width','236px','important');e.style.setProperty('font-size','14px','important');e.removeAttribute('data-fs')});
+ pg.querySelectorAll('.gcs.sem2.cbcx table.cmp.dn input.rn').forEach(function(e){e.style.setProperty('width','100%','important');e.style.setProperty('min-width','0','important');e.style.setProperty('max-width','100%','important');e.style.setProperty('font-size','14px','important');e.removeAttribute('data-fs')});
  pg.querySelectorAll('.gcs').forEach(function(g){if(g.classList&&g.classList.contains('sem2')){g.style.setProperty('display','grid','important');g.style.setProperty('grid-template-columns','1fr 1fr','important');g.style.setProperty('column-count','auto','important');g.style.setProperty('gap','0 10px','important');g.style.setProperty('align-items','start','important');return}g.style.setProperty('display','block','important');g.style.setProperty('grid-template-columns','none','important')});
  pg.querySelectorAll('table.cmp.dn').forEach(function(tb){['width','max-width','min-width'].forEach(function(pr){if(tb.style.getPropertyValue(pr))tb.style.removeProperty(pr)})});
  pg.querySelectorAll('table.cmp.dn tbody tr>td,table.cmp.dn tbody tr>th').forEach(function(td){['font-size','height','min-height','line-height','width','max-width','min-width'].forEach(function(pr){if(td.style.getPropertyValue(pr))td.style.removeProperty(pr)})});
@@ -666,7 +666,29 @@ html body #mbox #pgw .gcard table.cmp td.rg,html body #mbox #pgw .gcard table.cm
 html body #mbox #pgw .gcard table.cmp td.un,html body #mbox #pgw .gcard table.cmp th.un{display:none!important}
 html body #mbox #pgw .gcard table.cmp tbody tr>td.mfx{width:auto!important}
 html body #mbox #pgw .gcard table.cmp tbody tr>td.nm1{width:220px!important;max-width:220px!important}
-</style><style id="qlsBoldEntry">html body #mbox #pgw .gcs.sem2.cbcx table.cmp.dn td:nth-child(2) > input.rn{width:236px !important;max-width:236px !important;min-width:0 !important;font-size:14px !important}
+</style><style id="qlsBoldEntry">.reg .rgrid input:not([type=checkbox]):not([type=radio]),.reg .rgrid select,.reg .rgrid textarea{font-family:inherit!important;font-size:14.5px!important;font-weight:700!important;color:#101820!important;-webkit-text-fill-color:#101820!important;opacity:1!important;text-align:start!important;text-align-last:start!important;line-height:1.2!important;box-sizing:border-box!important}
+.reg .rgrid select{padding-inline:8px 22px!important}
+.reg .rgrid input::placeholder,.reg .rgrid textarea::placeholder{color:#5b6b7b!important;-webkit-text-fill-color:#5b6b7b!important;opacity:1!important;font-weight:600!important}
+.reg .rgrid input[type=date]{direction:ltr!important;text-align:left!important;padding-inline:8px!important;display:block}
+.reg .rgrid input[type=date]:not(.dtov-in)::-webkit-datetime-edit{color:#101820!important;-webkit-text-fill-color:#101820!important;padding:0!important;font-size:14.5px!important;font-weight:700!important}
+.reg .rgrid input[type=date]:not(.dtov-in)::-webkit-datetime-edit-fields-wrapper{color:#101820!important;padding:0!important}
+.reg .rgrid input[type=date]:not(.dtov-in)::-webkit-datetime-edit-text,.reg .rgrid input[type=date]:not(.dtov-in)::-webkit-datetime-edit-day-field,.reg .rgrid input[type=date]:not(.dtov-in)::-webkit-datetime-edit-month-field,.reg .rgrid input[type=date]:not(.dtov-in)::-webkit-datetime-edit-year-field{color:#101820!important;-webkit-text-fill-color:#101820!important;opacity:1!important}
+.reg .rgrid input[type=date].dtov-in::-webkit-datetime-edit,.reg .rgrid input[type=date].dtov-in::-webkit-datetime-edit-fields-wrapper,.reg .rgrid input[type=date].dtov-in::-webkit-datetime-edit-text,.reg .rgrid input[type=date].dtov-in::-webkit-datetime-edit-day-field,.reg .rgrid input[type=date].dtov-in::-webkit-datetime-edit-month-field,.reg .rgrid input[type=date].dtov-in::-webkit-datetime-edit-year-field{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.reg .rgrid input[type=date],.reg .rgrid input[type=date]:focus,.reg .rgrid input[type=date][data-e]:focus{color-scheme:light!important;color:#101820!important;-webkit-text-fill-color:#101820!important}
+.reg .rgrid input[type=date].dtov-in,.reg .rgrid input[type=date].dtov-in:focus{-webkit-text-fill-color:transparent!important}
+.reg .rgrid input[type=date].dtov-in:focus::-webkit-datetime-edit-day-field,.reg .rgrid input[type=date].dtov-in:focus::-webkit-datetime-edit-month-field,.reg .rgrid input[type=date].dtov-in:focus::-webkit-datetime-edit-year-field,.reg .rgrid input[type=date].dtov-in:focus::-webkit-datetime-edit-text{color:transparent!important;-webkit-text-fill-color:transparent!important;background:transparent!important}
+.reg .rgrid input[type=date]:not(.dtov-in):focus::-webkit-datetime-edit-day-field,.reg .rgrid input[type=date]:focus::-webkit-datetime-edit-month-field,.reg .rgrid input[type=date]:focus::-webkit-datetime-edit-year-field,.reg .rgrid input[type=date]:focus::-webkit-datetime-edit-text{color:#101820!important;-webkit-text-fill-color:#101820!important}
+.reg .rgrid input[type=date]::-webkit-calendar-picker-indicator{filter:none!important;opacity:.85!important}
+html body #main .reg .rgrid .dtwrap>.dtov{color:#101820!important;-webkit-text-fill-color:#101820!important;top:auto!important;bottom:5px!important;transform:none!important;height:24px!important;line-height:24px!important;inset-inline-start:8px!important;font-size:14.5px!important;font-weight:700!important;color:#101820!important;-webkit-text-fill-color:#101820!important}
+.reg .rgrid #r_s{font-size:13.5px!important;padding-inline:4px 16px!important}
+.reg .rgrid input[type=date]::-webkit-calendar-picker-indicator{opacity:.8;margin:0 0 0 2px;padding:0}
+.reg .rgrid #r_pt{text-align:center!important;text-align-last:center!important}
+.reg .rgrid .g6 label,.reg .rgrid .rcd label{font-size:12.5px!important;font-weight:700!important;line-height:15px!important}
+.reg .rgR>.rc2 .chk{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0 6px!important}.reg .rgR>.rc2 .ck{display:flex!important;align-items:center;gap:4px;padding:0!important;margin:0!important;min-height:19px!important;line-height:18px!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.reg .rgR>.rc2 .ck input{margin:0!important;flex:0 0 auto}.reg .rgR>.rc2{overflow:hidden!important;padding-top:3px!important;padding-bottom:4px!important}.reg .rgR>.rc2 textarea{min-height:26px!important;height:26px!important;margin-top:3px!important}.reg .rgR>.rc2>label{margin:0 0 1px!important;line-height:16px!important}.reg .rgR>.rc2 .ck{min-height:18px!important;line-height:17px!important}@media (max-height:780px){.reg .rgR>.rc2 textarea{padding-top:0!important;padding-bottom:0!important;line-height:18px!important}.reg .rgR>.rc2 .ck{min-height:17px!important;line-height:16px!important}.reg .rgR>.rc2 textarea{min-height:22px!important;height:22px!important;margin-top:2px!important}.reg .rgR .rc1 label{margin:0 0 1px!important;line-height:13px!important;font-size:11.5px!important}.reg .rgR .rc1 input:not([type=checkbox]),.reg .rgR .rc1 select{min-height:24px!important;height:24px!important;padding-top:0!important;padding-bottom:0!important}.reg .rgR .rc1,.reg .rgR>.rc1w>div{padding-top:4px!important;padding-bottom:4px!important}.reg .rgR .g6{row-gap:1px!important}.reg .rgR>.rc1w{gap:4px!important}}.nmf{display:flex;gap:4px;align-items:center;width:100%}.nmf #r_pt{flex:0 0 62px;width:62px;min-width:0;text-align:center}.nmf #r_n{flex:1 1 0;min-width:0;width:auto}html body #mbox #pgw .cxrow{display:flex !important;flex-wrap:nowrap !important;gap:4px !important;align-items:center !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important;overflow:hidden !important}html body #mbox #pgw .cxrow>select,html body #mbox #pgw .cxrow>input{flex:1 1 0 !important;min-width:60px !important;width:auto !important;max-width:none !important}html body #mbox #pgw .cxrow>button{flex:0 1 auto !important;min-width:0 !important;max-width:46% !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+html body #mbox#mbox #pgw#pgw td input:not([type=checkbox]):not([type=radio]),html body #mbox#mbox #pgw#pgw td select{margin-left:0 !important;margin-right:0 !important;margin-inline:0 !important}
+html body #mbox #pgw input:not([type=checkbox]):not([type=radio]),html body #mbox #pgw select,html body #mbox #pgw textarea{box-sizing:border-box !important;max-width:100% !important}
+html body #mbox #pgw .phx{position:relative !important;display:flex !important;width:100% !important}html body #mbox #pgw .phx>.rxw{position:absolute !important;right:6px !important;top:50% !important;transform:translateY(-50%) !important;margin:0 !important;font-size:10.5px !important;pointer-events:none !important;white-space:nowrap !important}
+html body #mbox #pgw .gcs.sem2.cbcx table.cmp.dn td:nth-child(2) > input.rn{width:100% !important;max-width:100% !important;min-width:0 !important;font-size:14px !important}
 /* result-entry window: parameter name and result value are bold */
 html body #mbox #pgw table.cmp.dn td.nm1{font-weight:700!important}
 html body #mbox #pgw table.cmp.dn td.nm1 .unu,html body #mbox #pgw table.cmp.dn td.nm1 small.q{font-weight:400!important}
@@ -1296,14 +1318,14 @@ const FLAGS=[['dm','سكر'],['htn','ضغط'],['ckd','قصور كلوي'],['thy'
 function fillDraft(p){const o=draft||{};draft={pid:p.id,items:o.items||[],name:p.name||'',age:p.age||'',unit:p.unit||'سنة',sex:p.sex||'',phone:p.phone||'',nid:p.nid||'',dob:p.dob||'',adr:p.adr||'',flags:(p.flags||[]).slice(),meds:p.meds||'',notes:o.notes||'',dtitle:o.dtitle||'',dname:o.dname||'',dty:o.dty||'amt',discount:o.discount||0,acct:o.acct||'walk',cid:o.cid||'',auto:!!o.auto,paid:o.paid||'',fast:'',preg:'',ph:'',lmp:''};if(opt('saveDoc',true)&&p.lastDoc&&!draft.dname){const dc=S.doctors.find(x=>x.id==p.lastDoc);if(dc){draft.dname=dc.name;draft.dtitle=dc.title||''}}}
 function regFor(pid){draft={items:[]};const p=S.patients.find(x=>x.id==pid);if(p)fillDraft(p);nav('reg')}
 function dBill(d){const sub=d.items.reduce((a,i)=>a+(+i.price||0),0),pk=d.items.reduce((a,i)=>a+(+i.pkd||0),0),base=Math.max(0,sub-pk),dv=+d.discount||0,man=d.dty=='pct'?base*Math.min(100,Math.max(0,dv))/100:Math.min(base,Math.max(0,dv)),dis=pk+man;return{sub,dis,pk,tot:Math.max(0,sub-dis)}}
-V.reg=()=>{if(!draft)draft={items:[]};const d=draft;d.unit=d.unit||'سنة';d.dty=d.dty||'amt';d.flags=d.flags||[];
+V.reg=()=>{if(!draft)draft={items:[]};const d=draft;const _ptl=(()=>{let L=[];try{L=lst('titles')}catch(e){}return L.length?L:['السيد','السيدة','الطفل','الآنسة','د','أ.د']})(),_pn=(()=>{const f=String(d.name||'').trim();for(const t of _ptl){if(f.startsWith(t+' '))return{t:t,n:f.slice(t.length+1)}}return{t:d.ptitle||'',n:f}})();d.unit=d.unit||'سنة';d.dty=d.dty||'amt';d.flags=d.flags||[];
  const dn=[...new Set(S.doctors.map(x=>x.name))],tl=[...new Set(TITLES.concat(S.doctors.map(x=>x.title).filter(Boolean)))],hp=d.pid?S.visits.filter(v=>v.pid==d.pid).length:0,pp=S.patients.find(x=>x.id==d.pid);
  return `<div class="reg"><div class="rbar"><b style="font-size:16px">${d.editVid?'تعديل زيارة '+((S.visits.find(x=>x.id==d.editVid)||{}).no||''):'استقبال مريض'}</b><input id="rq" list="pl" placeholder="ابحث بالاسم / التليفون / باركود المريض" onchange="pickPat(this.value)"><datalist id="pl">${S.patients.map(x=>`<option value="${esc(x.name)} | ${esc(x.phone)}"></option><option value="${esc(x.code||'')}"></option>`).join('')}</datalist>
  ${pp?`<span class="pid">كود المريض: <b dir="ltr">${esc(pp.code||'')}</b></span><button class="sm s" onclick="patHist('${pp.id}')">السجل السابق (${hp})</button>`:'<span class="pid">مريض جديد: يُنشأ الكود عند الحفظ</span>'}<button class="sm s" onclick="draft=null;window._lastSaved=null;draw()">مريض جديد / مسح</button>${window._lastSaved?`<span class="svd">تم حفظ الزيارة رقم ${esc(window._lastSaved.no)}: ${esc(window._lastSaved.name)}</span><button class="sm g" onclick="goRes('${window._lastSaved.vid}')">إدخال النتائج لهذه الزيارة</button>`:''}</div>
  <div class="rgrid"><div class="rgR"><div class="rc1w"><div class="rc1"><div class="g6">
- <div class="s3"><label>الاسم * ${titleSel()}</label><input id="r_n" lang="ar" dir="rtl" value="${esc(d.name)}" autocomplete="off" oninput="keep();acName()" onchange="autoSex()" onkeydown="acKey(event)" onblur="setTimeout(acHide,180)"><div id="acn" class="acn"></div></div><div><label>السن *</label><input id="r_a" type="number" min="0" value="${esc(d.age)}" oninput="keep();renderClin()"></div><div><label>الوحدة</label><select id="r_u" onchange="keep()">${['سنة','شهر','يوم'].map(u=>`<option ${d.unit==u?'selected':''}>${u}</option>`).join('')}</select></div><div><label>النوع *</label><select id="r_s" onchange="sexUi(true);renderClin()"><option value="" ${d.sex=='M'||d.sex=='F'?'':'selected'}>— اختر —</option><option value="M" ${d.sex=='M'?'selected':''}>ذكر</option><option value="F" ${d.sex=='F'?'selected':''}>أنثى</option></select></div>
+ <div class="s3"><label>الاسم *</label><div class="nmf"><input id="r_pt" list="ptl" lang="ar" dir="rtl" value="${esc(_pn.t)}" placeholder="لقب" title="لقب المريض (اختياري)" autocomplete="off" oninput="keep()"><datalist id="ptl">${_ptl.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><input id="r_n" lang="ar" dir="rtl" value="${esc(_pn.n)}" autocomplete="off" oninput="keep();acName()" onchange="autoSex()" onkeydown="acKey(event)" onblur="setTimeout(acHide,180)"></div><div id="acn" class="acn"></div></div><div><label>السن *</label><input id="r_a" type="number" min="0" value="${esc(d.age)}" oninput="keep();renderClin()"></div><div><label>الوحدة</label><select id="r_u" onchange="keep()">${['سنة','شهر','يوم'].map(u=>`<option ${d.unit==u?'selected':''}>${u}</option>`).join('')}</select></div><div><label>النوع *</label><select id="r_s" onchange="sexUi(true);renderClin()"><option value="" ${d.sex=='M'||d.sex=='F'?'':'selected'}>— اختر —</option><option value="M" ${d.sex=='M'?'selected':''}>ذكر</option><option value="F" ${d.sex=='F'?'selected':''}>أنثى</option></select></div>
  <div class="s2"><label>تاريخ الميلاد</label><input id="r_dob" type="date" value="${esc(d.dob)}" onchange="dobAge()"></div><div class="s2"><label>تاريخ التسجيل</label><input id="r_vdate" type="date" value="${esc(d.vdate||today())}" onchange="draft.vdate=this.value;keep()"></div><div class="s2"><label>Lab ID</label><input id="r_labid" readonly value="${esc(d.editVid?((S.visits.find(x=>x.id==d.editVid)||{}).no||''):nextNo())}" style="background:#eef2f6;color:#14456f;font-weight:800;cursor:not-allowed"></div><div class="s2"><label>تليفون${opt('reqPhone',true)?' *':''}</label><input id="r_p" value="${esc(d.phone)}" oninput="keep()"></div><div class="s2"><label>الرقم القومي (اختياري)</label><input id="r_nid" maxlength="14" value="${esc(d.nid)}" oninput="keep()"></div>
- <div class="s3"><label>العنوان</label><input id="r_adr" value="${esc(d.adr)}" oninput="keep()"></div><div id="r_phw" class="s3" style="visibility:${d.sex=='F'&&d.unit=='سنة'&&(+d.age||0)>=18?'visible':'hidden'}"><label>مرحلة الدورة (للهرمونات)</label><select id="r_ph" onchange="keep()">${[['','غير محدد (يطبع كل المراحل)'],['F','Follicular (الجريبية)'],['M','Mid-cycle (منتصف الدورة)'],['L','Luteal (الأصفرية)'],['P','Postmenopausal (بعد انقطاع الطمث)'],['T1','Pregnant 1st trimester'],['T2','Pregnant 2nd trimester'],['T3','Pregnant 3rd trimester']].map(x=>`<option value="${x[0]}" ${(d.ph||'')==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r-clin-row"><div><label>صيام؟</label><select id="r_fast" onchange="keep();renderClin()"><option value="">—</option><option value="yes" ${d.fast=='yes'?'selected':''}>صائم</option><option value="no" ${d.fast=='no'?'selected':''}>غير صائم</option></select></div><div><label>حمل؟</label><select id="r_preg" onchange="keep();renderClin()"><option value="">—</option><option value="no" ${d.preg=='no'?'selected':''}>لا</option><option value="yes" ${d.preg=='yes'?'selected':''}>حامل</option></select></div><div><label title="تاريخ آخر دورة">LMP <small id="r_wk"></small></label><input id="r_lmp" type="date" value="${esc(d.lmp)}" onchange="keep();renderClin()"></div></div></div></div>
+ <div class="s2"><label>العنوان</label><input id="r_adr" value="${esc(d.adr)}" oninput="keep()"></div><div id="r_phw" class="s3" style="display:${d.sex=='F'&&d.unit=='سنة'&&(+d.age||0)>=18?'block':'none'}"><label>مرحلة الدورة (للهرمونات)</label><select id="r_ph" onchange="keep()">${[['','غير محدد (يطبع كل المراحل)'],['F','Follicular (الجريبية)'],['M','Mid-cycle (منتصف الدورة)'],['L','Luteal (الأصفرية)'],['P','Postmenopausal (بعد انقطاع الطمث)'],['T1','Pregnant 1st trimester'],['T2','Pregnant 2nd trimester'],['T3','Pregnant 3rd trimester']].map(x=>`<option value="${x[0]}" ${(d.ph||'')==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div><div class="r-clin-row"><div><label>صيام؟</label><select id="r_fast" onchange="keep();renderClin()"><option value="">—</option><option value="yes" ${d.fast=='yes'?'selected':''}>صائم</option><option value="no" ${d.fast=='no'?'selected':''}>غير صائم</option></select></div><div><label>حمل؟</label><select id="r_preg" onchange="keep();renderClin()"><option value="">—</option><option value="no" ${d.preg=='no'?'selected':''}>لا</option><option value="yes" ${d.preg=='yes'?'selected':''}>حامل</option></select></div><div><label title="تاريخ آخر دورة">LMP <small id="r_wk"></small></label><input id="r_lmp" type="date" value="${esc(d.lmp)}" onchange="keep();renderClin()"></div></div></div></div>
 <div class="rc1 rcd"><div class="g2"><div><label>لقب الطبيب</label><input id="r_dt" list="dtl" value="${esc(d.dtitle)}" placeholder="أستاذ دكتور" oninput="keep()"><datalist id="dtl">${tl.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div><div><label>اسم الطبيب المحوّل</label><input id="r_dn" lang="ar" dir="rtl" value="${esc(d.dname)}" autocomplete="off" oninput="keep();acDoc()" onfocus="acDoc()" onkeydown="acDKey(event)" onblur="setTimeout(acDHide,180)"><div id="acd" class="acn"></div></div></div><div class="g2 r-ac-row"><div><label for="r_ac">نوع الحساب</label><select id="r_ac" onchange="acctSet()"><option value="walk" ${d.acct=='walk'||!d.acct?'selected':''}>مباشر (كاش)</option><option value="contract" ${d.acct=='contract'?'selected':''}>تعاقد</option><option value="disc" ${d.acct=='disc'?'selected':''}>بخصم</option></select></div><div><label for="r_ce">جهة التعاقد ${d.acct=='contract'&&canGo('contracts')?'<button class="sm s r-ac-gear" title="إدارة جهات التعاقد" onclick="nav(\'contracts\')">⚙</button>':''}</label><select id="r_ce" onchange="acctSet()" ${d.acct=='contract'?'':'disabled'}><option value="">${d.acct=='contract'?'اختر جهة التعاقد…':'غير متاح لهذا الحساب'}</option>${d.acct=='contract'?CT().map(c=>`<option value="${c.id}" ${d.cid==c.id?'selected':''}>${esc(c.name)} (${+c.pct||0}%)</option>`).join(''):''}</select></div></div><label for="r_nt">ملاحظات الزيارة</label><input id="r_nt" value="${esc(d.notes)}" oninput="keep()"></div></div>
  <div class="rc2"><label style="margin:0 0 3px"><b>تنبيهات المريض</b></label><div class="chk">${FLAGS.map(f=>`<label class="ck"><input type="checkbox" value="${f[0]}" ${d.flags.includes(f[0])?'checked':''} onchange="keep();renderClin()"> ${f[1]}</label>`).join('')}</div><textarea id="r_meds" rows="2" placeholder="ملاحظات أخرى غير موجودة في القائمة (أدوية، حالات...)" oninput="keep();clinSoon()">${esc(d.meds)}</textarea><div id="clinbox"></div></div>
  </div><div class="rgL"><div class="rc3 bcard"><div class="bh">الحسابات</div><div class="bc1"><span>الإجمالي</span><b id="b_sub"></b></div><div class="bc1"><span>خصم %</span><input id="r_dp" type="number" min="0" max="100" step="any" oninput="dscIn('pct')"><input id="r_dty" type="hidden" value="${d.dty=='pct'?'pct':'amt'}"><input id="r_ds" type="hidden" value="${d.discount||0}"></div><div class="bc1"><span>خصم (جنيه)</span><input id="r_da" type="number" min="0" step="any" oninput="dscIn('amt')"></div><div class="bc1 net"><span>الإجمالي بعد الخصم</span><b id="b_tot"></b></div><div class="bc1 pdn"><span>المدفوع الآن</span><input id="r_pd" type="number" min="0" value="${d.paid??''}" oninput="keep();renderBill()"></div><div class="bc1 rem" id="b_remc"><span>المتبقي</span><b id="b_rem"></b></div><div class="bc1 acb"><div class="dsc"><button class="s2b" onclick="saveVisit({acc:1})" title="حفظ الزيارة (بدون طباعة باركود)">حفظ</button><button class="g2b" onclick="saveVisit({acc:1,settle:1})" title="سداد كامل: إقفال الحساب كمدفوع بالكامل">سداد كامل</button></div></div></div>
@@ -1419,7 +1441,7 @@ window.pickK='';window.pickP='';
 window.pickSel=function(id){window.pickK=id;window.pickP='';document.querySelectorAll('#pickl .pi').forEach(r=>r.classList.toggle('sel',r.dataset.tid==id))};
 window.pickPSel=function(id){window.pickP=id;window.pickK='';document.querySelectorAll('#pickl .pi').forEach(r=>r.classList.toggle('sel',r.dataset.pid==id))};
 function docPick(){const d=S.doctors.find(x=>x.name.trim().toLowerCase()==val('r_dn').trim().toLowerCase());if(d&&d.title&&!val('r_dt'))$('#r_dt').value=d.title;keep()}
-function keep(){if(!draft||!$('#r_n'))return;const m={name:'r_n',age:'r_a',unit:'r_u',sex:'r_s',phone:'r_p',nid:'r_nid',dob:'r_dob',adr:'r_adr',preg:'r_preg',ph:'r_ph',lmp:'r_lmp',fast:'r_fast',meds:'r_meds',dtitle:'r_dt',dname:'r_dn',notes:'r_nt',dty:'r_dty',discount:'r_ds',paid:'r_pd',acct:'r_ac',cid:'r_ce'};for(const k in m)if($('#'+m[k]))draft[k]=val(m[k]);draft.flags=[...document.querySelectorAll('.chk input:checked')].map(x=>x.value);{const w=$('#r_phw');if(w)w.style.visibility=draft.sex=='F'&&draft.unit=='سنة'&&(+draft.age||0)>=18?'visible':'hidden'}}
+function keep(){if(!draft||!$('#r_n'))return;const m={name:'r_n',age:'r_a',unit:'r_u',sex:'r_s',phone:'r_p',nid:'r_nid',dob:'r_dob',adr:'r_adr',preg:'r_preg',ph:'r_ph',lmp:'r_lmp',fast:'r_fast',meds:'r_meds',dtitle:'r_dt',dname:'r_dn',notes:'r_nt',dty:'r_dty',discount:'r_ds',paid:'r_pd',acct:'r_ac',cid:'r_ce'};for(const k in m)if($('#'+m[k]))draft[k]=val(m[k]);{const _pe=$('#r_pt');if(_pe){let bn=String(draft.name||'').trim(),pt=(_pe.value||'').trim();if(!pt){let L=[];try{L=lst('titles')}catch(e){}for(const t of L.concat(['السيد','السيدة','الطفل','الآنسة','د','أ.د'])){if(bn.startsWith(t+' ')){pt=t;bn=bn.slice(t.length+1).trim();_pe.value=pt;const _ne=$('#r_n');if(_ne)_ne.value=bn;break}}}draft.ptitle=pt;draft.name=(pt?pt+' ':'')+bn}}draft.flags=[...document.querySelectorAll('.chk input:checked')].map(x=>x.value);{const w=$('#r_phw');if(w)w.style.display=draft.sex=='F'&&draft.unit=='سنة'&&(+draft.age||0)>=18?'block':'none'}}
 function pickPat(v){v=String(v).trim();const p=S.patients.find(x=>(x.code&&x.code==v)||v==x.name+' | '+x.phone);if(p){keep();fillDraft(p);draw()}}
 function newCode(){const yy=String(new Date().getFullYear()).slice(-2),k='_p'+yy;S.seq[k]=(S.seq[k]||0)+1;let c;do{c='10'+yy+String(S.seq[k]).padStart(5,'0');if(S.patients.some(x=>x.code==c))S.seq[k]++;else break}while(1);return c}
 function ensureCodes(){let ch=0;S.patients.forEach(p=>{if(!p.code){p.code=newCode();ch=1}});return ch}
@@ -3475,7 +3497,7 @@ const ONE=/^(CBC|Urine Complete Analysis|Stool Complete Examination)/;
 const abn=(t,n)=>(window.ABV&&ABV[n])||n;
 function neuAuto(i,k,j){if(!i.sub||!ONE.test(i.name||''))return;const fi=re=>i.sub.findIndex(x=>re.test(String(x.name).trim()));const iN=fi(/^neutrophils$/i),iS=fi(/^neutrophils \(segmented\)$/i),iB=fi(/^bands$/i);if(iN<0||iS<0||iB<0||(j!=iN&&j!=iS&&j!=iB))return;const g=x=>{const t=String(i.sub[x].res==null?'':i.sub[x].res).trim().replace(',','.');return t===''||!isFinite(+t)?null:+t};const set=(x,val)=>{if(val==null||val<0)return;const s=String(Math.round(val*10)/10);const l=i.sub[x];l.res=s;l.auto=1;const e=$('#res'+k+'_'+x);if(e)e.value=s;const c=$('#rc'+k+'_'+x);if(c)c.classList.add('autoc');const f=flag(l,pat(S.visits.find(v=>v.items.includes(i)).pid));const fe=$('#fl'+k+'_'+x);if(fe){fe.className=f;fe.textContent=flagTxt(f)}};const N=g(iN),Sg=g(iS),B=g(iB);if(j==iN){if(N==null)return;if(Sg!=null)set(iB,N-Sg);else if(B!=null)set(iS,N-B)}else{const o=j==iS?B:Sg,x=j==iS?Sg:B;if(x==null)return;if(o!=null)set(iN,x+o);else if(N!=null)set(j==iS?iB:iS,N-x)}}
 function onRes(id,k,j){const v=S.visits.find(x=>x.id==id),p=pat(v.pid),i=v.items[k],l=j==null?i:i.sub[j],key=j==null?k:k+'_'+j;l.res=val('res'+key);l.auto=0;l.est=0;l.man=String(l.res||'').trim()!==''?1:0;if(l.autoT)l.autoT=0;try{const _e=document.getElementById('rx'+key);if(_e)_e.textContent=rxWord(l)}catch(e){}if(j!=null)neuAuto(i,k,j);if(j!=null&&/^ph$/i.test(String(l.name).trim())){const n=parseFloat(String(l.res).replace(',','.')),jr=i.sub.findIndex(x=>/^reaction$/i.test(String(x.name).trim())&&x.opts&&x.opts.includes('Acidic'));if(isFinite(n)&&jr>=0&&!lockedItem(v,k)){const rv=n<7?'Acidic':n>7?'Alkaline':'Neutral',R=i.sub[jr];if(R.grades){const cur=(R.fx&&R.fx[0])?R.fx[0].f:'';if(!(R.fx&&R.fx.length==1&&cur===rv)){R.fx=[{f:rv,g:''}];mfRefresh(id,k,jr)}}else{const el=$('#res'+k+'_'+jr);if(el&&R.res!==rv){el.value=rv;if(el.value===rv)onRes(id,k,jr)}}}}
-const f=flag(l,p);trRefresh(id,k,j);const e=$('#fl'+key);e.className=f;e.textContent=flagTxt(f);const rc=$('#res'+key);if(rc)rc.style.cssText=f=='A'&&l.opts?'color:#c00000;font-weight:bold':'';const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value='';{const _t=autoCmt(i,p),fx=$('#cfx'+k);if(fx)fx.textContent=_t;else if(_t&&c){const d=document.createElement('div');d.className='cmfx';d.id='cfx'+k;d.textContent=_t;c.parentNode.insertBefore(d,c.nextSibling)}}v.items.forEach((x,kk)=>{if(x.sub){cbcAuto(v,kk);sumChk(v,kk)}});calcAuto(v);v.items.forEach((x,kk)=>histRefresh(v,kk));icRefresh(v,k);cmPageSync();cdsSoon(id)}
+const f=flag(l,p);trRefresh(id,k,j);const e=$('#fl'+key);e.className=f;e.textContent=flagTxt(f);const rc=$('#res'+key);if(rc){/* never rewrite cssText: it wiped the box's width/height on every keystroke and the field jumped */if(f=='A'&&l.opts){rc.style.setProperty('color','#c00000');rc.style.setProperty('font-weight','bold')}else if(rc.style.getPropertyPriority('color')!=='important'){rc.style.removeProperty('color');rc.style.removeProperty('font-weight')}}const c=$('#cm'+k);if(c&&c.dataset.ed!='1')c.value='';{const _t=autoCmt(i,p),fx=$('#cfx'+k);if(fx)fx.textContent=_t;else if(_t&&c){const d=document.createElement('div');d.className='cmfx';d.id='cfx'+k;d.textContent=_t;c.parentNode.insertBefore(d,c.nextSibling)}}v.items.forEach((x,kk)=>{if(x.sub){cbcAuto(v,kk);sumChk(v,kk)}});calcAuto(v);v.items.forEach((x,kk)=>histRefresh(v,kk));icRefresh(v,k);cmPageSync();cdsSoon(id)}
 function readForm(v){window._resBad=[];const _p=pat(v.pid)||{};
  const _cp=(x,e)=>{if(!e)return;const _bad=resBadLeaf(x,e.value,_p);if(_bad){x.res='';window._resBad.push(_bad);try{e.classList.add('badval');e.title=_bad}catch(_){}}else{x.res=e.value;try{if(e.classList.contains('badval')){e.classList.remove('badval');e.title=''}}catch(_){}}};
  v.items.forEach((i,k)=>{if(i.sub)i.sub.forEach((x,j)=>{_cp(x,$('#res'+k+'_'+j))});else{_cp(i,$('#res'+k))}const c=$('#cm'+k);const _own=!c||!c.dataset.pgk||c.dataset.pgk==i.name;if(c&&_own){if(c.dataset.ed=='1')i.comment=c.value;else delete i.comment}else if(c){const _st=i.pcm||(i.pcm={});if(c.dataset.ed=='1')_st[c.dataset.pgk]=c.value;else delete _st[c.dataset.pgk]}{const _cb=document.getElementById('cmp'+k);if(_cb){if(_cb.checked)delete i.cmPr;else i.cmPr=false}}});v.rnote=$('#rnote')?val('rnote'):v.rnote}
@@ -5613,12 +5635,12 @@ window._u24Fit=u24Fit;
 function nmwAll(){try{
  var NM=240,UN=68,RG=84,FL=16;
  document.querySelectorAll('#pgw .gcard table.cmp').forEach(function(t){
-  if(t.closest('.sempg')||t.classList.contains('mfxfix'))return;/* rgFit owns these columns: two fitters used to undo each other and the columns flipped every few hundred ms */
+  if(t.closest('.sempg')||t.classList.contains('mfxfix'))return;var _gc=t.closest('.gcard');if(_gc&&_gc.querySelector('.gbx:not(.qbnm)'))return;/* gridSync owns sectioned cards */ /* rgFit owns these columns: two fitters used to undo each other and the columns flipped every few hundred ms */
   var rows=[].slice.call(t.querySelectorAll('tr')).filter(function(tr){return tr.children.length>1&&tr.children[0].colSpan<=1});
   if(!rows.length)return;
   var ncol=0;rows.forEach(function(tr){var c=0;[].forEach.call(tr.children,function(td){c+=(td.colSpan||1)});if(c>ncol)ncol=c});
   if(ncol<4)return;
-  var meas=function(c){var w=c.scrollWidth;try{var rg=document.createRange();rg.selectNodeContents(c);var rw=rg.getBoundingClientRect().width;if(rw>w)w=Math.ceil(rw)}catch(e){}return w};
+  var meas=function(c){/* text width only: scrollWidth of a stretched cell echoes the cell back, so the column grew on every run */var w=0;try{var rg=document.createRange();rg.selectNodeContents(c);w=Math.ceil(rg.getBoundingClientRect().width)}catch(e){w=c.scrollWidth}return w};
   var iUn=-1,iRg=-1,iFl=-1;var r0=rows[0];
   [].forEach.call(r0.children,function(td,ix){if(td.classList.contains('un'))iUn=ix;if(td.classList.contains('rg'))iRg=ix;if(td.classList.contains('fl')||td.classList.contains('flg'))iFl=ix});
   if(iRg<0)iRg=ncol-1;if(iUn<0)iUn=ncol-2;if(iFl<0)iFl=Math.max(0,ncol-3);
@@ -5719,6 +5741,7 @@ function critFix(){try{var a=document.getElementById('alrt');if(!a)return;
   }
   setTimeout(pcrFit,30);
  }catch(e){window._phErr=String(e)}}
+ window._pcrHead=pcrHead;
  function stripFix(){try{
   var pgn=document.querySelector('.pgn'),pgtt=pgn&&pgn.querySelector('.pgtt');
   if(pgn&&pgtt&&!pgtt.children.length){pgn.style.setProperty('display','none','important')}
@@ -5743,7 +5766,7 @@ function critFix(){try{var a=document.getElementById('alrt');if(!a)return;
    var ts=[].slice.call(cards[ci].querySelectorAll('table.cmp.dn'));
    if(sectioned){ /* mirror grid: the CSS template owns the column widths, so drop any measured colgroup that would fight it */
     ts.forEach(function(t){
-     var cg=t.querySelector('colgroup');if(cg)cg.remove();
+     var cg=t.querySelector('colgroup');if(cg&&!t.dataset.ec)cg.remove();/* ensureCols' own columns stay */
      t.style.setProperty('table-layout','fixed','important');
      t.style.setProperty('width','100%','important');
     });
@@ -5751,7 +5774,7 @@ function critFix(){try{var a=document.getElementById('alrt');if(!a)return;
    }
    if(cards[ci].querySelector('.gbx')){ /* a plain panel card under its Results bar keeps the measured column grid */
     ts.forEach(function(t){
-     var cg=t.querySelector('colgroup');if(!cg)return;
+     var cg=t.querySelector('colgroup');if(!cg||t.dataset.nmw)return;
      var cs=[].slice.call(cg.children);
      cs.forEach(function(c,k){
       if(k<3)c.style.setProperty('width',[157,124,24][k]+'px','important');
@@ -6017,15 +6040,15 @@ html body #pgw .gcard table.cmp.dn td .mfr button.mfxdel{flex:0 0 16px!important
       if(sel.closest('.mfr'))return;
       var _cw=Math.round(sel.parentElement.getBoundingClientRect().width)-4;
       if(!(_cw>60))_cw=SEL;
-      sel.style.setProperty('width',_cw+'px','important');
-      sel.style.setProperty('max-width',_cw+'px','important');
-      sel.style.setProperty('min-width',_cw+'px','important');
+      sel.style.setProperty('width','calc(100% - 4px)','important');
+      sel.style.setProperty('max-width','calc(100% - 4px)','important');
+      sel.style.setProperty('min-width','0','important');
       sel.style.setProperty('box-sizing','border-box','important');
     });
     t.querySelectorAll('td.mfx input').forEach(function(inp){
       if(inp.closest('.mfr'))return;
-      inp.style.setProperty('width',SEL+'px','important');
-      inp.style.setProperty('max-width',SEL+'px','important');
+      inp.style.setProperty('width','calc(100% - 4px)','important');
+      inp.style.setProperty('max-width','calc(100% - 4px)','important');
       inp.style.setProperty('box-sizing','border-box','important');
     });
     t.querySelectorAll('tr>td.nm1').forEach(function(td){
@@ -6060,7 +6083,7 @@ html body #pgw .gcard table.cmp.dn td .mfr button.mfxdel{flex:0 0 16px!important
           var gw=parseFloat(e.style.minWidth)>80?parseFloat(e.style.minWidth):96;
           e.style.setProperty('flex','0 0 '+gw+'px','important');e.style.setProperty('width',gw+'px','important');e.style.setProperty('min-width',gw+'px','important');e.style.setProperty('max-width',gw+'px','important');
         }else if(e.tagName==='SELECT'){
-          e.style.setProperty('flex','0 0 '+SEL+'px','important');e.style.setProperty('width',SEL+'px','important');e.style.setProperty('min-width',SEL+'px','important');e.style.setProperty('max-width',SEL+'px','important');
+          e.style.setProperty('flex','1 1 0px','important');e.style.setProperty('width','auto','important');e.style.setProperty('min-width','0','important');e.style.setProperty('max-width','none','important');/* shrinks with its cell instead of pushing the unit column out of the card */
         }else if(e.tagName==='BUTTON'){
           e.style.setProperty('flex','0 0 auto','important');e.style.setProperty('min-width','0','important');
         }
@@ -6373,16 +6396,127 @@ html body #mbox #pgw .gcard table.cmp.dn tbody tr>td:nth-child(2) .mfr>select{
  function sig(w){var o=[];var els=w.querySelectorAll('input,select,textarea,td.nm1,td[id^="fl"]');
   for(var i=0;i<els.length&&i<260;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();o.push(Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height))}
   return o.join(';')}
- function freeze(){}
+ /* Row heights: record the settled height of every row once the layout is stable and put it back after each
+    keystroke, so typing a value (which adds the L/H flag) can never make a row taller or shorter. */
+ /* ===== Layout owner for the result window =====
+    The result tables used to be sized by about ten independent fitters that undid each other. Once the window has
+    settled, this engine computes ONE geometry for every table (name / value / flag / unit columns, row height,
+    box sizes) and keeps it: any later write to those styles by an old fitter is put back before the browser paints,
+    so typing, flags, comments and re-renders can no longer move anything. */
+ var QG=new Map(),QT=[],QS=new WeakSet(),qobs=null,qbusy=false;
+ function qset(el,prop,val){QG.set(el,(QG.get(el)||{}));QG.get(el)[prop]=val;if(el.style.getPropertyValue(prop)!==val||el.style.getPropertyPriority(prop)!=='important')el.style.setProperty(prop,val,'important')}
+ function qcult(w){try{[].forEach.call(w.querySelectorAll('tr.cultr>td'),function(td0){
+   var cg=td0.closest('.cg');if(!cg||!cg.offsetParent||cg.dataset.qc)return;cg.dataset.qc='1';
+   var card=cg.closest('.gcard'),g=card&&card.parentElement;if(g){qset(card,'width',g.clientWidth+'px');qset(card,'max-width','none');qset(card,'flex','0 0 auto')}
+   var cols=[].filter.call(cg.children,function(x){return x.classList.contains('cgcol')});
+   if(cols.length>1){/* the report is built as columns but the window showed them stacked: lay them side by side */
+    var nIt=0;cols.forEach(function(c){nIt+=Math.max(1,c.children.length)});
+     /* many culture cards stacked in two columns: deal them out over three so the window never scrolls */
+     try{var cards=[];cols.forEach(function(c){[].forEach.call(c.querySelectorAll('table>tbody>tr.cultr'),function(r){cards.push(r)})});
+      if(cards.length>4&&cols.length===2){var per=Math.ceil(cards.length/3);
+       var c3=cols[1].cloneNode(false);cols[1].parentNode.appendChild(c3);var t3=cols[1].querySelector('table').cloneNode(false);var tb3=document.createElement('tbody');tb3.appendChild(document.createElement('tr'));t3.appendChild(tb3);c3.appendChild(t3);
+       var tbs=[cols[0].querySelector('table>tbody'),cols[1].querySelector('table>tbody'),tb3];
+       cards.forEach(function(r,ci){var k=Math.min(2,Math.floor(ci/per));if(r.parentNode!==tbs[k])tbs[k].appendChild(r)});
+       cols=[cols[0],cols[1],c3]}}catch(e){}
+     var mx=0;cols.forEach(function(c){var n=c.querySelectorAll('tr.cultr').length;if(n>mx)mx=n});if(mx>=99){cg.dataset.qdense='1';[].forEach.call(cg.querySelectorAll('tr'),function(r){if(r.querySelector('table'))return;var hs=r.children.length===1&&!r.querySelector('input,select');var org=!!r.querySelector('.cxrow');if(hs||org){var hh=hs?'18px':'22px';qset(r,'height',hh);[].forEach.call(r.children,function(c){qset(c,'height',hh);qset(c,'padding-top','0px');qset(c,'padding-bottom','0px')})}})}
+     if(false){/* many editors: flatten the columns so they flow in rows of three and fit without scrolling */
+      cols.forEach(function(c){qset(c,'display','contents')});qset(cg,'display','grid');qset(cg,'grid-template-columns','repeat(3,minmax(0,1fr))');qset(cg,'column-gap','12px');qset(cg,'row-gap','4px');qset(cg,'align-items','start')}
+     else{qset(cg,'display','grid');qset(cg,'grid-template-columns','repeat('+cols.length+',minmax(0,1fr))');qset(cg,'column-gap','14px');qset(cg,'align-items','start')}}})}catch(e){}}
+ function qtw(t){var _c=t.closest('[data-qcw]');if(_c)return +_c.dataset.qcw-4;var p=t.parentElement,cs=getComputedStyle(p);return Math.floor(p.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0))-2}
+ var _qcv=null;function qtxt(s,f){if(!_qcv)_qcv=document.createElement('canvas').getContext('2d');_qcv.font=f||'11px Arial';return Math.ceil(_qcv.measureText(s).width)}
+ function qplan(t){
+  var rows=[].slice.call(t.rows).filter(function(tr){return tr.children.length>1&&tr.children[0].colSpan<=1&&tr.offsetParent});/* own rows only: a culture panel nests tables inside a cell */
+  if(!rows.length)return null;
+  var ncol=0;rows.forEach(function(tr){var c=0;[].forEach.call(tr.children,function(td){c+=td.colSpan||1});if(c>ncol)ncol=c});
+  if(ncol<2||ncol>7)return null;
+  var iVal=-1,iUn=-1,iFl=-1,iRg=-1,r0=rows[0];
+  rows.forEach(function(tr){[].forEach.call(tr.children,function(td,ix){
+    if(iVal<0&&ix>0&&td.querySelector('input:not([type=checkbox]):not([type=radio]),select,.mfr,.phx,.rng'))iVal=ix;
+    if(td.classList.contains('un'))iUn=ix;if(td.classList.contains('rg'))iRg=ix;
+    if(td.classList.contains('fl')||td.classList.contains('flg')||/^fl/.test(td.id||''))iFl=ix})});
+  if(iVal<0&&(ncol===2||rows.every(function(tr){return tr.children[1]&&tr.children[1].colSpan>1&&!tr.children[1].querySelector('input,select,button')})))iVal=1;/* a name + message table (no control) */
+  if(iVal<0)return null;
+  var tw=qtw(t);if(!(tw>240))return null;
+  var hasMfr=!!t.querySelector('.mfr'),hasRng=!!t.querySelector('.rng');
+  var VW=hasMfr?Math.min(300,Math.round(tw*.52)):hasRng?Math.min(250,Math.round(tw*.46)):Math.min(190,Math.round(tw*.36));
+  if(ncol===2)VW=Math.max(200,tw-Math.min(240,Math.round(tw*.3)));
+  var FL=iFl>=0?18:0,UN=0,RG=0;
+  if(iUn>=0){var mu=0;rows.forEach(function(tr){var u=tr.children[iUn];if(u){var w=qtxt((u.textContent||'').trim(),'12px Arial');if(w>mu)mu=w}});UN=Math.max(48,Math.min(110,mu+18))}
+  var extra=ncol-1-(iVal>0?1:0)-(iFl>=0?1:0)-(iUn>=0?1:0)-(iRg>=0?1:0);if(extra<0)extra=0;
+  var EX=extra*24;
+  var name=tw-VW-FL-UN-RG-EX;
+  if(name<120){var d=120-name;VW=Math.max(120,VW-d);name=tw-VW-FL-UN-RG-EX}
+  var needN=0;rows.forEach(function(tr){var c0=tr.children[0];if(c0){var cl=c0.cloneNode(true);[].forEach.call(cl.querySelectorAll('.unu,small'),function(x){x.parentNode.removeChild(x)});var w=qtxt((cl.textContent||'').trim(),'bold 13px Arial')+14;if(w>needN)needN=w}});
+  if(name<needN){var minV=hasMfr?172:hasRng?170:130;var give=Math.min(needN-name,Math.max(0,VW-minV));VW-=give;name+=give}
+  var trunc=name<needN?needN-name:0;
+  var cols=[];for(var i=0;i<ncol;i++){var w=24;if(i===0)w=name;else if(i===iVal)w=VW;else if(i===iFl)w=FL;else if(i===iUn)w=UN;else if(i===iRg)w=RG;cols.push(w)}
+  var vs=0,allSp=true;rows.forEach(function(tr){var v=tr.children[iVal];if(v&&(v.colSpan||1)>vs)vs=v.colSpan||1;if(v&&(v.colSpan||1)<2)allSp=false});
+  if(vs>1&&((iFl<0&&iUn<0)||allSp)){/* editors whose value cell spans the remaining columns: name on the side, value takes the rest */
+   var nm=Math.max(100,Math.min(240,Math.round(tw*.3)));cols=[];for(var k=0;k<ncol;k++)cols.push(k===0?nm:(tw-nm)/(ncol-1))}
+  var rh=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--q-row'))||28;rh=Math.max(26,Math.min(34,rh));
+   try{var _cgd=t.closest('.cg');if(_cgd&&_cgd.dataset.qdense)rh=0}catch(e){}
+  /* a table taller than the room left in the window gets shorter rows (never scrolling) */
+  try{var _pw=document.getElementById('pgw');if(_pw&&rows.length>6){var _top=t.getBoundingClientRect().top,_bot=_pw.getBoundingClientRect().bottom-6,_room=_bot-_top-(t.dataset.qhead?0:4);
+   var _nb=[].slice.call(t.rows).length;if(_nb*rh>_room&&_room>120)rh=Math.max(22,Math.floor(_room/_nb))}}catch(e){}
+  return {rows:rows,cols:cols,tw:tw,rh:rh,iVal:iVal,ncol:ncol,trunc:trunc}}
+ function qplan2(t){var pl=qplan(t);if(pl&&pl.trunc>0){var card=t.closest('.gcard'),g=card&&card.parentElement;if(g&&g.children.length===1&&card.getBoundingClientRect().width<g.clientWidth-8){/* a lone narrow card whose names do not fit: widen it, the window has room */var nw=Math.min(g.clientWidth,Math.round(card.getBoundingClientRect().width+pl.trunc+34));qset(card,'width',nw+'px');qset(card,'max-width',nw+'px');pl=qplan(t)}}return pl}
+ function qapply(t,pl){
+  var kids=[].slice.call(t.children),cg=kids.filter(function(g){return g.tagName==='COLGROUP'&&g.hasAttribute('data-qo')})[0];
+  kids.forEach(function(g){if(g.tagName==='COLGROUP'&&!g.hasAttribute('data-qo'))t.removeChild(g)});
+  if(!cg||cg.children.length!==pl.cols.length){if(cg)cg.parentNode.removeChild(cg);cg=document.createElement('colgroup');cg.setAttribute('data-qo','1');for(var i=0;i<pl.cols.length;i++)cg.appendChild(document.createElement('col'));t.insertBefore(cg,t.firstChild)}
+  pl.cols.forEach(function(w,i){qset(cg.children[i],'width',(w*100/pl.tw).toFixed(3)+'%')});
+  qset(t,'table-layout','fixed');qset(t,'width','100%');qset(t,'max-width','100%');
+  var ih=pl.rh-4;
+  pl.rows.forEach(function(tr){
+   qset(tr,'height',pl.rh+'px');
+   var _cx=0;[].forEach.call(tr.children,function(td,ix){qset(td,'height',pl.rh+'px');
+    var _sp=td.colSpan||1,_sw=0;for(var _q=_cx;_q<_cx+_sp&&_q<pl.cols.length;_q++)_sw+=pl.cols[_q];_cx+=_sp;if(_sw>0){var _pc=(_sw*100/pl.tw).toFixed(3)+'%';qset(td,'width',_pc);qset(td,'min-width','0px');qset(td,'max-width',_pc)}
+    if(ix===0){qset(td,'white-space','nowrap');qset(td,'overflow','hidden');qset(td,'text-overflow','ellipsis');if(!td.title)td.title=(td.textContent||'').trim()}
+    if(ix===pl.iVal){
+     [].forEach.call(td.children,function(c){ /* the value cell: every control lives inside it */
+      var tg=c.tagName;
+      if(tg==='INPUT'||tg==='SELECT'){qset(c,'width','calc(100% - 4px)');qset(c,'min-width','0px');qset(c,'max-width','calc(100% - 4px)');qset(c,'height',ih+'px');qset(c,'min-height',ih+'px');qset(c,'max-height',ih+'px');qset(c,'box-sizing','border-box')}
+      else if(c.classList.contains('cxrow')){qset(c,'width','calc(100% - 4px)');qset(c,'min-width','0px');qset(c,'max-width','calc(100% - 4px)');
+       [].forEach.call(c.children,function(k){var kt=k.tagName;
+        if(kt==='SELECT'||kt==='INPUT'){qset(k,'flex','1 1 0px');qset(k,'width','auto');qset(k,'min-width','120px');qset(k,'max-width','none');qset(k,'height',ih+'px');qset(k,'min-height',ih+'px');qset(k,'max-height',ih+'px');qset(k,'box-sizing','border-box')}
+        else if(kt==='SPAN'){qset(k,'flex','0 0 auto');qset(k,'display','inline-flex');qset(k,'gap','4px');qset(k,'white-space','nowrap');[].forEach.call(k.querySelectorAll('button'),function(bb){var _t=(bb.textContent||'').trim();if(/[\u0600-\u06FF]/.test(_t)&&_t.length>10){bb.title=_t;bb.textContent='\u0627\u0644\u0642\u0648\u0627\u0626\u0645'}qset(bb,'height',ih+'px');qset(bb,'min-height','0px');qset(bb,'padding','0 8px');qset(bb,'line-height',(ih-2)+'px');qset(bb,'font-size','11px')})}
+         else if(kt==='BUTTON'){qset(k,'flex','0 1 auto');qset(k,'width','auto');qset(k,'min-width','0px');qset(k,'max-width','46%');var _tx=(k.textContent||'').trim();if(!k.title)k.title=_tx;if(/[\u0600-\u06FF]/.test(_tx)&&_tx.length>10){k.title=k.title||_tx;k.textContent='\u0627\u0644\u0642\u0648\u0627\u0626\u0645'}qset(k,'overflow','hidden');qset(k,'text-overflow','ellipsis');qset(k,'white-space','nowrap');qset(k,'font-size','11px');qset(k,'height',ih+'px');qset(k,'min-height','0px');qset(k,'padding-top','0px');qset(k,'padding-bottom','0px');qset(k,'line-height',(ih-2)+'px')}})}
+      else if(c.classList.contains('mfr')||c.classList.contains('rng')||c.classList.contains('phx')){
+       qset(c,'width','calc(100% - 4px)');qset(c,'max-width','calc(100% - 4px)');qset(c,'min-width','0px');qset(c,'box-sizing','border-box');
+       [].forEach.call(c.children,function(k){var kt=k.tagName;
+        if(kt==='SELECT'&&k.classList.contains('mfg')){qset(k,'flex','0 0 64px');qset(k,'width','64px');qset(k,'min-width','64px');qset(k,'max-width','64px');qset(k,'height',ih+'px');qset(k,'min-height',ih+'px');qset(k,'max-height',ih+'px')}
+        else if(kt==='SELECT'||kt==='INPUT'){if(c.classList.contains('phx')&&kt==='INPUT'){qset(k,'flex','1 1 0px');qset(k,'width','100%');qset(k,'min-width','0px');qset(k,'max-width','100%')}else{qset(k,'flex','1 1 0px');qset(k,'width','auto');qset(k,'min-width','0px');qset(k,'max-width','none')}qset(k,'height',ih+'px');qset(k,'min-height',ih+'px');qset(k,'max-height',ih+'px');qset(k,'box-sizing','border-box')}
+        else if(kt==='BUTTON'){qset(k,'flex','0 0 22px');qset(k,'width','22px');qset(k,'min-width','22px');qset(k,'max-width','22px')}})}
+     })}
+   })})}
+ function qreapply(){if(qbusy)return;qbusy=true;try{if(qobs)qobs.disconnect();
+   QT=QT.filter(function(x){return document.contains(x.t)});
+   var _w=document.getElementById('pgw');if(_w)qcult(_w);if(_w)[].forEach.call(_w.querySelectorAll('table.cmp'),function(t){/* tables built after the window settled (culture editors, lazy panels) join the same layout */
+    if(!t.offsetParent||QT.some(function(x){return x.t===t})||QS.has(t))return;var pl=qplan2(t);if(!pl)return;QS.add(t);QT.push({t:t,pl:pl})});
+   QT.forEach(function(x){qapply(x.t,x.pl)});
+   QG.forEach(function(props,el){if(!document.contains(el)){QG.delete(el);return}
+     for(var p in props){if(el.style.getPropertyValue(p)!==props[p]||el.style.getPropertyPriority(p)!=='important')el.style.setProperty(p,props[p],'important')}})
+  }catch(e){}
+  var w=document.getElementById('pgw');if(w&&qobs)qobs.observe(w,{attributes:true,attributeFilter:['style'],childList:true,subtree:true});qbusy=false}
+ function qown(w){QG.clear();QT=[];qcult(w);
+  [].forEach.call(w.querySelectorAll('table.cmp'),function(t){if(!t.offsetParent)return;var pl=qplan2(t);if(!pl)return;QT.push({t:t,pl:pl});qapply(t,pl)});
+  QT.forEach(function(x){qapply(x.t,x.pl)});
+  if(!qobs)qobs=new MutationObserver(function(){qreapply()});
+  qobs.disconnect();qobs.observe(w,{attributes:true,attributeFilter:['style'],childList:true,subtree:true})}
+ function qrelease(){QG.clear();QT=[];if(qobs)qobs.disconnect()}
+ window._qp=function(t){return qplan(t)};window._qDbg=function(){return {n:QT.length,g:QG.size,p:QT.map(function(x){return x.pl.ncol+':'+x.pl.cols.join('/')+':'+x.t.rows.length})}};
+ function freeze(w){try{try{window._pcrHead&&window._pcrHead()}catch(e){}qown(w)}catch(e){window._qErr=String(e&&e.stack||e)}}
  var busy=null;
  function settle(){
   var w=document.getElementById('pgw');if(!w)return;
   if(busy)clearInterval(busy);
+  qrelease();
   w.style.visibility='hidden';
   var last='',same=0,t0=Date.now();
   busy=setInterval(function(){
    var w2=document.getElementById('pgw');if(!w2){clearInterval(busy);busy=null;return}
    try{if(window._mfFit)window._mfFit()}catch(e){}
+   try{if(window._nmwAll)window._nmwAll()}catch(e){}/* same fitter that runs on typing, so the layout at reveal equals the layout after the first keystroke */
    var s=sig(w2);if(s===last)same++;else{same=0;last=s}
    var age=Date.now()-t0;
    if((same>=6&&age>700)||age>2400){clearInterval(busy);busy=null;freeze(w2);w2.style.visibility=''}

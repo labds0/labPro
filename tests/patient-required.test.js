@@ -45,5 +45,24 @@ test('column fitters do not fight (no layout jitter in result window)', () => {
   assert.match(h, /t\.dataset\.nmw='1'/);
   assert.match(h, /t\.dataset\.nmw\)return/);
   assert.match(h, /classList\.contains\('mfxfix'\)/);
-  assert.match(h, /cbcx table\.cmp\.dn td:nth-child\(2\) > input\.rn\{width:236px/);
+  assert.match(h, /cbcx table\.cmp\.dn td:nth-child\(2\) > input\.rn\{width:100% !important/);
+});
+
+test('typing a result never rewrites the box inline style or grows columns', () => {
+  const fs = require('fs'), path = require('path');
+  const h = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+  assert.ok(!/rc\.style\.cssText=f=='A'/.test(h), 'onRes must not reset cssText');
+  assert.match(h, /text width only: scrollWidth/);
+  assert.match(h, /getAttribute|dataset\.nmw\)return/);
+});
+
+test('layout engine: one owner for result-window geometry', () => {
+  const h = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+  for (const k of ['id="qlsSettle"', 'function qown', 'function qreapply', 'data-qo', 'function qcult', 'MutationObserver']) assert.ok(h.includes(k), k);
+});
+test('reception: separate patient-title input beside the name, no scroll in the alerts card', () => {
+  const h = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+  assert.match(h, /id="r_pt"/);
+  assert.match(h, /class="nmf"/);
+  assert.match(h, /\.reg \.rgR>\.rc2\{overflow:hidden!important/);
 });
