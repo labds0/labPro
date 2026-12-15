@@ -36,3 +36,14 @@ test('report preview tightens notes/comment/footer so a panel fits one page, and
   assert.match(html, /fitCss=\(l,g,G\)=>/);
   assert.match(html, /for\(let lv=1;lv<=3;lv\+\+\)\{FL\[g\]=lv;if\(await measure\(g,G\)===1\)\{n=1;break\}\}if\(n>1\)FL\[g\]=0/);
 });
+
+// Result-window jitter: each table's columns must have exactly one owner.
+test('column fitters do not fight (no layout jitter in result window)', () => {
+  const fs = require('fs'), path = require('path');
+  const h = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+  assert.match(h, /id="qlsSettle"/);
+  assert.match(h, /t\.dataset\.nmw='1'/);
+  assert.match(h, /t\.dataset\.nmw\)return/);
+  assert.match(h, /classList\.contains\('mfxfix'\)/);
+  assert.match(h, /cbcx table\.cmp\.dn td:nth-child\(2\) > input\.rn\{width:236px/);
+});

@@ -666,7 +666,8 @@ html body #mbox #pgw .gcard table.cmp td.rg,html body #mbox #pgw .gcard table.cm
 html body #mbox #pgw .gcard table.cmp td.un,html body #mbox #pgw .gcard table.cmp th.un{display:none!important}
 html body #mbox #pgw .gcard table.cmp tbody tr>td.mfx{width:auto!important}
 html body #mbox #pgw .gcard table.cmp tbody tr>td.nm1{width:220px!important;max-width:220px!important}
-</style><style id="qlsBoldEntry">/* result-entry window: parameter name and result value are bold */
+</style><style id="qlsBoldEntry">html body #mbox #pgw .gcs.sem2.cbcx table.cmp.dn td:nth-child(2) > input.rn{width:236px !important;max-width:236px !important;min-width:0 !important;font-size:14px !important}
+/* result-entry window: parameter name and result value are bold */
 html body #mbox #pgw table.cmp.dn td.nm1{font-weight:700!important}
 html body #mbox #pgw table.cmp.dn td.nm1 .unu,html body #mbox #pgw table.cmp.dn td.nm1 small.q{font-weight:400!important}
 html body #mbox #pgw table.cmp.dn td[id^="rc"] input,html body #mbox #pgw table.cmp.dn td[id^="rc"] select,html body #mbox #pgw table.cmp.dn td[id^="rc"] textarea,html body #mbox #pgw table.cmp.dn td[id^="rc"] .cmlov{font-weight:700!important}
@@ -3263,7 +3264,7 @@ function pgCss(p){try{
    td.style.setProperty('padding-top','0','important');td.style.setProperty('padding-bottom','0','important');
    td.style.setProperty('vertical-align','middle','important');
    td.style.setProperty('line-height','24px','important')});
-  t.querySelectorAll('td input').forEach(i=>{if(i.type==='checkbox'||i.type==='radio')return;
+  t.querySelectorAll('td input').forEach(i=>{if(i.type==='checkbox'||i.type==='radio'||i.closest('.sem2,.cbcpg'))return;
    i.style.setProperty('height','20px','important');i.style.setProperty('min-height','20px','important');
    i.style.setProperty('line-height','18px','important');i.style.setProperty('padding-top','0','important');
    i.style.setProperty('padding-bottom','0','important');i.style.setProperty('margin','3px 0','important')});
@@ -3273,7 +3274,7 @@ function pgCss(p){try{
    se.style.setProperty('padding-bottom','0','important')});
   t.querySelectorAll('td .mfr').forEach(mf=>{mf.style.setProperty('height','22px','important');mf.style.setProperty('margin','0','important')});
   t.querySelectorAll('td').forEach(td=>{const ins=[...td.querySelectorAll('input')];
-   if(ins.length===1&&ins[0].type!=='checkbox'&&!td.querySelector('select')){const i=ins[0];
+   if(ins.length===1&&ins[0].type!=='checkbox'&&!td.querySelector('select')&&!td.closest('.sem2,.cbcpg')){const i=ins[0];/* .sem2 panels size their value box in CSS (154px): the inline 100% made it jump on the first keystroke */
     i.style.setProperty('width','100%','important');i.style.setProperty('max-width','100%','important');
     i.style.setProperty('box-sizing','border-box','important');i.style.setProperty('margin','3px 0','important')}});
  });
@@ -5517,7 +5518,7 @@ function recPaint(){try{var al=document.getElementById('cbcAlerts');if(!al||!doc
  var _pl=al.querySelector('.rcpill');
  if(_pl){_pl.style.setProperty('background','#fde8e8','important');_pl.style.setProperty('color','#b3261e','important');_pl.style.setProperty('border-radius','8px','important');_pl.style.setProperty('padding','0 6px','important');_pl.style.setProperty('margin','0 0 0 7px','important');_pl.style.setProperty('font-weight','700','important');_pl.style.setProperty('font-size','11px','important');_pl.style.setProperty('line-height','16px','important');_pl.style.setProperty('display','inline-block','important')}
 }catch(e){}}
-function nmwFix(){try{document.querySelectorAll('#pgw .gcard table.cmp.dn.cgfx').forEach(function(t){var cg=t.querySelector('colgroup');if(!cg||cg.children.length<5)return;
+function nmwFix(){try{document.querySelectorAll('#pgw .gcard table.cmp.dn.cgfx').forEach(function(t){var cg=t.querySelector('colgroup');if(!cg||cg.children.length<5||t.dataset.nmw)return;
  var mx=0;t.querySelectorAll('tr').forEach(function(tr){var td=tr.cells[0];if(td&&td.scrollWidth>mx)mx=td.scrollWidth});
  var tw=t.getBoundingClientRect().width||0;var name=Math.max(157,mx+14);var rest=Math.max(90,Math.round(tw-name-124-24-8));
  cg.children[0].style.setProperty('width',name+'px','important');cg.children[4].style.setProperty('width',rest+'px','important')})}catch(e){}}
@@ -5612,6 +5613,7 @@ window._u24Fit=u24Fit;
 function nmwAll(){try{
  var NM=240,UN=68,RG=84,FL=16;
  document.querySelectorAll('#pgw .gcard table.cmp').forEach(function(t){
+  if(t.closest('.sempg')||t.classList.contains('mfxfix'))return;/* rgFit owns these columns: two fitters used to undo each other and the columns flipped every few hundred ms */
   var rows=[].slice.call(t.querySelectorAll('tr')).filter(function(tr){return tr.children.length>1&&tr.children[0].colSpan<=1});
   if(!rows.length)return;
   var ncol=0;rows.forEach(function(tr){var c=0;[].forEach.call(tr.children,function(td){c+=(td.colSpan||1)});if(c>ncol)ncol=c});
@@ -5642,6 +5644,7 @@ function nmwAll(){try{
   var hasUn=(iUn>0&&iUn!==idxIn&&iUn!==iRg);
   var fixedAll=nameW+VW+FL+small+(hasUn?unitW:0);
   var rgFinal=Math.max(rgW,tw-fixedAll-2);
+  t.dataset.nmw='1';/* nmwAll now owns this table: nmwFix grows the name column on every run */
   t.style.setProperty('table-layout','fixed','important');
   for(var i4=0;i4<ncol;i4++){var co=cg.children[i4];if(!co)continue;var w;
    if(i4===0)w=nameW;else if(i4===iRg)w=rgFinal;else if(i4===iUn&&hasUn)w=unitW;else if(i4===iFl)w=FL;
@@ -6269,6 +6272,7 @@ html body #pgw .gcard table.cmp.dn tr>td.autoc,html body #pgw .gcard table.cmp.d
 window._colCap=function(){try{
  var CAP=240;
  document.querySelectorAll('#pgw .gcard table.cmp.dn').forEach(function(t){
+  if(t.closest('.sempg')||t.classList.contains('mfxfix'))return;
   var cg=t.querySelector('colgroup');if(!cg||cg.children.length<4)return;
   var w0=parseInt(cg.children[0].style.width)||0;if(!w0||w0<=CAP)return;
   var card=t.closest('.gcard');if(!card)return;
@@ -6296,6 +6300,7 @@ html body #rcq,html body #rq,html body #rplq,html body #pq,html body .pbar input
 window._nameCol=function(){try{
  var CAP=240;
  document.querySelectorAll('#pgw .gcard table.cmp.dn').forEach(function(t){
+  if(t.closest('.sempg')||t.classList.contains('mfxfix'))return;
   var cg=t.querySelector('colgroup');if(!cg||cg.children.length<5)return;
   var c0=parseInt(cg.children[0].style.width)||0;if(!c0)return;
   if(c0>CAP){var d=c0-CAP;cg.children[0].style.setProperty('width',CAP+'px','important');
@@ -6359,4 +6364,31 @@ html body #mbox #pgw .gcard table.cmp.dn tbody tr>td:nth-child(2) .mfr>select{
    f.__w=1;window[n]=f})};
  wrap();addEventListener('DOMContentLoaded',wrap);setInterval(wrap,1000);
 })();
-</script></body></html>
+</script><script id="qlsSettle">
+/* Result window: the layout used to be corrected by many timers and observers after the window opened,
+   so the boxes visibly shook for about two seconds, and again when a page tab was clicked.
+   The result area is now kept invisible until the layout has stopped moving, then the column widths are locked
+   so typing a value (which adds an L/H flag) can no longer push the columns around. */
+(function(){
+ function sig(w){var o=[];var els=w.querySelectorAll('input,select,textarea,td.nm1,td[id^="fl"]');
+  for(var i=0;i<els.length&&i<260;i++){var e=els[i];if(!e.offsetParent)continue;var r=e.getBoundingClientRect();o.push(Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height))}
+  return o.join(';')}
+ function freeze(){}
+ var busy=null;
+ function settle(){
+  var w=document.getElementById('pgw');if(!w)return;
+  if(busy)clearInterval(busy);
+  w.style.visibility='hidden';
+  var last='',same=0,t0=Date.now();
+  busy=setInterval(function(){
+   var w2=document.getElementById('pgw');if(!w2){clearInterval(busy);busy=null;return}
+   try{if(window._mfFit)window._mfFit()}catch(e){}
+   var s=sig(w2);if(s===last)same++;else{same=0;last=s}
+   var age=Date.now()-t0;
+   if((same>=6&&age>700)||age>2400){clearInterval(busy);busy=null;freeze(w2);w2.style.visibility=''}
+  },60)}
+ ['openRes','pgSet'].forEach(function(n){var o=window[n];if(typeof o!=='function'||o.__settle)return;
+  var f=function(){var r=o.apply(this,arguments);try{settle()}catch(e){}return r};f.__settle=1;window[n]=f});
+})();
+</script>
+</body></html>
