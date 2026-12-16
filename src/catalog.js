@@ -14,7 +14,7 @@ CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many',
 CGRADE:'Few/+/++/+++/++++',
 CRYS:'Nil/Calcium oxalate monohydrate/Calcium oxalate dihydrate/Uric acid/Amorphous urates/Amorphous phosphates/Triple phosphate/Calcium phosphate/Calcium carbonate/Ammonium biurate/Cystine/Leucine/Tyrosine/Cholesterol/Sulfonamide/Bilirubin',
 CASTS:'Nil/Hyaline/Fine granular/Coarse granular/Cellular/RBC casts/WBC casts/Epithelial casts/Waxy/Fatty',
-PARA:'Not seen/Entamoeba histolytica cyst/Entamoeba histolytica trophozoite/Entamoeba coli cyst/Giardia lamblia cyst/Giardia lamblia trophozoite/Blastocystis hominis/Endolimax nana cyst/Iodamoeba butschlii cyst/Cryptosporidium oocysts/Cyclospora oocysts/Isospora belli/Ascaris lumbricoides ova/Trichuris trichiura ova/Enterobius vermicularis ova/Hymenolepis nana ova/Taenia species ova/Ancylostoma duodenale ova/Strongyloides stercoralis larvae/Schistosoma mansoni ova/Schistosoma haematobium ova/Fasciola ova',
+PARA:'Nil/Entamoeba histolytica cyst/Entamoeba histolytica trophozoite/Entamoeba coli cyst/Giardia lamblia cyst/Giardia lamblia trophozoite/Blastocystis hominis/Endolimax nana cyst/Iodamoeba butschlii cyst/Cryptosporidium oocysts/Cyclospora oocysts/Isospora belli/Ascaris lumbricoides ova/Trichuris trichiura ova/Enterobius vermicularis ova/Hymenolepis nana ova/Taenia species ova/Ancylostoma duodenale ova/Strongyloides stercoralis larvae/Schistosoma mansoni ova/Schistosoma haematobium ova/Fasciola ova',
 ORG:'Escherichia coli/Klebsiella pneumoniae/Proteus mirabilis/Pseudomonas aeruginosa/Staphylococcus aureus/Staphylococcus epidermidis/Staphylococcus saprophyticus/Streptococcus pyogenes/Streptococcus pneumoniae/Enterococcus faecalis/Acinetobacter baumannii/Enterobacter species/Citrobacter species/Candida albicans/Candida species/Salmonella species/Mixed growth',
 SORG:'Salmonella species/Shigella species/Escherichia coli O157/Campylobacter species/Vibrio cholerae/Yersinia enterocolitica/Aeromonas species/Candida species',
 GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^4 CFU/10^4-10^5 CFU/>=10^5 CFU'
@@ -736,16 +736,16 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Blood	Blood;;o:$DIP
 @Pus Cells	Pus Cells;/HPF;c:0-5
 @R.B.Cs	R.B.Cs;/HPF;c:0-2
-@Epithelial Cells [m:Nil/Present~]	Epithelial Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Squamous|Transitional|Renal tubular;t=Nil
-@Casts	Casts;;m:+/++/+++/++++~$CGRADE@1;n=1;p=Hyaline|Granular|Cellular|Other|Waxy|Fatty;t=Nil
-@Crystal	Crystal;;m:+/++/+++/++++~$QTY@1;n=1;p=Calcium oxalate monohydrate|Calcium oxalate dihydrate|Uric acid|Amorphous urates|Amorphous phosphates|Triple phosphate|Calcium phosphate|Calcium carbonate|Ammonium biurate|Cystine|Leucine|Tyrosine|Cholesterol|Sulfonamide|Bilirubin;t=Nil
-@Amorphous	Amorphous;;m:+/++/+++/++++~$QTY@1;n=1;p=Amorphous phosphate|Amorphous urate;t=Nil
-@Ova [m:Nil/Present~]	Ova;;m:+/++/+++/++++~$QTY@1;n=1;p=Schistosoma haematobium|Ascaris lumbricoides|Trichuris trichiura|Enterobius vermicularis|Hymenolepis nana|Taenia species;t=Nil
-@Trophozoite	Trophozoite;;m:+/++/+++/++++~$QTY@1;n=1;p=Trichomonas vaginalis|Entamoeba histolytica|Giardia lamblia;t=Nil
-@Mucus [m:Nil/Present~]	Mucus;;m:+/++/+++/++++~$QTY@1;n=1;p=Present;t=Nil
-@Urine Artifacts	Urine Artifacts;;m:+/++/+++/++++~$QTY@1;n=1;p=Present;t=Nil
-@Fungi	Fungi;;m:+/++/+++/++++~$QTY@1;n=1;p=Yeast cells|Budding yeast|Pseudohyphae;t=Nil
-@Bacteria	Bacteria;;m:+/++/+++/++++~$QTY@1;n=1;p=Bacilli|Cocci|Mixed;t=Nil
+@Epithelial Cells [m:Nil/Present~]	Epithelial Cells;;m:Nil/Squamous/Transitional/Renal tubular~$QTY@1
+@Casts	Casts;;m:Nil/Hyaline/Granular/Cellular/Other/Waxy/Fatty~$CGRADE@1
+@Crystal	Crystal;;m:Nil/Calcium oxalate monohydrate/Calcium oxalate dihydrate/Uric acid/Amorphous urates/Amorphous phosphates/Triple phosphate/Calcium phosphate/Calcium carbonate/Ammonium biurate/Cystine/Leucine/Tyrosine/Cholesterol/Sulfonamide/Bilirubin~$QTY@1
+@Amorphous	Amorphous;;m:Nil/Urate/Phosphate~$QTY@1
+@Ova [m:Nil/Present~]	Ova;;m:Nil/Schistosoma haematobium/Ascaris lumbricoides/Trichuris trichiura/Enterobius vermicularis/Hymenolepis nana/Taenia species~$QTY@1
+@Trophozoite	Trophozoite;;m:Nil/Trichomonas vaginalis/Entamoeba histolytica/Giardia lamblia~$QTY@1
+@Mucus [m:Nil/Present~]	Mucus;;m:Nil/Present~$QTY@1
+@Urine Artifacts	Urine Artifacts;;m:Nil/Present~$QTY@1
+@Fungi	Fungi;;m:Nil/Yeast cells/Budding yeast/Pseudohyphae~$QTY@1
+@Bacteria	Bacteria;;m:Nil/Bacilli/Cocci/Mixed~$QTY@1
 @Appearance [o:$APP]	Appearance;;o:$APP
 @Reaction [m:Acidic/Neutr]	Reaction;;m:Acidic/Neutral/Alkaline~$PH@2
 @pH [4.5-8]	pH;;4.5-8
@@ -806,20 +806,20 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Consistency	Consistency;;o:Formed/Semi-formed/Soft/Pasty/Loose/Watery/Hard/Mucoid@3
 @Odor [o:Normal/Offen]	Odor;;o:Normal/Offensive/Foul
 @Reaction [m:Acidic/Neutr#2]	Reaction;;m:Acidic/Neutral/Alkaline@3
-@Mucus [m:Absent/Prese]	Mucus;;m:Absent/Present~Few/+/++/+++/++++@1
-@Blood (Macroscopic)	Blood (Macroscopic);;m:Absent/Present~Streaks/Mixed/Frank@1
+@Mucus [m:Absent/Prese]	Mucus;;m:Nil/Present~Few/+/++/+++/++++@1
+@Blood (Macroscopic)	Blood (Macroscopic);;m:Nil/Present~Streaks/Mixed/Frank@1
 @Vegetable Fibers	Vegetable Fibers;;o:Nil/Few/Moderate/Many
 @Muscle Fibers	Muscle Fibers;;o:Nil/Few/Moderate/Many
 @Starch Granules	Starch Granules;;o:Nil/Few/Moderate/Many
 @Fat Globules	Fat Globules;;o:Nil/Few/Moderate/Many
-@Ova [m:Not seen/Asc]	Ova;;m:+/++/+++/++++~$QTY@1;n=1;p=Ascaris lumbricoides|Trichuris trichiura|Enterobius vermicularis|Hymenolepis nana|Taenia species|Ancylostoma duodenale|Schistosoma mansoni|Schistosoma haematobium|Fasciola;t=Not seen
-@Cysts	Cysts;;m:+/++/+++/++++~$QTY@1;n=1;p=Entamoeba histolytica/dispar|Entamoeba coli|Giardia lamblia|Endolimax nana|Iodamoeba butschlii;t=Not seen
-@Trophozoites	Trophozoites;;m:+/++/+++/++++~$QTY@1;n=1;p=Entamoeba histolytica|Giardia lamblia|Entamoeba coli|Trichomonas hominis|Dientamoeba fragilis;t=Not seen
-@Oocysts	Oocysts;;m:+/++/+++/++++~$QTY@1;n=1;p=Cryptosporidium|Cyclospora|Isospora belli;t=Not seen
-@Larvae	Larvae;;m:+/++/+++/++++~$QTY@1;n=1;p=Strongyloides stercoralis|Hookworm;t=Not seen
-@Other Parasites	Other Parasites;;m:+/++/+++/++++~$QTY@1;n=1;p=Blastocystis hominis|Adult worm (macroscopic);t=Not seen
-@Yeast Cells [m:Nil/Budding #2]	Yeast Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Budding yeast|Pseudohyphae;t=Nil
-@Charcot-Leyden Crystals	Charcot-Leyden Crystals;;m:+/++/+++/++++~$QTY@1;n=1;p=Charcot-Leyden crystals;t=Nil
+@Ova [m:Not seen/Asc]	Ova;;m:Nil/Ascaris lumbricoides/Trichuris trichiura/Enterobius vermicularis/Hymenolepis nana/Taenia species/Ancylostoma duodenale/Schistosoma mansoni/Schistosoma haematobium/Fasciola~$QTY@1
+@Cysts	Cysts;;m:Nil/Entamoeba histolytica-dispar/Entamoeba coli/Giardia lamblia/Endolimax nana/Iodamoeba butschlii~$QTY@1
+@Trophozoites	Trophozoites;;m:Nil/Entamoeba histolytica/Giardia lamblia/Entamoeba coli/Trichomonas hominis/Dientamoeba fragilis~$QTY@1
+@Oocysts	Oocysts;;m:Nil/Cryptosporidium/Cyclospora/Isospora belli~$QTY@1
+@Larvae	Larvae;;m:Nil/Strongyloides stercoralis/Hookworm~$QTY@1
+@Other Parasites	Other Parasites;;m:Nil/Blastocystis hominis/Adult worm (macroscopic)~$QTY@1
+@Yeast Cells [m:Nil/Budding #2]	Yeast Cells;;m:Nil/Budding yeast/Pseudohyphae~$QTY@1
+@Charcot-Leyden Crystals	Charcot-Leyden Crystals;;m:Nil/Charcot-Leyden crystals~$QTY@1
 @Bacterial Flora	Bacterial Flora;;o:Normal/Increased/Decreased
 @Stool Occult Blood (FOBT)	Stool Occult Blood (FOBT);;o:Negative/Positive
 @Stool pH	Stool pH;;5.5-7.5
@@ -868,7 +868,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Tail Defects	Tail Defects;%;t:Report
 @Epithelial Cells [/HPF]	Epithelial Cells;/HPF;t:Report
 @Round Cells	Round Cells;/HPF;c:0-5
-@Agglutination	Agglutination;;m:Absent/Present~Few/+/++/+++/++++@1
+@Agglutination	Agglutination;;m:Nil/Present~Few/+/++/+++/++++@1
 @Other Findings	Other Findings;;t:Report
 @MAR test (IgG)	MAR test (IgG);%;t:Report
 @Fructose	Fructose;µmol/ejaculate;t:Report;c=Reference values: WHO 5th edition lower reference limits (volume 1.5 mL, concentration 15 M/mL in the 2010 edition). The limits shown follow the catalog and must be confirmed by the laboratory. Total count = concentration x volume. Total motility = PR + NP.
@@ -883,9 +883,9 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Sperm DNA Fragmentation	Sperm DNA Fragmentation;%;<30
 @Semen MAR Test (Anti-Sperm)	Semen MAR Test (Anti-Sperm);%;<50
 @Semen Culture	Semen Culture;;m:No growth/$ORG~$GROW@1
-@Trichomonas [m:Not seen/Tri]	Trichomonas;;m:+/++/+++/++++~$QTY@1;n=1;p=Trichomonas vaginalis;t=Not seen
-@Yeast Cells [m:Not seen/Bud]	Yeast Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Budding yeast|Pseudohyphae;t=Not seen
-@Clue Cells	Clue Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Clue cells;t=Not seen
+@Trichomonas [m:Not seen/Tri]	Trichomonas;;m:Nil/Trichomonas vaginalis~$QTY@1
+@Yeast Cells [m:Not seen/Bud]	Yeast Cells;;m:Nil/Budding yeast/Pseudohyphae~$QTY@1
+@Clue Cells	Clue Cells;;m:Nil/Clue cells~$QTY@1
 @Epithelial Cells [m:Few/Moderate]	Epithelial Cells;;m:Few/Moderate/Many@3
 @Lactobacilli	Lactobacilli;;o:Present/Reduced/Absent
 @Gardnerella vaginalis	Gardnerella vaginalis;;o:Not detected/Detected
