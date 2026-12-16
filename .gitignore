@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+# local data and licence files must never be committed
+qls.db*
+qls-data*.json
+license.dat
+*.lic
+backups/
+casa/
+
+# issuing-licence tool is for the owner only: keep it off the public repo
+activation-tool/

@@ -25,3 +25,13 @@
 - Result windows: one layout owner (`qlsSettle` engine) sets column widths, row heights and control sizes; no scroll, no jitter on open or typing, no clipped names or boxes (checked on all 1202 catalog panels).
 - Culture panels: cards laid out in columns, compact organism row, no scroll.
 - Reception: separate patient-title input beside the name; alerts card fits without scroll; unified field fonts, contrast and date-field alignment.
+- Themes: two extra skins, Berry (light pink and white) and Sky (glossy navy), cycled with the theme button (classic night, Berry, classic day, Sky); the choice is remembered. Reports, PDF export and print preview are not affected.
+- Result window header: patient chips no longer wrap over the page tabs for long names.
+- Reception: the post-save results button is green.
+- Night themes: alert dialog text is readable (it was dark on dark).
+- Reception: removed the cycle-phase field; patient form is now an aligned 4-column grid with equal field heights. Fixed: urine default text values (e.g. Reaction) no longer block saving other panels in the same visit.
+- Results window: removed the stray background box behind from/to range fields (WBC/RBC in urine, stool, semen); fields are now individual aligned inputs.
+- Urine Amorphous: result is now Absent / Urate / Phosphate; choosing Urate or Phosphate shows a small grade box (Few, +, ++, +++, ++++). Fixed: default urine Reaction text no longer rejected when saving the panel.
+- Graded findings (Epithelial Cells, Casts, Crystal, Ova, Cysts, Trophozoites, Oocysts, Larvae, Other Parasites, Fungi, Yeast, Bacteria, Mucus, Charcot-Leyden, Trichomonas, Clue Cells): type is now a select list; choosing a type shows the grade box (Few, +, ++, +++, ++++).
+- All normal values of graded findings are now Nil (Amorphous, Mucus, Blood, Stool Concentration, parasites...). Fixed rare scroll in the result window: row planning now reserves the comment strip height and the layout engine owns column mode.
+- نافذة النتائج: زرّان في عنوان كل قسم (إخفاء / هذا فقط) للتحكم في ظهور القسم في التقرير (Hide section from report / Print only this section). شكل التقرير لم يتغير.
