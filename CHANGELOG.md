@@ -35,3 +35,6 @@
 - Graded findings (Epithelial Cells, Casts, Crystal, Ova, Cysts, Trophozoites, Oocysts, Larvae, Other Parasites, Fungi, Yeast, Bacteria, Mucus, Charcot-Leyden, Trichomonas, Clue Cells): type is now a select list; choosing a type shows the grade box (Few, +, ++, +++, ++++).
 - All normal values of graded findings are now Nil (Amorphous, Mucus, Blood, Stool Concentration, parasites...). Fixed rare scroll in the result window: row planning now reserves the comment strip height and the layout engine owns column mode.
 - نافذة النتائج: زرّان في عنوان كل قسم (إخفاء / هذا فقط) للتحكم في ظهور القسم في التقرير (Hide section from report / Print only this section). شكل التقرير لم يتغير.
+- المرضى: ألوان الأسماء مقروءة على صفوف الحالة، ومحاذاة شريط البحث والفلاتر. إدخال النتائج: محاذاة أزرار وتواريخ لوحة الفلتر الجانبية.
+- ساعة الإيقاف/المؤقتات: نغمة تنبيه أوضح (نغمتين)، تتكرر كل ثانيتين لحد ما يتم إيقافها، وشريط تنبيه أحمر نابض يظهر فوق الشاشة من أي مكان في البرنامج مع زرار إيقاف.
+- شريط التنبيه عند انتهاء المؤقت بقى جوه الشريط السفلي الثابت (شريط بيانات المعمل) بدل ما يطفو فوق الشاشة، عشان يضمن إنه ميغطيش أي زرار أبداً حتى مع فتح نافذة النتائج.
