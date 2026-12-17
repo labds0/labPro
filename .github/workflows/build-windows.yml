@@ -29,7 +29,7 @@ jobs:
         with: { node-version: 20 }
       - name: فحص رقم الإصدار
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           INV: ${{ github.event.inputs.version }}
         run: |
           NEWV=$(node -e 'const c=require("./package.json").version,i=(process.env.INV||"").trim();console.log(i||c)')
@@ -44,8 +44,9 @@ jobs:
           if(c<0){console.error("الإصدار "+nv+" أقل من الحالي في package.json ("+cur+")");process.exit(1)}
           console.log("current="+cur+" new="+nv+(c?" (higher, will be applied)":" (same as package.json, ok)"));
           '
-          if git ls-remote --exit-code --tags origin "refs/tags/v$NEWV" >/dev/null 2>&1; then echo "الإصدار v$NEWV موجود قبل كده (tag). اختار رقم أكبر."; exit 1; fi
-          if gh release view "v$NEWV" >/dev/null 2>&1; then echo "الـ Release v$NEWV موجود قبل كده. اختار رقم أكبر."; exit 1; fi
+          # ملاحظة: الإصدارات بتتنشر على الريبو العام labds0/labPro وليس على هذا الريبو، فالفحص لازم يكون هناك
+          if git ls-remote --exit-code --tags https://github.com/labds0/labPro "refs/tags/v$NEWV" >/dev/null 2>&1; then echo "الإصدار v$NEWV موجود قبل كده (tag) على الريبو العام. اختار رقم أكبر."; exit 1; fi
+          if gh release view "v$NEWV" --repo labds0/labPro >/dev/null 2>&1; then echo "الـ Release v$NEWV موجود قبل كده على الريبو العام. اختار رقم أكبر."; exit 1; fi
       - name: ضبط افتراضيات خدمة التحقق
         env:
           QV_URL: ${{ vars.QV_URL }}
@@ -65,7 +66,9 @@ jobs:
         run: npm version "$NEWV" --no-git-tag-version --allow-same-version
       - run: npx electron-builder --win nsis portable --publish always
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # GH_TOKEN هنا لازم يكون Personal Access Token له صلاحية كتابة على الريبو العام labds0/labPro
+          # (توكن الأكشن الافتراضي GITHUB_TOKEN شغال على هذا الريبو فقط ومش هينفع ينشر على ريبو تاني)
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
       - name: رفع ملفات التثبيت للتحميل من Actions
         uses: actions/upload-artifact@v4
         with:
