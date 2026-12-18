@@ -3,15 +3,15 @@ UCOL:'Pale yellow/Yellow/Straw/Dark yellow/Amber/Orange/Red/Brown/Green/Colorles
 APP:'Clear/Slightly turbid/Turbid/Hazy/Cloudy/Bloody/Milky',
 FAPP:'Pale yellow/Straw yellow/Clear/Slightly turbid/Turbid/Bloody/Purulent/Milky/Xanthochromic',
 SCOL:'Brown/Dark brown/Yellow/Greenish/Green/Black/Red/Clay colored/Pale yellow/Orange',
-DIP:'Negative/Trace/+1/+2/+3/+4',
-DIPNS:'Negative/Trace/+1/+2/+3/+4/No sample',
+DIP:'Negative/Trace/+/++/+++/++++',
+DIPNS:'Negative/Trace/+/++/+++/++++/No sample',
 PH:'pH 5.0/pH 5.5/pH 6.0/pH 6.5/pH 7.0/pH 7.5/pH 8.0/pH 8.5/pH 9.0/Slightly/Moderately/Markedly',
-QTY:'Few/+/++/+++/++++',
-CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many',
-CGRADE:'Few/+/++/+++/++++',
+QTY:'Few/Moderate/Many/Loaded/+/++/+++/++++',
+CAST:'0-2 per LPF/2-5 per LPF/5-10 per LPF/>10 per LPF/Few/Moderate/Many/+/++/+++/++++',
+CGRADE:'Nil/+/++/+++',
 CRYS:'Nil/Calcium oxalate monohydrate/Calcium oxalate dihydrate/Uric acid/Amorphous urates/Amorphous phosphates/Triple phosphate/Calcium phosphate/Calcium carbonate/Ammonium biurate/Cystine/Leucine/Tyrosine/Cholesterol/Sulfonamide/Bilirubin',
 CASTS:'Nil/Hyaline/Fine granular/Coarse granular/Cellular/RBC casts/WBC casts/Epithelial casts/Waxy/Fatty',
-PARA:'Nil/Entamoeba histolytica cyst/Entamoeba histolytica trophozoite/Entamoeba coli cyst/Giardia lamblia cyst/Giardia lamblia trophozoite/Blastocystis hominis/Endolimax nana cyst/Iodamoeba butschlii cyst/Cryptosporidium oocysts/Cyclospora oocysts/Isospora belli/Ascaris lumbricoides ova/Trichuris trichiura ova/Enterobius vermicularis ova/Hymenolepis nana ova/Taenia species ova/Ancylostoma duodenale ova/Strongyloides stercoralis larvae/Schistosoma mansoni ova/Schistosoma haematobium ova/Fasciola ova',
+PARA:'Not seen/Entamoeba histolytica cyst/Entamoeba histolytica trophozoite/Entamoeba coli cyst/Giardia lamblia cyst/Giardia lamblia trophozoite/Blastocystis hominis/Endolimax nana cyst/Iodamoeba butschlii cyst/Cryptosporidium oocysts/Cyclospora oocysts/Isospora belli/Ascaris lumbricoides ova/Trichuris trichiura ova/Enterobius vermicularis ova/Hymenolepis nana ova/Taenia species ova/Ancylostoma duodenale ova/Strongyloides stercoralis larvae/Schistosoma mansoni ova/Schistosoma haematobium ova/Fasciola ova',
 ORG:'Escherichia coli/Klebsiella pneumoniae/Proteus mirabilis/Pseudomonas aeruginosa/Staphylococcus aureus/Staphylococcus epidermidis/Staphylococcus saprophyticus/Streptococcus pyogenes/Streptococcus pneumoniae/Enterococcus faecalis/Acinetobacter baumannii/Enterobacter species/Citrobacter species/Candida albicans/Candida species/Salmonella species/Mixed growth',
 SORG:'Salmonella species/Shigella species/Escherichia coli O157/Campylobacter species/Vibrio cholerae/Yersinia enterocolitica/Aeromonas species/Candida species',
 GROW:'Scanty growth/Light growth/Moderate growth/Heavy growth/<10^3 CFU/10^3-10^4 CFU/10^4-10^5 CFU/>=10^5 CFU'
@@ -122,7 +122,7 @@ Urine Special Proteins>>Urine Amylase|Urine Myoglobin|Urine Hemosiderin|Urine Po
 Urine Culture and Cytology>>Urine Culture and Sensitivity|Urine Cytology
 Urine Electrolytes and Clearances>>Urine Electrolytes (Na, K, Cl)|Fractional Excretion of Sodium (FeNa)|Urine Chloride|Urine Sodium (Spot)|Urine Potassium (Spot)|Urine Catecholamines (24h)
 #Stool|Stool
-Stool Complete Examination>>Color [o:$SCOL@3]|Consistency|Odor [o:Normal/Offen]|Reaction [m:Acidic/Neutr#2]|Mucus [m:Absent/Prese]|Blood (Macroscopic)|Pus Cells|RBCs [/HPF]|Vegetable Fibers|Muscle Fibers|Starch Granules|Fat Globules|Ova [m:Not seen/Asc]|Cysts|Trophozoites|Oocysts|Larvae|Other Parasites|Yeast Cells [m:Nil/Budding #2]|Charcot-Leyden Crystals|Bacterial Flora|Stool Occult Blood (FOBT)|Stool pH|Stool Reducing Substances|Stool Concentration Technique
+Stool Complete Examination>>Color [o:$SCOL@3]|Consistency|Odor [o:Normal/Offen]|Reaction [m:Acidic/Neutr#2]|Mucus [m:Absent/Prese]|Blood (Macroscopic)|Pus Cells|RBCs [/HPF]|Vegetable Fibers|Muscle Fibers|Starch Granules|Fat Globules|Ova [m:Not seen/Asc]|Cysts|Trophozoites|Oocysts|Larvae|Other Parasites|Yeast Cells [m:Nil/Budding #2]|Charcot-Leyden Crystals|Bacterial Flora|Stool pH
 Stool Inflammation and Absorption>>Stool Calprotectin|Stool Lactoferrin|Fecal Elastase|Stool Fat (Sudan III)|Stool FIT (Immunochemical)
 Stool Culture and Parasitology>>Stool Culture and Sensitivity|Stool for Pinworm (Scotch Tape)|Stool Modified Ziehl-Neelsen (Cryptosporidium)
 Stool Pathogen Antigens and PCR>>Stool Rotavirus Ag|Stool Adenovirus Ag|Stool Norovirus PCR|Stool Giardia Ag|Stool Entamoeba histolytica Ag|Stool Cryptosporidium Ag|Stool Clostridioides difficile Toxin|Stool Cholera PCR
@@ -727,22 +727,22 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Acetone	Acetone;;o:$DIP
 @Nitrite	Nitrite;;o:Negative/Positive
 @Specific Gravity	Specific Gravity;;1010-1030
-@Bilirubin	Bilirubin;;o:Negative/+1/+2/+3
+@Bilirubin	Bilirubin;;o:Negative/+/++/+++
 @Urobilinogen	Urobilinogen;;o:Normal/Increased
 @Leucocytes	Leucocytes;;o:$DIP
 @Blood	Blood;;o:$DIP
 @Pus Cells	Pus Cells;/HPF;c:0-5
 @R.B.Cs	R.B.Cs;/HPF;c:0-2
-@Epithelial Cells [m:Nil/Present~]	Epithelial Cells;;m:Nil/Squamous/Transitional/Renal tubular~$QTY@1
-@Casts	Casts;;m:Nil/Hyaline/Granular/Cellular/Other/Waxy/Fatty~$CGRADE@1
-@Crystal	Crystal;;m:Nil/Calcium oxalate monohydrate/Calcium oxalate dihydrate/Uric acid/Amorphous urates/Amorphous phosphates/Triple phosphate/Calcium phosphate/Calcium carbonate/Ammonium biurate/Cystine/Leucine/Tyrosine/Cholesterol/Sulfonamide/Bilirubin~$QTY@1
-@Amorphous	Amorphous;;m:Nil/Urate/Phosphate~$QTY@1
-@Ova [m:Nil/Present~]	Ova;;m:Nil/Schistosoma haematobium/Ascaris lumbricoides/Trichuris trichiura/Enterobius vermicularis/Hymenolepis nana/Taenia species~$QTY@1
-@Trophozoite	Trophozoite;;m:Nil/Trichomonas vaginalis/Entamoeba histolytica/Giardia lamblia~$QTY@1
-@Mucus [m:Nil/Present~]	Mucus;;m:Nil/Present~$QTY@1
-@Urine Artifacts	Urine Artifacts;;m:Nil/Present~$QTY@1
-@Fungi	Fungi;;m:Nil/Yeast cells/Budding yeast/Pseudohyphae~$QTY@1
-@Bacteria	Bacteria;;m:Nil/Bacilli/Cocci/Mixed~$QTY@1
+@Epithelial Cells [m:Nil/Present~]	Epithelial Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Squamous|Transitional|Renal tubular;t=Nil
+@Casts	Casts;;m:+/++/+++/++++~$CGRADE@1;n=1;p=Hyaline|Granular|Cellular|Other|Waxy|Fatty;t=Nil
+@Crystal	Crystal;;m:+/++/+++/++++~$QTY@1;n=1;p=Calcium oxalate monohydrate|Calcium oxalate dihydrate|Uric acid|Triple phosphate|Calcium phosphate|Calcium carbonate|Ammonium biurate|Cystine|Leucine|Tyrosine|Cholesterol|Sulfonamide|Bilirubin;t=Nil
+@Amorphous	Amorphous;;m:+/++/+++/++++~$QTY@1;n=1;p=Urate|Phosphate;t=Nil
+@Ova [m:Nil/Present~]	Ova;;m:+/++/+++/++++~$QTY@1;n=1;p=Schistosoma haematobium|Ascaris lumbricoides|Trichuris trichiura|Enterobius vermicularis|Hymenolepis nana|Taenia species;t=Nil
+@Trophozoite	Trophozoite;;m:+/++/+++/++++~$QTY@1;n=1;p=Trichomonas vaginalis|Entamoeba histolytica|Giardia lamblia;t=Nil
+@Mucus [m:Nil/Present~]	Mucus;;m:+/++/+++/++++~$QTY@1;n=1;p=Present;t=Nil
+@Urine Artifacts	Urine Artifacts;;m:+/++/+++/++++~$QTY@1;n=1;p=Present;t=Nil
+@Fungi	Fungi;;m:+/++/+++/++++~$QTY@1;n=1;p=Yeast cells|Budding yeast|Pseudohyphae;t=Nil
+@Bacteria	Bacteria;;m:+/++/+++/++++~$QTY@1;n=1;p=Bacilli|Cocci|Mixed;t=Nil
 @Appearance [o:$APP]	Appearance;;o:$APP
 @Reaction [m:Acidic/Neutr]	Reaction;;m:Acidic/Neutral/Alkaline~$PH@2
 @pH [4.5-8]	pH;;4.5-8
@@ -803,25 +803,22 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Consistency	Consistency;;o:Formed/Semi-formed/Soft/Pasty/Loose/Watery/Hard/Mucoid@3
 @Odor [o:Normal/Offen]	Odor;;o:Normal/Offensive/Foul
 @Reaction [m:Acidic/Neutr#2]	Reaction;;m:Acidic/Neutral/Alkaline@3
-@Mucus [m:Absent/Prese]	Mucus;;m:Nil/Present~Few/+/++/+++/++++@1
-@Blood (Macroscopic)	Blood (Macroscopic);;m:Nil/Present~Streaks/Mixed/Frank@1
-@Vegetable Fibers	Vegetable Fibers;;o:Nil/Few/Moderate/Many
-@Muscle Fibers	Muscle Fibers;;o:Nil/Few/Moderate/Many
-@Starch Granules	Starch Granules;;o:Nil/Few/Moderate/Many
-@Fat Globules	Fat Globules;;o:Nil/Few/Moderate/Many
-@Ova [m:Not seen/Asc]	Ova;;m:Nil/Ascaris lumbricoides/Trichuris trichiura/Enterobius vermicularis/Hymenolepis nana/Taenia species/Ancylostoma duodenale/Schistosoma mansoni/Schistosoma haematobium/Fasciola~$QTY@1
-@Cysts	Cysts;;m:Nil/Entamoeba histolytica-dispar/Entamoeba coli/Giardia lamblia/Endolimax nana/Iodamoeba butschlii~$QTY@1
-@Trophozoites	Trophozoites;;m:Nil/Entamoeba histolytica/Giardia lamblia/Entamoeba coli/Trichomonas hominis/Dientamoeba fragilis~$QTY@1
-@Oocysts	Oocysts;;m:Nil/Cryptosporidium/Cyclospora/Isospora belli~$QTY@1
-@Larvae	Larvae;;m:Nil/Strongyloides stercoralis/Hookworm~$QTY@1
-@Other Parasites	Other Parasites;;m:Nil/Blastocystis hominis/Adult worm (macroscopic)~$QTY@1
-@Yeast Cells [m:Nil/Budding #2]	Yeast Cells;;m:Nil/Budding yeast/Pseudohyphae~$QTY@1
-@Charcot-Leyden Crystals	Charcot-Leyden Crystals;;m:Nil/Charcot-Leyden crystals~$QTY@1
+@Mucus [m:Absent/Prese]	Mucus;;m:Absent/Present~Few/Moderate/Many/+/++/+++/++++@1
+@Blood (Macroscopic)	Blood (Macroscopic);;m:Absent/Present~Streaks/Mixed/Frank@1
+@Vegetable Fibers	Vegetable Fibers;;o:Nil/Few/Moderate/Many/+/++/+++/++++
+@Muscle Fibers	Muscle Fibers;;o:Nil/Few/Moderate/Many/+/++/+++/++++
+@Starch Granules	Starch Granules;;o:Nil/Few/Moderate/Many/+/++/+++/++++
+@Fat Globules	Fat Globules;;o:Nil/Few/Moderate/Many/+/++/+++/++++
+@Ova [m:Not seen/Asc]	Ova;;m:+/++/+++/++++~$QTY@1;n=1;p=Ascaris lumbricoides|Trichuris trichiura|Enterobius vermicularis|Hymenolepis nana|Taenia species|Ancylostoma duodenale|Schistosoma mansoni|Schistosoma haematobium|Fasciola;t=Not seen
+@Cysts	Cysts;;m:+/++/+++/++++~$QTY@1;n=1;p=Entamoeba histolytica/dispar|Entamoeba coli|Giardia lamblia|Endolimax nana|Iodamoeba butschlii;t=Not seen
+@Trophozoites	Trophozoites;;m:+/++/+++/++++~$QTY@1;n=1;p=Entamoeba histolytica|Giardia lamblia|Entamoeba coli|Trichomonas hominis|Dientamoeba fragilis;t=Not seen
+@Oocysts	Oocysts;;m:+/++/+++/++++~$QTY@1;n=1;p=Cryptosporidium|Cyclospora|Isospora belli;t=Not seen
+@Larvae	Larvae;;m:+/++/+++/++++~$QTY@1;n=1;p=Strongyloides stercoralis|Hookworm;t=Not seen
+@Other Parasites	Other Parasites;;m:+/++/+++/++++~$QTY@1;n=1;p=Blastocystis hominis|Adult worm (macroscopic);t=Not seen
+@Yeast Cells [m:Nil/Budding #2]	Yeast Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Budding yeast|Pseudohyphae;t=Nil
+@Charcot-Leyden Crystals	Charcot-Leyden Crystals;;m:+/++/+++/++++~$QTY@1;n=1;p=Charcot-Leyden crystals;t=Nil
 @Bacterial Flora	Bacterial Flora;;o:Normal/Increased/Decreased
-@Stool Occult Blood (FOBT)	Stool Occult Blood (FOBT);;o:Negative/Positive
-@Stool pH	Stool pH;;5.5-7.5
-@Stool Reducing Substances	Stool Reducing Substances;;o:Negative/Positive
-@Stool Concentration Technique	Stool Concentration Technique;;m:$PARA~$QTY@1
+@Stool pH	Stool pH;;5.5-7.5;d=8.0
 @Stool Calprotectin	Stool Calprotectin;ug/g;<50;h=Raised: suggests intestinal inflammation.
 @Stool Lactoferrin	Stool Lactoferrin;;o:Negative/Positive
 @Fecal Elastase	Fecal Elastase;ug/g;>200;l=Low: exocrine pancreatic insufficiency.
@@ -865,7 +862,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Tail Defects	Tail Defects;%;t:Report
 @Epithelial Cells [/HPF]	Epithelial Cells;/HPF;t:Report
 @Round Cells	Round Cells;/HPF;c:0-5
-@Agglutination	Agglutination;;m:Nil/Present~Few/+/++/+++/++++@1
+@Agglutination	Agglutination;;m:Absent/Present~+/++/+++/++++@1
 @Other Findings	Other Findings;;t:Report
 @MAR test (IgG)	MAR test (IgG);%;t:Report
 @Fructose	Fructose;µmol/ejaculate;t:Report;c=Reference values: WHO 5th edition lower reference limits (volume 1.5 mL, concentration 15 M/mL in the 2010 edition). The limits shown follow the catalog and must be confirmed by the laboratory. Total count = concentration x volume. Total motility = PR + NP.
@@ -880,10 +877,10 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Sperm DNA Fragmentation	Sperm DNA Fragmentation;%;<30
 @Semen MAR Test (Anti-Sperm)	Semen MAR Test (Anti-Sperm);%;<50
 @Semen Culture	Semen Culture;;m:No growth/$ORG~$GROW@1
-@Trichomonas [m:Not seen/Tri]	Trichomonas;;m:Nil/Trichomonas vaginalis~$QTY@1
-@Yeast Cells [m:Not seen/Bud]	Yeast Cells;;m:Nil/Budding yeast/Pseudohyphae~$QTY@1
-@Clue Cells	Clue Cells;;m:Nil/Clue cells~$QTY@1
-@Epithelial Cells [m:Few/Moderate]	Epithelial Cells;;m:Few/Moderate/Many@3
+@Trichomonas [m:Not seen/Tri]	Trichomonas;;m:+/++/+++/++++~$QTY@1;n=1;p=Trichomonas vaginalis;t=Not seen
+@Yeast Cells [m:Not seen/Bud]	Yeast Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Budding yeast|Pseudohyphae;t=Not seen
+@Clue Cells	Clue Cells;;m:+/++/+++/++++~$QTY@1;n=1;p=Clue cells;t=Not seen
+@Epithelial Cells [m:Few/Moderate]	Epithelial Cells;;m:Few/Moderate/Many/+/++/+++/++++@3
 @Lactobacilli	Lactobacilli;;o:Present/Reduced/Absent
 @Gardnerella vaginalis	Gardnerella vaginalis;;o:Not detected/Detected
 @Atopobium vaginae	Atopobium vaginae;;o:Not detected/Detected
@@ -957,7 +954,7 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Protein [mg/dL]	Protein;mg/dL;15-45
 @Glucose [mg/dL]	Glucose;mg/dL;40-70
 @Chloride [mmol/L#2]	Chloride;mmol/L;118-132
-@Gram Stain [m:No organisms]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative cocci/Gram positive bacilli/Gram negative bacilli/Gram negative diplococci/Yeast cells~Few/+/++/+++/++++@1
+@Gram Stain [m:No organisms]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative cocci/Gram positive bacilli/Gram negative bacilli/Gram negative diplococci/Yeast cells~Few/Moderate/Many/+/++/+++/++++@1
 @CSF Protein	CSF Protein;mg/dL;15-45
 @CSF Glucose	CSF Glucose;mg/dL;40-70
 @CSF Cell Count	CSF Cell Count;cells/uL;0-5
@@ -975,8 +972,8 @@ Additional Serology Screen>>Varicella Zoster IgG|Varicella Zoster IgM|Syphilis T
 @Neutrophils (PMN)	Neutrophils (PMN);cells/uL;<250
 @Viscosity [o:Normal/Reduc]	Viscosity;;o:Normal/Reduced
 @WBC Count	WBC Count;cells/uL;<200
-@Crystals [m:Absent/Monos]	Crystals;;m:Absent/Monosodium urate/Calcium pyrophosphate~Few/+/++/+++/++++@1
-@Gram Stain [m:No organisms#2]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative bacilli~Few/+/++/+++/++++@1
+@Crystals [m:Absent/Monos]	Crystals;;m:Absent/Monosodium urate/Calcium pyrophosphate~Few/Moderate/Many/+/++/+++/++++@1
+@Gram Stain [m:No organisms#2]	Gram Stain;;m:No organisms seen/Gram positive cocci/Gram negative bacilli~Few/Moderate/Many/+/++/+++/++++@1
 @CSF Culture	CSF Culture;;m:No growth/$ORG~$GROW@1
 @SAAG	SAAG;g/dL;<1.1;h=>=1.1 suggests portal hypertension.
 @Fluid Protein	Fluid Protein;g/dL;t:Report
