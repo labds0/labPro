@@ -1225,7 +1225,7 @@ V.home=()=>{const z=Math.round(Math.max(40,Math.min((window.HH?HH():innerHeight)
 
 
 // ---------- about (read-only)
-const ABOUT_DEMO=(()=>{const version='1.0.24',released='2026-12-12';/* build stamp derived, never typed twice */
+const ABOUT_DEMO=(()=>{const version='1.0.25',released='2026-12-19';/* build stamp derived, never typed twice */
  return {version,released,build:released.replace(/-/g,'.')+'-'+version.split('.')[2],ok:true,type:'perm',issued:'2026-11-12',dev:'A3F9-2C7D-8B41-7C21'}})();
 const ABOUT_ENV_DEMO={engine:'sqlite',sqlite:'3.45.1',electron:'31',node:'20',os:'Windows 10/11 64-bit',install:'D:\\Quality Laboratory System',dataBytes:24.6*1048576};
 const abDate=d=>{try{const t=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(t)?'—':t.toLocaleDateString('ar-EG-u-nu-latn',{day:'2-digit',month:'long',year:'numeric'})}catch(e){return '—'}};
