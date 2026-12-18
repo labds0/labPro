@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 
 const PUB = '5sD6oPRpUTSZVOsJ92sI8oYbe72gJ25/GLOPe5/9cdo=';   // v1 licences: Ed25519 public key (raw 32 bytes), unchanged
 // v2 licences (QLS2, lab data signed inside): their own public key. Empty = no v2 key set yet, so v2 licences are refused (v1 is not affected).
-const PUB2 = '1RT8t29e8Pj9c4g9KzIH3yXQgbNdoSE7FP1kCeyLqhw=';
+const PUB2 = 'qw4WCWOz4aTXm/xGWc6OA/Wtk6+5vAWVzXYFFZXPunQ=';   // rotated 2026-12-19: the old key's matching private key was lost, so every v2 licence must be re-issued with the new keygen private key
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const JUNK = /^(|none|n\/a|na|unknown|default string|to be filled by o\.e\.m\.|0+|system serial number|base board serial number|123456789|not applicable|serial)$/i;
 
