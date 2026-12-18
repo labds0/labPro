@@ -2281,15 +2281,17 @@ function hcAct(id,a,val){const v=S.visits.find(x=>x.id==id);if(!v)return;const k
 
 // ---- sticky patient bar in the results window
 function phBar(v,p,id){if(!(p.sex=='F'&&window.CDS&&CDS.ageY(p)!=null&&CDS.ageY(p)>=18))return '';if(!(v.items||[]).some(i=>(i.phases&&i.phases.length)||(i.sub||[]).some(l=>l.phases&&l.phases.length)))return '';const c=v.clin||{};return `<span class="pti pt-phase" style="border:2px dashed #e67e22;border-radius:6px;padding:0 6px"><i>المرحلة</i> <select id="phsel" ${phLocked(v)?'disabled title="مقفول: النتائج معتمدة"':''} onchange="setPh('${id}',this.value)" style="padding:1px 4px;font-size:12px">${[['','غير محدد'],['F','Follicular'],['M','Mid-cycle'],['L','Luteal'],['P','Postmenopausal'],['T1','Pregnant T1'],['T2','Pregnant T2'],['T3','Pregnant T3']].map(x=>`<option value="${x[0]}" ${(c.ph||'')==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></span>`}
+/* clicking a patient's name in this side list takes you to the "نتائج مدخلة" overview (one card per test, with status and an open button) for that patient's visit, instead of jumping straight into a specific test. The unsaved-changes prompt still runs first (closeM), same as the regular close button. */
+async function rciPick(id){await closeM();if($('#modal').style.display!=='none')return;goRes(id)}
 function resCol(id){const v=S.visits.find(x=>x.id==id);if(!v)return '';
  const L=(S.visits||[]).filter(x=>x.date==v.date).sort((a,b)=>((b.time||'')+(b.no||'')).localeCompare((a.time||'')+(a.no||'')));
- const row=x=>`<div class="rci${x.id==id?' on':''}" data-n="${esc((pat(x.pid)||{}).name||'')}" onclick="openRes('${x.id}',null)">${pnm(x,(pat(x.pid)||{}).name)}</div>`;
+ const row=x=>`<div class="rci${x.id==id?' on':''}" data-n="${esc((pat(x.pid)||{}).name||'')}" onclick="rciPick('${x.id}')">${pnm(x,(pat(x.pid)||{}).name)}</div>`;
  return `<input id="rcq" placeholder="بحث بالاسم" style="height:24px;font-size:11.5px;padding:1px 5px;min-width:0" oninput="rcFilter(this.value)">
  <div class="rcl" id="rcl">${L.map(row).join('')||'<small style="padding:4px">مفيش مرضى</small>'}</div>${LEGEND}
  <div style="display:flex;gap:3px;align-items:center"><input type="date" id="rcd" style="flex:1 1 0;min-width:0;height:24px;font-size:11px;padding:0 2px" onchange="rcDay(this.value)"><button class="sm s" style="margin:0;padding:2px 6px;flex:none" onclick="rcDay('${today()}')">اليوم</button></div>`}
 function rcFilter(q){q=(q||'').trim().toLowerCase();document.querySelectorAll('#rcl .rci').forEach(e=>{e.style.display=(!q||(e.dataset.n||'').toLowerCase().includes(q))?'':'none'})}
 function rcDay(d){const c=$('#rcl');if(!c)return;const L=(S.visits||[]).filter(x=>!d||x.date==d).sort((a,b)=>((b.time||'')+(b.no||'')).localeCompare((a.time||'')+(a.no||'')));
- c.innerHTML=L.map(x=>`<div class="rci" data-n="${esc((pat(x.pid)||{}).name||'')}" onclick="openRes('${x.id}',null)">${pnm(x,(pat(x.pid)||{}).name)}</div>`).join('')||'<small style="padding:4px">مفيش مرضى</small>'}
+ c.innerHTML=L.map(x=>`<div class="rci" data-n="${esc((pat(x.pid)||{}).name||'')}" onclick="rciPick('${x.id}')">${pnm(x,(pat(x.pid)||{}).name)}</div>`).join('')||'<small style="padding:4px">مفيش مرضى</small>'}
 function patBar(v,p,id){const c=v.clin||{},dn=typeof v.doctor=='string'&&v.doctor&&!S.doctors.find(d=>d.id==v.doctor)?v.doctor:doc(v.doctor);
  const fl=(c.flags||p.flags||[]).map(x=>(FLAGS.find(f=>f[0]==x)||[0,x])[1]);const chips=[];
  if(p.sex=='F'&&c.preg&&c.preg!='no')chips.push(['حامل','#fde7f1','#a3195b']);if(c.fast=='yes')chips.push(['صائم','#e6f4ea','#1e7a46']);else if(c.fast=='no')chips.push(['غير صائم','#fff4de','#8a5a00']);
